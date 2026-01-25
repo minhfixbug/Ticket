@@ -1,0 +1,21 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Ticket System (Flask) - run.py",
+            "type": "python",
+            "request": "launch",
+            "program": "${workspaceFolder}\\run.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            // Load .env into the debug process (không in secrets)
+            "envFile": "${workspaceFolder}\\.env",
+            // Dev defaults (safe)
+            "env": {
+                "FLASK_ENV": "development",
+                "FLASK_DEBUG": "1"
+            }
+        }
+    ]
+}

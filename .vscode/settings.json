@@ -1,0 +1,26 @@
+{
+    // --- Python: force workspace venv ---
+    "python.defaultInterpreterPath": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+    "python.terminal.activateEnvironment": true,
+    // --- .env: used by Python extension tooling (lint/test/run from UI) ---
+    "python.envFile": "${workspaceFolder}\\.env",
+    // --- Editor sanity (minimal, low-risk) ---
+    "files.exclude": {
+        "**/__pycache__": true,
+        "**/*.pyc": true
+    },
+    "python.analysis.autoImportCompletions": true,
+    "python.analysis.typeCheckingMode": "basic",
+    "python.analysis.diagnosticMode": "workspace",
+    // --- Terminal safety: "request review" vibe (confirmations + no auto-tasks) ---
+    // Note: some of these are VS Code settings; if Antigravity trims them, harmless. [Unverified]
+    "terminal.integrated.defaultProfile.windows": "PowerShell",
+    "terminal.integrated.enableMultiLinePasteWarning": "auto",
+    "terminal.integrated.confirmOnExit": "always",
+    "terminal.integrated.confirmOnKill": true,
+    // Prevent surprise automation when opening workspace
+    "task.allowAutomaticTasks": "off",
+    // Workspace trust prompts for untrusted folders (least-privilege)
+    "security.workspace.trust.enabled": true,
+    "security.workspace.trust.untrustedFiles": "prompt"
+}
