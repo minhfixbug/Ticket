@@ -1,0 +1,1100 @@
+"""
+Tickets API routes blueprint.
+
+Endpoints:
+- GET /api/tickets - List tickets (filtered by role)
+- GET /api/tickets/{id} - Get ticket detail
+- POST /api/tickets - Create new ticket
+- PUT /api/tickets/{id} - Update ticket (role-based)
+- PUT /api/tickets/{id}/cancel - Cancel ticket
+- PUT /api/tickets/{id}/signoff - Customer sign-off
+- GET /api/tickets/{id}/messages - List messages
+- POST /api/tickets/{id}/messages - Add message
+"""
+
+import json
+from datetime import datetime, timedelta
+
+from flask import Blueprint, jsonify, request
+from flask_login import current_user, login_required
+
+from app import db
+from app.models.audit_log import AuditLog, AuditVisibility
+from app.models.category import Category
+from app.models.notification import Notification
+from app.models.ticket import Ticket, TicketPriority, TicketStatus
+from app.models.user import User, UserRole
+from app.routes.socket_events import (
+    broadcast_message,
+    broadcast_notification,
+    broadcast_ticket_update,
+    broadcast_to_customer,
+    broadcast_dashboard_refresh,
+)
+
+tickets_bp = Blueprint("tickets", __name__)
+
+
+def calculate_due_dates(priority: TicketPriority) -> tuple[datetime, datetime]:
+    """
+    Calculate SLA due dates based on priority.
+
+    Args:
+        priority: Ticket priority level
+
+    Returns:
+        Tuple of (response_due_at, resolution_due_at)
+    """
+    now = datetime.utcnow()
+
+    # Response SLA (per SOP TKT-011 to TKT-014)
+    response_hours = {
+        TicketPriority.CRITICAL: 1,
+        TicketPriority.HIGH: 2,
+        TicketPriority.MEDIUM: 4,
+        TicketPriority.LOW: 8,
+    }
+
+    # Resolution SLA (per SOP TKT-015 to TKT-018)
+    resolution_hours = {
+        TicketPriority.CRITICAL: 4,
+        TicketPriority.HIGH: 24,
+        TicketPriority.MEDIUM: 48,
+        TicketPriority.LOW: 72,
+    }
+
+    response_due = now + timedelta(hours=response_hours.get(priority, 4))
+    resolution_due = now + timedelta(hours=resolution_hours.get(priority, 48))
+
+    return response_due, resolution_due
+
+
+def create_notification(
+    company_id: int,
+    user_id: int,
+    ticket_id: int,
+    notification_type: str,
+    title: str,
+    message: str,
+) -> None:
+    """Create a notification for a user."""
+    notification = Notification(
+        company_id=company_id,
+        user_id=user_id,
+        ticket_id=ticket_id,
+        type=notification_type,
+        title=title,
+        message=message,
+    )
+    db.session.add(notification)
+
+
+def create_audit_log(
+    actor_id: int,
+    action: str,
+    target_type: str,
+    target_id: int,
+    old_values: dict = None,
+    new_values: dict = None,
+    note: str = None,
+    visibility: AuditVisibility = AuditVisibility.PUBLIC,
+) -> None:
+    """Create an audit log entry."""
+    audit = AuditLog(
+        actor_id=actor_id,
+        visibility=visibility,
+        action=action,
+        target_type=target_type,
+        target_id=target_id,
+        old_values=json.dumps(old_values) if old_values else None,
+        new_values=json.dumps(new_values) if new_values else None,
+        note=note,
+    )
+    db.session.add(audit)
+
+
+@tickets_bp.get("/tickets/available")
+@login_required
+def list_available_tickets():
+    """
+    List available (unassigned) tickets for technicians to claim.
+
+    Only technicians, managers, and admins can access this endpoint.
+    Returns ALL tickets with status="new" and no assigned_to from ALL companies.
+    
+    RBAC Note: Available pool shows all unassigned tickets. Company isolation
+    only applies AFTER a technician claims a ticket (first-claim-wins).
+
+    Returns:
+        200: List of available tickets
+        403: Forbidden (not a technician)
+    """
+    # Only technicians/managers/admins can view available tickets
+    if current_user.role not in [UserRole.TECHNICIAN, UserRole.SERVICE_MANAGER, UserRole.SYSTEM_ADMIN]:
+        return jsonify({"error": "Forbidden"}), 403
+
+    # Show ALL unassigned NEW tickets from ALL companies
+    # Company isolation only applies after claim (first-claim-wins)
+    query = Ticket.query.filter(
+        Ticket.status == TicketStatus.NEW,
+        Ticket.assigned_to.is_(None)
+    )
+
+    tickets = query.order_by(Ticket.priority.desc(), Ticket.created_at.asc()).all()
+
+    return jsonify({
+        "data": [t.to_dict(include_relations=True) for t in tickets],
+        "total": len(tickets),
+    }), 200
+
+
+@tickets_bp.get("/tickets")
+@login_required
+def list_tickets():
+    """
+    List tickets filtered by user role.
+
+    Query Parameters:
+        status: Filter by status
+        priority: Filter by priority
+        category_id: Filter by category
+        search: Search in subject/description
+        page: Page number (default: 1)
+        limit: Items per page (default: 20)
+
+    Returns:
+        200: Paginated list of tickets
+    """
+    # Base query
+    query = Ticket.query
+
+    # Role-based filtering (tenant isolation)
+    if current_user.role == UserRole.CUSTOMER:
+        # Customer sees only own company tickets
+        query = query.filter_by(company_id=current_user.company_id)
+    elif current_user.role == UserRole.TECHNICIAN:
+        # Technician sees only their assigned tickets
+        query = query.filter_by(assigned_to=current_user.id)
+    elif current_user.role == UserRole.SERVICE_MANAGER:
+        # Manager sees all tickets in their company
+        query = query.filter_by(company_id=current_user.company_id)
+    # System admin sees all tickets (no filter)
+
+    # Optional filters
+    status = request.args.get("status")
+    if status:
+        try:
+            query = query.filter_by(status=TicketStatus(status))
+        except ValueError:
+            pass
+
+    priority = request.args.get("priority")
+    if priority:
+        try:
+            query = query.filter_by(priority=TicketPriority(priority))
+        except ValueError:
+            pass
+
+    category_id = request.args.get("category_id")
+    if category_id:
+        query = query.filter_by(category_id=int(category_id))
+
+    search = request.args.get("search")
+    if search:
+        search_term = f"%{search}%"
+        query = query.filter(
+            db.or_(
+                Ticket.subject.ilike(search_term),
+                Ticket.description.ilike(search_term),
+            )
+        )
+
+    # Pagination
+    page = int(request.args.get("page", 1))
+    limit = min(int(request.args.get("limit", 20)), 100)
+
+    # Order by created_at desc
+    query = query.order_by(Ticket.created_at.desc())
+
+    # Execute with pagination
+    total = query.count()
+    tickets = query.offset((page - 1) * limit).limit(limit).all()
+
+    return jsonify({
+        "data": [t.to_dict(include_relations=True) for t in tickets],
+        "total": total,
+        "page": page,
+        "limit": limit,
+    }), 200
+
+
+@tickets_bp.get("/tickets/<int:ticket_id>")
+@login_required
+def get_ticket(ticket_id: int):
+    """
+    Get ticket details.
+
+    Args:
+        ticket_id: Ticket ID
+
+    Returns:
+        200: Ticket details
+        403: Forbidden (no access)
+        404: Ticket not found
+    """
+    ticket = Ticket.query.get(ticket_id)
+
+    if not ticket:
+        return jsonify({"error": "Ticket not found"}), 404
+
+    # Access control (tenant isolation)
+    if current_user.role == UserRole.CUSTOMER:
+        if ticket.company_id != current_user.company_id:
+            return jsonify({"error": "Forbidden"}), 403
+    elif current_user.role == UserRole.TECHNICIAN:
+        if ticket.assigned_to != current_user.id:
+            # Technician can preview unassigned tickets in their company
+            if ticket.status == TicketStatus.NEW and ticket.company_id == current_user.company_id:
+                return jsonify(ticket.to_preview_dict()), 200
+            return jsonify({"error": "Forbidden"}), 403
+    elif current_user.role == UserRole.SERVICE_MANAGER:
+        if ticket.company_id != current_user.company_id:
+            return jsonify({"error": "Forbidden"}), 403
+    # System admin has access to all
+
+    # Get timeline from audit logs
+    timeline = AuditLog.query.filter_by(
+        target_type="ticket",
+        target_id=ticket_id,
+        visibility=AuditVisibility.PUBLIC,
+    ).order_by(AuditLog.created_at.asc()).all()
+
+    result = ticket.to_dict(include_relations=True)
+    result["timeline"] = [t.to_dict() for t in timeline]
+    result["messages_count"] = ticket.messages.count() if ticket.messages else 0
+
+    return jsonify(result), 200
+
+
+@tickets_bp.post("/tickets")
+@login_required
+def create_ticket():
+    """
+    Create new ticket.
+
+    Request JSON:
+        {
+            "category_id": 1,
+            "subject": "Issue title",
+            "description": "Issue description",
+            "priority": "high",
+            "location_address": "123 Main St",
+            "contact_phone": "0901234567"
+        }
+
+    Returns:
+        201: Ticket created
+        400: Validation error
+        403: Forbidden (not a customer)
+    """
+    # Only customers can create tickets
+    if current_user.role != UserRole.CUSTOMER:
+        return jsonify({"error": "Only customers can create tickets"}), 403
+
+    data = request.get_json()
+
+    # Validation
+    required = ["category_id", "subject", "description", "location_address", "contact_phone"]
+    for field in required:
+        if not data.get(field):
+            return jsonify({"error": f"Missing required field: {field}"}), 400
+
+    # Get category
+    category = Category.query.get(data["category_id"])
+    if not category or not category.is_active:
+        return jsonify({"error": "Invalid category"}), 400
+
+    # Parse priority (customer can choose)
+    try:
+        priority = TicketPriority(data.get("priority", "medium"))
+    except ValueError:
+        priority = TicketPriority.MEDIUM
+
+    # Calculate SLA due dates
+    response_due, resolution_due = calculate_due_dates(priority)
+
+    # Create ticket
+    ticket = Ticket(
+        company_id=current_user.company_id,
+        customer_id=current_user.id,
+        category_id=data["category_id"],
+        subject=data["subject"],
+        description=data["description"],
+        priority=priority,
+        status=TicketStatus.NEW,
+        location_address=data["location_address"],
+        site_area=data.get("site_area", data["location_address"][:50]),
+        contact_phone=data["contact_phone"],
+        response_due_at=response_due,
+        resolution_due_at=resolution_due,
+    )
+    db.session.add(ticket)
+    db.session.flush()  # Get ticket.id
+
+    # Create audit log
+    create_audit_log(
+        actor_id=current_user.id,
+        action="ticket.created",
+        target_type="ticket",
+        target_id=ticket.id,
+        new_values={"status": "new", "priority": priority.value},
+    )
+
+    # Create notifications for all technicians in the company
+    technicians = User.query.filter_by(
+        company_id=current_user.company_id,
+        role=UserRole.TECHNICIAN,
+        is_active=True,
+    ).all()
+
+    for tech in technicians:
+        create_notification(
+            company_id=current_user.company_id,
+            user_id=tech.id,
+            ticket_id=ticket.id,
+            notification_type="ticket_created",
+            title="New Ticket",
+            message=f"#{ticket.id} - {ticket.subject}",
+        )
+        # Real-time notification to each technician
+        broadcast_notification(tech.id, {
+            "type": "new_ticket",
+            "title": "New Ticket Available",
+            "message": f"#{ticket.id} - {ticket.subject}",
+            "ticket_id": ticket.id
+        })
+
+    db.session.commit()
+    
+    # Broadcast to all technicians to refresh available tickets
+    broadcast_ticket_update(current_user.company_id, {
+        "ticket_id": ticket.id,
+        "subject": ticket.subject,
+        "status": ticket.status.value,
+        "priority": ticket.priority.value
+    }, "new_ticket")
+
+    return jsonify({
+        "id": ticket.id,
+        "subject": ticket.subject,
+        "status": ticket.status.value,
+        "priority": ticket.priority.value,
+        "response_due_at": ticket.response_due_at.isoformat() + "Z",
+        "resolution_due_at": ticket.resolution_due_at.isoformat() + "Z",
+        "created_at": ticket.created_at.isoformat() + "Z",
+    }), 201
+
+
+@tickets_bp.put("/tickets/<int:ticket_id>/cancel")
+@login_required
+def cancel_ticket(ticket_id: int):
+    """
+    Cancel ticket.
+
+    Rules (per SOP):
+    - Customer: can cancel only when status = 'new'
+    - Manager/Admin: can cancel from any non-terminal status with reason
+
+    Request JSON:
+        {
+            "reason": "Cancellation reason" (required for manager/admin)
+        }
+
+    Returns:
+        200: Ticket canceled
+        400: Cannot cancel (invalid status)
+        403: Forbidden
+        404: Ticket not found
+    """
+    ticket = Ticket.query.get(ticket_id)
+
+    if not ticket:
+        return jsonify({"error": "Ticket not found"}), 404
+
+    data = request.get_json() or {}
+    reason = data.get("reason", "")
+
+    # Terminal states cannot be canceled
+    if ticket.status in [TicketStatus.CLOSED, TicketStatus.CANCELED]:
+        return jsonify({"error": "Cannot cancel ticket in terminal state"}), 400
+
+    # Role-based cancellation rules
+    if current_user.role == UserRole.CUSTOMER:
+        # Customer can only cancel their own tickets in 'new' status
+        if ticket.company_id != current_user.company_id:
+            return jsonify({"error": "Forbidden"}), 403
+        if ticket.status != TicketStatus.NEW:
+            return jsonify({"error": "Customers can only cancel tickets in 'new' status"}), 400
+
+    elif current_user.role == UserRole.TECHNICIAN:
+        return jsonify({"error": "Technicians cannot cancel tickets"}), 403
+
+    elif current_user.role in [UserRole.SERVICE_MANAGER, UserRole.SYSTEM_ADMIN]:
+        # Manager/Admin can cancel from any non-terminal status with reason
+        if current_user.role == UserRole.SERVICE_MANAGER:
+            if ticket.company_id != current_user.company_id:
+                return jsonify({"error": "Forbidden"}), 403
+        if not reason:
+            return jsonify({"error": "Reason is required for manager/admin cancellation"}), 400
+
+    old_status = ticket.status.value
+    ticket.status = TicketStatus.CANCELED
+    db.session.flush()
+
+    # Create audit log
+    create_audit_log(
+        actor_id=current_user.id,
+        action="ticket.canceled",
+        target_type="ticket",
+        target_id=ticket.id,
+        old_values={"status": old_status},
+        new_values={"status": "canceled"},
+        note=reason,
+    )
+
+    # Notify assigned technician if exists
+    if ticket.assigned_to:
+        create_notification(
+            company_id=ticket.company_id,
+            user_id=ticket.assigned_to,
+            ticket_id=ticket.id,
+            notification_type="ticket_canceled",
+            title="Ticket Canceled",
+            message=f"#{ticket.id} - {ticket.subject} has been canceled",
+        )
+
+    db.session.commit()
+
+    return jsonify({
+        "id": ticket.id,
+        "status": "canceled",
+        "message": "Ticket canceled successfully",
+    }), 200
+
+
+@tickets_bp.put("/tickets/<int:ticket_id>/claim")
+@login_required
+def claim_ticket(ticket_id: int):
+    """
+    Claim ticket (first-claim-wins).
+
+    Auth Required: Yes (technician only)
+    Request Body: Empty
+
+    Returns:
+        200: Ticket claimed successfully
+        403: Forbidden (not a technician, or wrong company)
+        404: Ticket not found
+        409: Ticket already claimed
+    """
+    ticket = Ticket.query.get(ticket_id)
+    if not ticket:
+        return jsonify({"error": "Ticket not found"}), 404
+
+    # Only technicians can claim
+    if current_user.role != UserRole.TECHNICIAN:
+        return jsonify({"error": "Only technicians can claim tickets"}), 403
+
+    # First-claim-wins: Any technician can claim any unclaimed ticket
+    # No company isolation - tickets from any company are claimable
+
+    # Can only claim NEW tickets
+    if ticket.status != TicketStatus.NEW:
+        return jsonify({"error": "Can only claim NEW tickets"}), 400
+
+    # Already assigned check
+    if ticket.assigned_to is not None:
+        return jsonify({
+            "error": "ticket_already_claimed",
+            "message": "This ticket has already been claimed by another technician"
+        }), 409
+
+    # Claim the ticket
+    old_values = {"status": ticket.status.value, "assigned_to": None}
+    ticket.assigned_to = current_user.id
+    ticket.status = TicketStatus.ASSIGNED
+    new_values = {"status": "assigned", "assigned_to": current_user.id}
+
+    # Create audit log
+    create_audit_log(
+        actor_id=current_user.id,
+        action="ticket.claimed",
+        target_type="ticket",
+        target_id=ticket.id,
+        old_values=old_values,
+        new_values=new_values,
+    )
+
+    # Notify customer
+    create_notification(
+        company_id=ticket.company_id,
+        user_id=ticket.customer_id,
+        ticket_id=ticket.id,
+        notification_type="ticket_assigned",
+        title="Technician Assigned",
+        message=f"#{ticket.id} - {current_user.full_name} is assigned to your ticket",
+    )
+
+    db.session.commit()
+
+    # Real-time broadcasts
+    # 1. Notify customer of assignment
+    broadcast_notification(ticket.customer_id, {
+        "type": "ticket_assigned",
+        "title": "Technician Assigned",
+        "message": f"#{ticket.id} - {current_user.full_name} is assigned to your ticket",
+        "ticket_id": ticket.id
+    })
+    
+    # 2. Update technician dashboards (ticket no longer available)
+    broadcast_ticket_update(ticket.company_id, {
+        "ticket_id": ticket.id,
+        "status": "assigned",
+        "assigned_to": current_user.id
+    }, "ticket_claimed")
+    
+    # 3. Refresh customer dashboard
+    broadcast_dashboard_refresh(user_id=ticket.customer_id)
+
+    return jsonify({
+        "id": ticket.id,
+        "status": "assigned",
+        "assigned_to": current_user.id,
+        "claimed_at": ticket.updated_at.isoformat() + "Z",
+        "message": "Ticket claimed successfully"
+    }), 200
+
+
+@tickets_bp.put("/tickets/<int:ticket_id>")
+@login_required
+def update_ticket(ticket_id: int):
+    """
+    Update ticket information.
+
+    Allowed updates by role:
+    - Customer: contact_phone, location_address (only when status = 'new')
+    - Technician: status transitions (claim, start, hold, complete)
+    - Manager/Admin: priority, assigned_to, category_id
+
+    Request JSON (varies by role and operation):
+        {
+            "contact_phone": "0909876543",
+            "location_address": "New Address",
+            "action": "claim|start|hold|complete|release",
+            "on_hold_reason": "WAITING_PARTS",
+            "work_summary": "Fixed the issue..."
+        }
+
+    Returns:
+        200: Ticket updated
+        400: Validation error
+        403: Forbidden
+        404: Ticket not found
+    """
+    from app.models.ticket import OnHoldReason, ResolutionType
+
+    ticket = Ticket.query.get(ticket_id)
+    if not ticket:
+        return jsonify({"error": "Ticket not found"}), 404
+
+    data = request.get_json() or {}
+    old_values = {}
+    new_values = {}
+    action_performed = None
+
+    # Role-based access control
+    if current_user.role == UserRole.CUSTOMER:
+        # Customer can only update their company's tickets when status is 'new'
+        if ticket.company_id != current_user.company_id:
+            return jsonify({"error": "Forbidden"}), 403
+
+        if ticket.status != TicketStatus.NEW:
+            return jsonify({"error": "Can only update tickets in 'new' status"}), 400
+
+        # Allowed fields for customer
+        if "contact_phone" in data:
+            old_values["contact_phone"] = ticket.contact_phone
+            ticket.contact_phone = data["contact_phone"]
+            new_values["contact_phone"] = data["contact_phone"]
+
+        if "location_address" in data:
+            old_values["location_address"] = ticket.location_address
+            ticket.location_address = data["location_address"]
+            new_values["location_address"] = data["location_address"]
+
+        action_performed = "ticket.updated"
+
+    elif current_user.role == UserRole.TECHNICIAN:
+        # Technician can perform actions on tickets
+        action = data.get("action")
+
+        if action == "claim":
+            # Claim unassigned ticket
+            if ticket.status != TicketStatus.NEW:
+                return jsonify({"error": "Can only claim NEW tickets"}), 400
+            if ticket.assigned_to is not None:
+                return jsonify({"error": "Ticket already assigned"}), 400
+            if ticket.company_id != current_user.company_id:
+                return jsonify({"error": "Forbidden"}), 403
+
+            old_values = {"status": ticket.status.value, "assigned_to": None}
+            ticket.assigned_to = current_user.id
+            ticket.status = TicketStatus.ASSIGNED
+            new_values = {"status": "assigned", "assigned_to": current_user.id}
+            action_performed = "ticket.claimed"
+
+            # Notify customer
+            create_notification(
+                company_id=ticket.company_id,
+                user_id=ticket.customer_id,
+                ticket_id=ticket.id,
+                notification_type="ticket_assigned",
+                title="Technician Assigned",
+                message=f"#{ticket.id} - {current_user.full_name} is assigned to your ticket",
+            )
+
+        elif action == "start":
+            # Start working on ticket
+            if ticket.assigned_to != current_user.id:
+                return jsonify({"error": "Not assigned to you"}), 403
+            if ticket.status not in [TicketStatus.ASSIGNED, TicketStatus.ON_HOLD]:
+                return jsonify({"error": "Invalid status transition"}), 400
+
+            old_values = {"status": ticket.status.value}
+            ticket.status = TicketStatus.IN_PROGRESS
+            new_values = {"status": "in_progress"}
+            action_performed = "ticket.started"
+
+            # Notify customer
+            create_notification(
+                company_id=ticket.company_id,
+                user_id=ticket.customer_id,
+                ticket_id=ticket.id,
+                notification_type="status_changed",
+                title="Work Started",
+                message=f"#{ticket.id} - Work has started on your ticket",
+            )
+
+        elif action == "hold":
+            # Put ticket on hold
+            if ticket.assigned_to != current_user.id:
+                return jsonify({"error": "Not assigned to you"}), 403
+            if ticket.status != TicketStatus.IN_PROGRESS:
+                return jsonify({"error": "Can only hold IN_PROGRESS tickets"}), 400
+
+            reason = data.get("on_hold_reason", "OTHER")
+            try:
+                hold_reason = OnHoldReason(reason)
+            except ValueError:
+                hold_reason = OnHoldReason.OTHER
+
+            old_values = {"status": ticket.status.value}
+            ticket.status = TicketStatus.ON_HOLD
+            ticket.on_hold_reason = hold_reason
+            new_values = {"status": "on_hold", "on_hold_reason": hold_reason.value}
+            action_performed = "ticket.on_hold"
+
+        elif action == "complete":
+            # Complete work and request sign-off
+            if ticket.assigned_to != current_user.id:
+                return jsonify({"error": "Not assigned to you"}), 403
+            if ticket.status != TicketStatus.IN_PROGRESS:
+                return jsonify({"error": "Can only complete IN_PROGRESS tickets"}), 400
+
+            work_summary = data.get("work_summary", "")
+            resolution_type = data.get("resolution_type", "onsite")
+
+            try:
+                res_type = ResolutionType(resolution_type)
+            except ValueError:
+                res_type = ResolutionType.ONSITE
+
+            old_values = {"status": ticket.status.value}
+            ticket.status = TicketStatus.PENDING_SIGNOFF
+            ticket.work_summary = work_summary
+            ticket.resolution_type = res_type
+            new_values = {"status": "pending_signoff", "resolution_type": res_type.value}
+            action_performed = "ticket.completed"
+
+            # Notify customer for sign-off
+            create_notification(
+                company_id=ticket.company_id,
+                user_id=ticket.customer_id,
+                ticket_id=ticket.id,
+                notification_type="pending_signoff",
+                title="Sign-off Required",
+                message=f"#{ticket.id} - Work complete, please confirm",
+            )
+
+        elif action == "release":
+            # Release ticket back to pool
+            if ticket.assigned_to != current_user.id:
+                return jsonify({"error": "Not assigned to you"}), 403
+            if ticket.status not in [TicketStatus.ASSIGNED]:
+                return jsonify({"error": "Can only release ASSIGNED tickets"}), 400
+
+            old_values = {"status": ticket.status.value, "assigned_to": ticket.assigned_to}
+            ticket.status = TicketStatus.NEW
+            ticket.assigned_to = None
+            new_values = {"status": "new", "assigned_to": None}
+            action_performed = "ticket.released"
+
+        elif action == "close":
+            # Close ticket after customer confirms via message (per SOP)
+            if ticket.assigned_to != current_user.id:
+                return jsonify({"error": "Not assigned to you"}), 403
+            if ticket.status != TicketStatus.PENDING_SIGNOFF:
+                return jsonify({"error": "Can only close PENDING_SIGNOFF tickets"}), 400
+
+            old_values = {"status": ticket.status.value}
+            ticket.status = TicketStatus.CLOSED
+            new_values = {"status": "closed"}
+            action_performed = "ticket.closed"
+
+            # Notify customer
+            create_notification(
+                company_id=ticket.company_id,
+                user_id=ticket.customer_id,
+                ticket_id=ticket.id,
+                notification_type="ticket_closed",
+                title="Ticket Closed",
+                message=f"#{ticket.id} - {ticket.subject} has been closed",
+            )
+
+        else:
+            return jsonify({"error": "Invalid action for technician"}), 400
+
+    elif current_user.role in [UserRole.SERVICE_MANAGER, UserRole.SYSTEM_ADMIN]:
+        # Manager/Admin can update more fields
+        if current_user.role == UserRole.SERVICE_MANAGER:
+            if ticket.company_id != current_user.company_id:
+                return jsonify({"error": "Forbidden"}), 403
+
+        # Update priority
+        if "priority" in data:
+            try:
+                new_priority = TicketPriority(data["priority"])
+                old_values["priority"] = ticket.priority.value
+                ticket.priority = new_priority
+                new_values["priority"] = new_priority.value
+            except ValueError:
+                pass
+
+        # Update assigned_to
+        if "assigned_to" in data:
+            old_values["assigned_to"] = ticket.assigned_to
+            ticket.assigned_to = data["assigned_to"]
+            new_values["assigned_to"] = data["assigned_to"]
+            if data["assigned_to"]:
+                ticket.status = TicketStatus.ASSIGNED
+
+        # Close ticket (manager can force close)
+        if data.get("action") == "close":
+            if ticket.status in [TicketStatus.PENDING_SIGNOFF]:
+                old_values["status"] = ticket.status.value
+                ticket.status = TicketStatus.CLOSED
+                new_values["status"] = "closed"
+                action_performed = "ticket.closed"
+
+                # Notify all parties
+                create_notification(
+                    company_id=ticket.company_id,
+                    user_id=ticket.customer_id,
+                    ticket_id=ticket.id,
+                    notification_type="ticket_closed",
+                    title="Ticket Closed",
+                    message=f"#{ticket.id} - {ticket.subject} has been closed",
+                )
+
+        action_performed = action_performed or "ticket.updated"
+
+    else:
+        return jsonify({"error": "Forbidden"}), 403
+
+    # Create audit log if changes made
+    if old_values or new_values:
+        create_audit_log(
+            actor_id=current_user.id,
+            action=action_performed or "ticket.updated",
+            target_type="ticket",
+            target_id=ticket.id,
+            old_values=old_values if old_values else None,
+            new_values=new_values if new_values else None,
+        )
+
+    db.session.commit()
+
+    # Real-time broadcasts for status changes
+    if "status" in new_values:
+        new_status = new_values["status"]
+        
+        # Notify customer of status change
+        broadcast_notification(ticket.customer_id, {
+            "type": "status_change",
+            "title": f"Ticket #{ticket.id} Updated",
+            "message": f"Status changed to {new_status.replace('_', ' ').title()}",
+            "ticket_id": ticket.id
+        })
+        
+        # Refresh customer dashboard
+        broadcast_dashboard_refresh(user_id=ticket.customer_id)
+        
+        # Update technician dashboards if relevant
+        if new_status in ["pending_signoff", "closed"]:
+            broadcast_ticket_update(ticket.company_id, {
+                "ticket_id": ticket.id,
+                "status": new_status
+            }, "ticket_updated")
+
+    return jsonify(ticket.to_dict(include_relations=True)), 200
+
+
+# ====================
+# MESSAGES ENDPOINTS
+# ====================
+
+@tickets_bp.get("/tickets/<int:ticket_id>/messages")
+@login_required
+def list_messages(ticket_id: int):
+    """
+    List all messages for a ticket.
+
+    Args:
+        ticket_id: Ticket ID
+
+    Returns:
+        200: List of messages
+        403: Forbidden
+        404: Ticket not found
+    """
+    from app.models.message import Message
+
+    ticket = Ticket.query.get(ticket_id)
+    if not ticket:
+        return jsonify({"error": "Ticket not found"}), 404
+
+    # Access control
+    if current_user.role == UserRole.CUSTOMER:
+        if ticket.company_id != current_user.company_id:
+            return jsonify({"error": "Forbidden"}), 403
+    elif current_user.role == UserRole.TECHNICIAN:
+        if ticket.assigned_to != current_user.id:
+            return jsonify({"error": "Forbidden"}), 403
+    elif current_user.role == UserRole.SERVICE_MANAGER:
+        if ticket.company_id != current_user.company_id:
+            return jsonify({"error": "Forbidden"}), 403
+
+    messages = Message.query.filter_by(
+        ticket_id=ticket_id
+    ).order_by(Message.created_at.asc()).all()
+
+    return jsonify({
+        "data": [m.to_dict(include_attachments=True) for m in messages],
+        "total": len(messages),
+    }), 200
+
+
+@tickets_bp.post("/tickets/<int:ticket_id>/messages")
+@login_required
+def add_message(ticket_id: int):
+    """
+    Add a message to a ticket.
+
+    Request JSON:
+        {
+            "content": "Message content"
+        }
+
+    Returns:
+        201: Message created
+        400: Validation error
+        403: Forbidden
+        404: Ticket not found
+    """
+    from app.models.message import Message
+
+    ticket = Ticket.query.get(ticket_id)
+    if not ticket:
+        return jsonify({"error": "Ticket not found"}), 404
+
+    # Cannot add messages to closed/canceled tickets
+    if ticket.status in [TicketStatus.CLOSED, TicketStatus.CANCELED]:
+        return jsonify({"error": "Cannot add messages to closed tickets"}), 400
+
+    # Access control
+    if current_user.role == UserRole.CUSTOMER:
+        if ticket.company_id != current_user.company_id:
+            return jsonify({"error": "Forbidden"}), 403
+    elif current_user.role == UserRole.TECHNICIAN:
+        if ticket.assigned_to != current_user.id:
+            return jsonify({"error": "Forbidden"}), 403
+    elif current_user.role == UserRole.SERVICE_MANAGER:
+        if ticket.company_id != current_user.company_id:
+            return jsonify({"error": "Forbidden"}), 403
+
+    data = request.get_json() or {}
+    content = data.get("content", "").strip()
+
+    if not content:
+        return jsonify({"error": "Message content is required"}), 400
+
+    message = Message(
+        company_id=ticket.company_id,
+        ticket_id=ticket_id,
+        sender_id=current_user.id,
+        content=content,
+    )
+    db.session.add(message)
+    db.session.flush()
+
+    # Create audit log
+    create_audit_log(
+        actor_id=current_user.id,
+        action="message.created",
+        target_type="ticket",
+        target_id=ticket_id,
+        new_values={"message_id": message.id},
+    )
+
+    # Notify the other party
+    if current_user.role == UserRole.CUSTOMER:
+        # Notify technician
+        if ticket.assigned_to:
+            create_notification(
+                company_id=ticket.company_id,
+                user_id=ticket.assigned_to,
+                ticket_id=ticket.id,
+                notification_type="message_received",
+                title="New Message",
+                message=f"#{ticket.id} - Customer sent a message",
+            )
+    else:
+        # Notify customer
+        create_notification(
+            company_id=ticket.company_id,
+            user_id=ticket.customer_id,
+            ticket_id=ticket.id,
+            notification_type="message_received",
+            title="New Message",
+            message=f"#{ticket.id} - {current_user.full_name} sent a message",
+        )
+
+    db.session.commit()
+
+    # Broadcast to connected WebSocket clients
+    from app.routes.socket_events import broadcast_message
+    broadcast_message(ticket_id, message.to_dict(include_attachments=False))
+
+    return jsonify(message.to_dict(include_attachments=False)), 201
+
+
+# ====================
+# CUSTOMER SIGN-OFF
+# ====================
+
+@tickets_bp.put("/tickets/<int:ticket_id>/signoff")
+@login_required
+def signoff_ticket(ticket_id: int):
+    """
+    Customer confirms/rejects work completion.
+
+    Request JSON:
+        {
+            "confirmed": true/false,
+            "feedback": "Optional feedback"
+        }
+
+    Returns:
+        200: Sign-off processed
+        400: Invalid status
+        403: Forbidden
+        404: Ticket not found
+    """
+    ticket = Ticket.query.get(ticket_id)
+    if not ticket:
+        return jsonify({"error": "Ticket not found"}), 404
+
+    # Only customer can sign off
+    if current_user.role != UserRole.CUSTOMER:
+        return jsonify({"error": "Only customers can sign off tickets"}), 403
+
+    if ticket.company_id != current_user.company_id:
+        return jsonify({"error": "Forbidden"}), 403
+
+    if ticket.status != TicketStatus.PENDING_SIGNOFF:
+        return jsonify({"error": "Ticket is not pending sign-off"}), 400
+
+    data = request.get_json() or {}
+    confirmed = data.get("confirmed", False)
+    feedback = data.get("feedback", "")
+
+    old_status = ticket.status.value
+
+    if confirmed:
+        ticket.status = TicketStatus.CLOSED
+        new_status = "closed"
+        action = "ticket.signoff_confirmed"
+        notification_title = "Sign-off Confirmed"
+        notification_message = f"#{ticket.id} - Customer confirmed work completion"
+    else:
+        ticket.status = TicketStatus.IN_PROGRESS
+        new_status = "in_progress"
+        action = "ticket.signoff_rejected"
+        notification_title = "Sign-off Rejected"
+        notification_message = f"#{ticket.id} - Customer rejected sign-off: {feedback[:50]}"
+
+    create_audit_log(
+        actor_id=current_user.id,
+        action=action,
+        target_type="ticket",
+        target_id=ticket.id,
+        old_values={"status": old_status},
+        new_values={"status": new_status},
+        note=feedback,
+    )
+
+    # Notify technician
+    if ticket.assigned_to:
+        create_notification(
+            company_id=ticket.company_id,
+            user_id=ticket.assigned_to,
+            ticket_id=ticket.id,
+            notification_type="status_changed",
+            title=notification_title,
+            message=notification_message,
+        )
+
+    db.session.commit()
+
+    # Real-time notification to technician
+    if ticket.assigned_to:
+        broadcast_notification(ticket.assigned_to, {
+            "type": "signoff" if confirmed else "signoff_rejected",
+            "title": notification_title,
+            "message": notification_message,
+            "ticket_id": ticket.id
+        })
+        broadcast_dashboard_refresh(user_id=ticket.assigned_to)
+    
+    # Update technician dashboards
+    broadcast_ticket_update(ticket.company_id, {
+        "ticket_id": ticket.id,
+        "status": new_status
+    }, "ticket_updated")
+
+    return jsonify({
+        "id": ticket.id,
+        "status": ticket.status.value,
+        "message": "Sign-off processed successfully",
+    }), 200
+

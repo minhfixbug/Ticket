@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Customer Service Portal - Manage your service tickets">
+    <title>Customer Portal - Service Ticket System</title>
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bs-primary: #0d6efd;
+            --bs-primary-hover: #0b5ed7;
+            --bs-primary-light: #cfe2ff;
+            --bs-success: #198754;
+            --bs-warning: #ffc107;
+            --bs-danger: #dc3545;
+            --bs-info: #0dcaf0;
+            --bs-dark: #212529;
+            --bs-gray-100: #f8f9fa;
+            --bs-gray-200: #e9ecef;
+            --bs-gray-300: #dee2e6;
+            --bs-gray-400: #ced4da;
+            --bs-gray-500: #adb5bd;
+            --bs-gray-600: #6c757d;
+            --bs-gray-700: #495057;
+            --bs-gray-800: #343a40;
+            --bs-gray-900: #212529;
+            --bg-body: #f8f9fa;
+            --bg-card: #ffffff;
+            --bg-nav: #ffffff;
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --text-muted: #adb5bd;
+            --border-color: #e9ecef;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0f1115;
+            --bg-card: #1a1d23;
+            --bg-nav: #1a1d23;
+            --text-primary: #f8f9fa;
+            --text-secondary: #adb5bd;
+            --text-muted: #6c757d;
+            --border-color: transparent;
+            --shadow-color: rgba(0, 0, 0, 0.4);
+            --bs-dropdown-divider-bg: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Remove ALL borders in dark mode - universal rule */
+        [data-theme="dark"] *,
+        [data-theme="dark"] *::before,
+        [data-theme="dark"] *::after {
+            border: none !important;
+            border-color: transparent !important;
+            border-width: 0 !important;
+            border-style: none !important;
+        }
+
+        /* Exception: dropdown-divider needs border in dark mode */
+        [data-theme="dark"] .dropdown-divider {
+            border-top: 1px solid var(--bs-dropdown-divider-bg) !important;
+        }
+
+        /* Add shadows back for visual hierarchy in dark mode */
+        [data-theme="dark"] .navbar {
+            box-shadow: 0 1px 3px var(--shadow-color);
+        }
+
+        [data-theme="dark"] .card,
+        [data-theme="dark"] .stat-card,
+        [data-theme="dark"] .ticket-card {
+            box-shadow: 0 2px 8px var(--shadow-color);
+        }
+
+        [data-theme="dark"] .notification-menu,
+        [data-theme="dark"] .dropdown-menu,
+        [data-theme="dark"] .modal-content {
+            box-shadow: 0 10px 40px var(--shadow-color);
+        }
+
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Skip Link for Accessibility */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--bs-primary);
+            color: white;
+            padding: 8px 16px;
+            z-index: 9999;
+            text-decoration: none;
+        }
+
+        .skip-link:focus {
+            top: 0;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: var(--bg-nav);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.75rem 0;
+            box-shadow: 0 1px 3px var(--shadow-color);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .navbar-brand img {
+            height: 40px;
+            width: auto;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            font-weight: 500;
+            padding: 0.5rem 1rem !important;
+            transition: color 0.2s ease;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .nav-link:hover {
+            color: var(--bs-primary);
+        }
+
+        .nav-link.active {
+            color: var(--bs-primary);
+            background-color: var(--bs-primary-light);
+            border-radius: 6px;
+        }
+
+        /* User Dropdown */
+        .user-dropdown {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .user-dropdown:hover {
+            background-color: var(--border-color);
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--bs-primary) 0%, var(--bs-primary-hover) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .user-info {
+            text-align: left;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Notification Bell */
+        .notification-bell {
+            position: relative;
+            padding: 0.5rem;
+            margin-right: 0.25rem;
+            background: none;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            color: var(--text-secondary);
+        }
+
+        .notification-bell:hover {
+            background-color: var(--bs-gray-100);
+            color: var(--text-primary);
+        }
+
+        .notification-bell:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.25);
+        }
+
+        .notification-bell svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background-color: var(--bs-danger);
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 700;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+        }
+
+        /* Notification Dropdown */
+        .notification-dropdown {
+            position: relative;
+        }
+
+        .notification-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 380px;
+            max-width: 90vw;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 10px 40px var(--shadow-color);
+            margin-top: 0.5rem;
+            display: none;
+            z-index: 1050;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .notification-menu.show {
+            display: block;
+        }
+
+        .notification-menu-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            font-size: 0.9375rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notification-menu-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            padding: 0.875rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .notification-item:hover {
+            background-color: var(--bs-gray-100);
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        .notification-item.unread {
+            background-color: #f0f7ff;
+        }
+
+        .notification-item.unread:hover {
+            background-color: #e0efff;
+        }
+
+        .notification-title {
+            font-weight: 500;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .notification-message {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.375rem;
+        }
+
+        .notification-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .notification-empty {
+            padding: 2rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        /* Dark theme notification text colors - better readability */
+        [data-theme="dark"] .notification-title {
+            color: #e2e8f0 !important;
+        }
+
+        [data-theme="dark"] .notification-message {
+            color: #cbd5e1 !important;
+        }
+
+        [data-theme="dark"] .notification-time {
+            color: #94a3b8 !important;
+        }
+
+        /* Dark theme notification item background */
+        [data-theme="dark"] .notification-item {
+            background-color: #0f284b !important;
+        }
+
+        [data-theme="dark"] .notification-item:hover {
+            background-color: #1a3a5c !important;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding-top: 16px;
+            min-height: 100vh;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: var(--bg-card);
+            padding: 1.5rem 0;
+            border-bottom: 1px solid var(--bs-gray-200);
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-weight: 700;
+            font-size: 1.75rem;
+            margin: 0;
+            color: var(--text-primary);
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--bs-gray-200);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+            border-color: var(--bs-primary-light);
+        }
+
+        .stat-card:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .stat-icon.primary {
+            background-color: var(--bs-primary-light);
+            color: var(--bs-primary);
+        }
+
+        .stat-icon.success {
+            background-color: #d1e7dd;
+            color: var(--bs-success);
+        }
+
+        .stat-icon.warning {
+            background-color: #fff3cd;
+            color: var(--bs-warning);
+        }
+
+        .stat-icon.info {
+            background-color: #cff4fc;
+            color: var(--bs-info);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .stat-trend {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .stat-trend.up {
+            color: var(--bs-success);
+            background-color: #d1e7dd;
+        }
+
+        .stat-trend.neutral {
+            color: #0b5ed7;
+            background-color: #cff4fc;
+        }
+
+        /* Action Bar */
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .search-box input {
+            padding-left: 2.75rem;
+            border: 1px solid var(--bs-gray-300);
+            border-radius: 8px;
+            font-size: 0.9375rem;
+        }
+
+        .search-box input:focus {
+            border-color: var(--bs-primary);
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--bs-gray-200);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-label {
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .filter-select {
+            padding: 0.5rem 2rem 0.5rem 0.75rem;
+            border: 1px solid var(--bs-gray-300);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            color: var(--bs-gray-700);
+            background-color: var(--bg-card);
+            cursor: pointer;
+            min-width: 120px;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236c757d' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.5rem center;
+            transition: all 0.2s ease;
+        }
+
+        .filter-select:hover {
+            border-color: var(--bs-gray-400);
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--bs-primary);
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+        }
+
+        .filter-divider {
+            width: 1px;
+            height: 24px;
+            background-color: var(--bs-gray-300);
+            margin: 0 0.5rem;
+        }
+
+        .active-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .filter-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.375rem 0.625rem;
+            background-color: var(--bs-primary-light);
+            color: var(--bs-primary);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .filter-tag button {
+            background: none;
+            border: none;
+            color: var(--bs-primary);
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            opacity: 0.7;
+            transition: opacity 0.2s ease;
+        }
+
+        .filter-tag button:hover {
+            opacity: 1;
+        }
+
+        .clear-filters {
+            font-size: 0.8125rem;
+            color: var(--bs-primary);
+            background: none;
+            border: none;
+            cursor: pointer;
+            text-decoration: underline;
+            padding: 0;
+        }
+
+        .clear-filters:hover {
+            color: var(--bs-primary-hover);
+        }
+
+        /* Buttons */
+        .btn-primary-custom {
+            background-color: var(--bs-primary);
+            border-color: var(--bs-primary);
+            color: white;
+            font-weight: 500;
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary-custom:hover {
+            background-color: var(--bs-primary-hover);
+            border-color: var(--bs-primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(13, 110, 253, 0.25);
+        }
+
+        .btn-primary-custom:focus {
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
+        }
+
+        .btn-outline-custom {
+            border-color: var(--bs-gray-300);
+            color: var(--bs-gray-700);
+            font-weight: 500;
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-outline-custom:hover {
+            background-color: var(--bs-gray-100);
+            border-color: var(--bs-gray-400);
+        }
+
+        /* Tickets Cards */
+        .tickets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .ticket-card {
+            background: var(--bg-card);
+            border: 1px solid var(--bs-gray-200);
+            border-radius: 12px;
+            padding: 1.25rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .ticket-card:hover {
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+            border-color: var(--bs-primary-light);
+        }
+
+        .ticket-card:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
+        }
+
+        .ticket-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .ticket-id {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--bs-primary);
+            text-decoration: none;
+        }
+
+        .ticket-id:hover {
+            text-decoration: underline;
+        }
+
+        .ticket-badges {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .ticket-subject {
+            font-size: 1.0625rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+            line-height: 1.4;
+        }
+
+        .ticket-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .ticket-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+        }
+
+        .ticket-meta-item svg {
+            width: 14px;
+            height: 14px;
+            opacity: 0.7;
+        }
+
+        .ticket-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 0.875rem;
+            border-top: 1px solid var(--bs-gray-200);
+        }
+
+        .ticket-date {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+        }
+
+        .ticket-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.5rem 0.875rem;
+            background-color: var(--bs-gray-100);
+            color: var(--bs-gray-700);
+            border-radius: 6px;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .ticket-action:hover {
+            background-color: var(--bs-primary);
+            color: white;
+        }
+
+        .ticket-action svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* Status Badges */
+        .badge {
+            font-weight: 500;
+            font-size: 0.75rem;
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .badge-status-new {
+            background-color: #d1e7dd;
+            color: var(--bs-success);
+        }
+
+        .badge-status-assigned {
+            background-color: #cff4fc;
+            color: var(--bs-info);
+        }
+
+        .badge-status-in_progress {
+            background-color: #fff3cd;
+            color: #b4890a;
+        }
+
+        .badge-status-on_hold {
+            background-color: #f8d7da;
+            color: var(--bs-danger);
+        }
+
+        .badge-status-pending_signoff {
+            background-color: #e2d9f3;
+            color: #6f42c1;
+        }
+
+        .badge-status-closed {
+            background-color: var(--bs-gray-200);
+            color: var(--text-secondary);
+        }
+
+        /* Priority Badges */
+        .badge-priority-critical {
+            background-color: #f8d7da;
+            color: var(--bs-danger);
+        }
+
+        .badge-priority-high {
+            background-color: #ffe5d0;
+            color: #d97706;
+        }
+
+        .badge-priority-medium {
+            background-color: #fff3cd;
+            color: #b4890a;
+        }
+
+        .badge-priority-low {
+            background-color: #d1e7dd;
+            color: var(--bs-success);
+        }
+
+        /* Action Buttons */
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-muted);
+        }
+
+        .action-btn:hover {
+            background-color: var(--bs-gray-200);
+            color: var(--bs-gray-700);
+        }
+
+        .action-btn:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.25);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .empty-state-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1.5rem;
+            background-color: var(--bs-gray-200);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .empty-state-icon svg {
+            width: 40px;
+            height: 40px;
+            color: var(--text-muted);
+        }
+
+        .empty-state-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state-text {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Modal */
+        .modal-content {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal-header {
+            border-bottom: 1px solid var(--bs-gray-200);
+            padding: 1.5rem;
+        }
+
+        .modal-title {
+            font-weight: 600;
+            font-size: 1.25rem;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            border-top: 1px solid var(--bs-gray-200);
+            padding: 1.25rem 1.5rem;
+        }
+
+        /* Form Styles */
+        .form-label {
+            font-weight: 500;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+            color: var(--bs-gray-700);
+        }
+
+        .form-control,
+        .form-select {
+            border: 1px solid var(--bs-gray-300);
+            border-radius: 8px;
+            padding: 0.625rem 0.875rem;
+            font-size: 0.9375rem;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--bs-primary);
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 991px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .user-info {
+                display: none;
+            }
+
+            .tickets-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-divider {
+                display: none;
+            }
+        }
+
+        @media (max-width: 575px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-box {
+                max-width: 100%;
+            }
+
+            .filter-group {
+                flex: 1;
+            }
+
+            .filter-select {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .stat-value {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Focus Visible */
+        :focus-visible {
+            outline: 2px solid var(--bs-primary);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Skip Link for Accessibility -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg sticky-top" role="navigation" aria-label="Main navigation">
+        <div class="container-fluid px-4">
+            <div class="d-flex justify-content-between align-items-center w-100">
+                <!-- Brand -->
+                <a class="navbar-brand" href="/">
+                    <img src="teampl.png" alt="TEAMPL Logo">
+                </a>
+
+                <!-- Right Side: Notification + User Menu + Mobile Toggle -->
+                <div class="d-flex align-items-center gap-2">
+                    <!-- Notification Bell -->
+                    <div class="notification-dropdown">
+                        <button class="notification-bell" id="notificationBell" aria-label="Notifications" aria-expanded="false" tabindex="0">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+                                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+                            </svg>
+                            <span class="notification-badge">3</span>
+                        </button>
+
+                        <!-- Notification Dropdown Menu -->
+                        <div class="notification-menu" id="notificationMenu">
+                            <div class="notification-menu-header">
+                                <span>Notifications</span>
+                                <span style="font-weight: 400; color: var(--bs-gray-500);">3 unread</span>
+                            </div>
+                            <div class="notification-menu-list">
+                                <div class="notification-item unread" onclick="window.location.href='/tickets/1001'">
+                                    <div class="notification-title">Technician Assigned</div>
+                                    <div class="notification-message">Mike Technician has been assigned to your ticket #1001</div>
+                                    <div class="notification-time">5 minutes ago</div>
+                                </div>
+                                <div class="notification-item unread" onclick="window.location.href='/tickets/1001'">
+                                    <div class="notification-title">Status Update</div>
+                                    <div class="notification-message">Ticket #1001 status changed to "In Progress"</div>
+                                    <div class="notification-time">1 hour ago</div>
+                                </div>
+                                <div class="notification-item unread" onclick="window.location.href='/tickets/1003'">
+                                    <div class="notification-title">Service Complete</div>
+                                    <div class="notification-message">Work on ticket #1003 is complete. Please confirm.</div>
+                                    <div class="notification-time">2 hours ago</div>
+                                </div>
+                                <div class="notification-item" onclick="window.location.href='/tickets/995'">
+                                    <div class="notification-title">Ticket Closed</div>
+                                    <div class="notification-message">Ticket #995 has been closed</div>
+                                    <div class="notification-time">Yesterday</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- User Menu -->
+                    <div class="dropdown">
+                        <div class="user-dropdown" data-bs-toggle="dropdown" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">
+                            <div class="user-avatar">JD</div>
+                            <div class="user-info">
+                                <div class="user-name">John Doe</div>
+                                <div class="user-role">Customer</div>
+                            </div>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
+                        </div>
+                        <ul class="dropdown-menu dropdown-menu-end shadow">
+                            <li><a class="dropdown-item" href="/profile">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                My Profile
+                            </a></li>
+                            <li><a class="dropdown-item" href="/settings">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                                Settings
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <button class="dropdown-item d-flex align-items-center gap-2" id="theme-toggle" type="button">
+                                    <svg id="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-2" style="display: none;">
+                                        <circle cx="12" cy="12" r="5"/>
+                                        <line x1="12" y1="1" x2="12" y2="3"/>
+                                        <line x1="12" y1="21" x2="12" y2="23"/>
+                                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                                        <line x1="1" y1="12" x2="3" y2="12"/>
+                                        <line x1="21" y1="12" x2="23" y2="12"/>
+                                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                                    </svg>
+                                    <svg id="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-2">
+                                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                                    </svg>
+                                    <span id="theme-text">Dark Mode</span>
+                                </button>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="/logout">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                                Sign Out
+                            </a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button class="navbar-toggler d-lg-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mobileMenu" aria-controls="mobileMenu" aria-expanded="false" aria-label="Toggle navigation">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div class="collapse navbar-collapse d-lg-none mt-3" id="mobileMenu">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/dashboard">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/tickets">My Tickets</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/profile">Profile</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content" class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="container-fluid px-4">
+                <h1 class="page-title">Dashboard</h1>
+            </div>
+        </div>
+
+        <div class="container-fluid px-4 pb-4">
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card" tabindex="0" role="button" aria-label="View all tickets">
+                    <div class="stat-icon primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25ZM6.75 12h.008v.008H6.75V12Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm6.75 0h.008v.008h-.008V12Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+                        </svg>
+                    </div>
+                    <div class="stat-value">24</div>
+                    <div class="stat-label">Total Tickets</div>
+                    <div class="stat-trend neutral">All time</div>
+                </div>
+
+                <div class="stat-card" tabindex="0" role="button" aria-label="View open tickets">
+                    <div class="stat-icon warning">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+                        </svg>
+                    </div>
+                    <div class="stat-value">3</div>
+                    <div class="stat-label">Open Tickets</div>
+                    <div class="stat-trend up">+1 this week</div>
+                </div>
+
+                <div class="stat-card" tabindex="0" role="button" aria-label="View pending tickets">
+                    <div class="stat-icon info">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                        </svg>
+                    </div>
+                    <div class="stat-value">2</div>
+                    <div class="stat-label">Pending Sign-off</div>
+                    <div class="stat-trend neutral">Awaiting review</div>
+                </div>
+
+                <div class="stat-card" tabindex="0" role="button" aria-label="View closed tickets">
+                    <div class="stat-icon success">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                        </svg>
+                    </div>
+                    <div class="stat-value">19</div>
+                    <div class="stat-label">Closed Tickets</div>
+                    <div class="stat-trend up">100% resolution</div>
+                </div>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="action-bar">
+                <div class="search-box">
+                    <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.3-4.3"></path>
+                    </svg>
+                    <input type="text" class="form-control" placeholder="Search tickets..." aria-label="Search tickets">
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-custom">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-1">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        Export
+                    </button>
+                    <button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#newTicketModal">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-1">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        New Ticket
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <span class="filter-label">Status:</span>
+                    <select class="filter-select" id="filterStatus" aria-label="Filter by status">
+                        <option value="">All</option>
+                        <option value="new">New</option>
+                        <option value="assigned">Assigned</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="pending_signoff">Pending Sign-off</option>
+                        <option value="closed">Closed</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-label">Priority:</span>
+                    <select class="filter-select" id="filterPriority" aria-label="Filter by priority">
+                        <option value="">All</option>
+                        <option value="critical">Critical</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-label">Category:</span>
+                    <select class="filter-select" id="filterCategory" aria-label="Filter by category">
+                        <option value="">All</option>
+                        <option value="emergency">Emergency</option>
+                        <option value="equipment">Equipment Failure</option>
+                        <option value="maintenance">Maintenance</option>
+                        <option value="installation">Installation</option>
+                        <option value="inspection">Inspection</option>
+                        <option value="consultation">Consultation</option>
+                    </select>
+                </div>
+                <div class="filter-divider"></div>
+                <div class="filter-group">
+                    <span class="filter-label">Sort by:</span>
+                    <select class="filter-select" id="sortTickets" aria-label="Sort tickets">
+                        <option value="date-desc">Newest First</option>
+                        <option value="date-asc">Oldest First</option>
+                        <option value="priority-desc">Priority (High to Low)</option>
+                        <option value="priority-asc">Priority (Low to High)</option>
+                        <option value="name-asc">Name (A-Z)</option>
+                        <option value="name-desc">Name (Z-A)</option>
+                    </select>
+                </div>
+                <div class="active-filters" id="activeFilters" style="display: none;">
+                    <!-- Active filter tags will be added here dynamically -->
+                </div>
+                <button class="clear-filters" id="clearFilters" style="display: none;">Clear All</button>
+            </div>
+
+            <!-- Tickets Cards -->
+            <div class="tickets-grid">
+                <!-- Ticket Card 1 -->
+                <div class="ticket-card" tabindex="0" onclick="window.location.href='/tickets/1001'">
+                    <div class="ticket-header">
+                        <a class="ticket-id" href="/tickets/1001">#1001</a>
+                        <div class="ticket-badges">
+                            <span class="badge badge-status-in_progress">In Progress</span>
+                            <span class="badge badge-priority-high">High</span>
+                        </div>
+                    </div>
+                    <div class="ticket-subject">CNC Machine Error E-501</div>
+                    <div class="ticket-meta">
+                        <div class="ticket-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.413a1.95 1.95 0 0 0 0-3.466l-9.581-9.581Z" /></svg>
+                            Equipment Failure
+                        </div>
+                    </div>
+                    <div class="ticket-footer">
+                        <span class="ticket-date">Jan 20, 2026</span>
+                        <a class="ticket-action" href="customer-ticket-details.html">
+                            View Details
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Ticket Card 2 -->
+                <div class="ticket-card" tabindex="0" onclick="window.location.href='/tickets/1002'">
+                    <div class="ticket-header">
+                        <a class="ticket-id" href="/tickets/1002">#1002</a>
+                        <div class="ticket-badges">
+                            <span class="badge badge-status-assigned">Assigned</span>
+                            <span class="badge badge-priority-medium">Medium</span>
+                        </div>
+                    </div>
+                    <div class="ticket-subject">Preventive Maintenance Request</div>
+                    <div class="ticket-meta">
+                        <div class="ticket-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.413a1.95 1.95 0 0 0 0-3.466l-9.581-9.581Z" /></svg>
+                            Maintenance
+                        </div>
+                    </div>
+                    <div class="ticket-footer">
+                        <span class="ticket-date">Jan 19, 2026</span>
+                        <a class="ticket-action" href="customer-ticket-details.html">
+                            View Details
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Ticket Card 3 -->
+                <div class="ticket-card" tabindex="0" onclick="window.location.href='/tickets/1003'">
+                    <div class="ticket-header">
+                        <a class="ticket-id" href="/tickets/1003">#1003</a>
+                        <div class="ticket-badges">
+                            <span class="badge badge-status-pending_signoff">Pending Sign-off</span>
+                            <span class="badge badge-priority-low">Low</span>
+                        </div>
+                    </div>
+                    <div class="ticket-subject">System Installation - New Line</div>
+                    <div class="ticket-meta">
+                        <div class="ticket-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.413a1.95 1.95 0 0 0 0-3.466l-9.581-9.581Z" /></svg>
+                            Installation
+                        </div>
+                    </div>
+                    <div class="ticket-footer">
+                        <span class="ticket-date">Jan 18, 2026</span>
+                        <a class="ticket-action" href="customer-ticket-details.html">
+                            View Details
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Ticket Card 4 -->
+                <div class="ticket-card" tabindex="0" onclick="window.location.href='/tickets/1004'">
+                    <div class="ticket-header">
+                        <a class="ticket-id" href="/tickets/1004">#1004</a>
+                        <div class="ticket-badges">
+                            <span class="badge badge-status-new">New</span>
+                            <span class="badge badge-priority-critical">Critical</span>
+                        </div>
+                    </div>
+                    <div class="ticket-subject">Quality Inspection Required</div>
+                    <div class="ticket-meta">
+                        <div class="ticket-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.413a1.95 1.95 0 0 0 0-3.466l-9.581-9.581Z" /></svg>
+                            Inspection
+                        </div>
+                    </div>
+                    <div class="ticket-footer">
+                        <span class="ticket-date">Jan 21, 2026</span>
+                        <a class="ticket-action" href="customer-ticket-details.html">
+                            View Details
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Ticket Card 5 -->
+                <div class="ticket-card" tabindex="0" onclick="window.location.href='/tickets/995'">
+                    <div class="ticket-header">
+                        <a class="ticket-id" href="/tickets/995">#995</a>
+                        <div class="ticket-badges">
+                            <span class="badge badge-status-closed">Closed</span>
+                            <span class="badge badge-priority-medium">Medium</span>
+                        </div>
+                    </div>
+                    <div class="ticket-subject">Control Panel Calibration</div>
+                    <div class="ticket-meta">
+                        <div class="ticket-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.413a1.95 1.95 0 0 0 0-3.466l-9.581-9.581Z" /></svg>
+                            Maintenance
+                        </div>
+                    </div>
+                    <div class="ticket-footer">
+                        <span class="ticket-date">Jan 15, 2026</span>
+                        <a class="ticket-action" href="customer-ticket-details.html">
+                            View Details
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- New Ticket Modal -->
+    <div class="modal fade" id="newTicketModal" tabindex="-1" aria-labelledby="newTicketModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="newTicketModalLabel">Create New Ticket</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="newTicketForm">
+                        <div class="mb-3">
+                            <label for="ticketSubject" class="form-label">Subject <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="ticketSubject" placeholder="Brief description of the issue" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="ticketCategory" class="form-label">Category <span class="text-danger">*</span></label>
+                            <select class="form-select" id="ticketCategory" required>
+                                <option value="">Select a category</option>
+                                <option value="emergency">Emergency</option>
+                                <option value="equipment">Equipment Failure</option>
+                                <option value="maintenance">Maintenance</option>
+                                <option value="installation">Installation</option>
+                                <option value="inspection">Inspection</option>
+                                <option value="consultation">Consultation</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="ticketDescription" class="form-label">Description <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="ticketDescription" rows="4" placeholder="Provide detailed information about the issue" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="ticketPriority" class="form-label">Priority</label>
+                            <select class="form-select" id="ticketPriority">
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                                <option value="critical">Critical</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="ticketLocation" class="form-label">Location <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="ticketLocation" placeholder="Service location address" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="ticketPhone" class="form-label">Contact Phone <span class="text-danger">*</span></label>
+                            <input type="tel" class="form-control" id="ticketPhone" placeholder="Phone number for contact" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="ticketAttachments" class="form-label">Attachments</label>
+                            <input type="file" class="form-control" id="ticketAttachments" multiple accept="image/*,.pdf">
+                            <small class="text-muted">Upload photos or documents (optional)</small>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-custom" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary-custom" id="submitTicket">Submit Ticket</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Ticket data with metadata for filtering/sorting
+        const ticketData = [
+            { id: '1001', status: 'in_progress', priority: 'high', category: 'equipment', subject: 'CNC Machine Error E-501', date: '2026-01-20' },
+            { id: '1002', status: 'assigned', priority: 'medium', category: 'maintenance', subject: 'Preventive Maintenance Request', date: '2026-01-19' },
+            { id: '1003', status: 'pending_signoff', priority: 'low', category: 'installation', subject: 'System Installation - New Line', date: '2026-01-18' },
+            { id: '1004', status: 'new', priority: 'critical', category: 'inspection', subject: 'Quality Inspection Required', date: '2026-01-21' },
+            { id: '995', status: 'closed', priority: 'medium', category: 'maintenance', subject: 'Control Panel Calibration', date: '2026-01-15' }
+        ];
+
+        const priorityOrder = { critical: 4, high: 3, medium: 2, low: 1 };
+
+        // Filter and Sort Tickets
+        function filterAndSortTickets() {
+            const statusFilter = document.getElementById('filterStatus').value;
+            const priorityFilter = document.getElementById('filterPriority').value;
+            const categoryFilter = document.getElementById('filterCategory').value;
+            const sortValue = document.getElementById('sortTickets').value;
+            const searchTerm = document.querySelector('.search-box input').value.toLowerCase();
+
+            let filtered = ticketData.filter(ticket => {
+                const matchStatus = !statusFilter || ticket.status === statusFilter;
+                const matchPriority = !priorityFilter || ticket.priority === priorityFilter;
+                const matchCategory = !categoryFilter || ticket.category === categoryFilter;
+                const matchSearch = !searchTerm || ticket.subject.toLowerCase().includes(searchTerm) || ticket.id.includes(searchTerm);
+                return matchStatus && matchPriority && matchCategory && matchSearch;
+            });
+
+            // Sort
+            filtered.sort((a, b) => {
+                switch (sortValue) {
+                    case 'date-desc': return new Date(b.date) - new Date(a.date);
+                    case 'date-asc': return new Date(a.date) - new Date(b.date);
+                    case 'priority-desc': return priorityOrder[b.priority] - priorityOrder[a.priority];
+                    case 'priority-asc': return priorityOrder[a.priority] - priorityOrder[b.priority];
+                    case 'name-asc': return a.subject.localeCompare(b.subject);
+                    case 'name-desc': return b.subject.localeCompare(a.subject);
+                    default: return 0;
+                }
+            });
+
+            // Update DOM
+            const ticketsGrid = document.querySelector('.tickets-grid');
+            const allCards = document.querySelectorAll('.ticket-card');
+            allCards.forEach(card => card.style.display = 'none');
+
+            filtered.forEach(ticket => {
+                const card = document.querySelector(`.ticket-card[onclick*="/tickets/${ticket.id}"]`);
+                if (card) {
+                    card.style.display = '';
+                    ticketsGrid.appendChild(card);
+                }
+            });
+
+            updateActiveFilters(statusFilter, priorityFilter, categoryFilter);
+        }
+
+        // Update Active Filters Display
+        function updateActiveFilters(status, priority, category) {
+            const container = document.getElementById('activeFilters');
+            const clearBtn = document.getElementById('clearFilters');
+            const filters = [];
+
+            if (status) filters.push({ type: 'status', value: status, label: status.replace('_', ' ') });
+            if (priority) filters.push({ type: 'priority', value: priority, label: priority });
+            if (category) filters.push({ type: 'category', value: category, label: category });
+
+            if (filters.length > 0) {
+                container.style.display = 'flex';
+                clearBtn.style.display = 'block';
+                container.innerHTML = filters.map(f => `
+                    <span class="filter-tag">
+                        ${f.label}
+                        <button onclick="removeFilter('${f.type}')">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    </span>
+                `).join('');
+            } else {
+                container.style.display = 'none';
+                clearBtn.style.display = 'none';
+            }
+        }
+
+        // Remove Individual Filter
+        function removeFilter(type) {
+            const select = document.getElementById(`filter${type.charAt(0).toUpperCase() + type.slice(1)}`);
+            if (select) {
+                select.value = '';
+                filterAndSortTickets();
+            }
+        }
+
+        // Clear All Filters
+        document.getElementById('clearFilters').addEventListener('click', function() {
+            document.getElementById('filterStatus').value = '';
+            document.getElementById('filterPriority').value = '';
+            document.getElementById('filterCategory').value = '';
+            document.getElementById('sortTickets').value = 'date-desc';
+            document.querySelector('.search-box input').value = '';
+            filterAndSortTickets();
+        });
+
+        // Event Listeners
+        document.getElementById('filterStatus').addEventListener('change', filterAndSortTickets);
+        document.getElementById('filterPriority').addEventListener('change', filterAndSortTickets);
+        document.getElementById('filterCategory').addEventListener('change', filterAndSortTickets);
+        document.getElementById('sortTickets').addEventListener('change', filterAndSortTickets);
+
+        // New Ticket Form Submission
+        document.getElementById('submitTicket').addEventListener('click', function() {
+            const form = document.getElementById('newTicketForm');
+            const subject = document.getElementById('ticketSubject').value;
+            const category = document.getElementById('ticketCategory').value;
+            const description = document.getElementById('ticketDescription').value;
+            const location = document.getElementById('ticketLocation').value;
+            const phone = document.getElementById('ticketPhone').value;
+
+            // Basic validation
+            if (!subject || !category || !description || !location || !phone) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+
+            // Simulate submission
+            this.disabled = true;
+            this.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Submitting...';
+
+            setTimeout(() => {
+                alert('Ticket submitted successfully! (Demo only - backend integration required)');
+                // Close modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('newTicketModal'));
+                modal.hide();
+                // Reset form
+                form.reset();
+                this.disabled = false;
+                this.textContent = 'Submit Ticket';
+            }, 1500);
+        });
+
+        // Search functionality
+        const searchInput = document.querySelector('.search-box input');
+        searchInput.addEventListener('input', filterAndSortTickets);
+
+        // Stats card click - filter cards
+        document.querySelectorAll('.stat-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const label = this.querySelector('.stat-label').textContent;
+                console.log('Filtering by:', label);
+                // In production, this would filter the cards
+            });
+        });
+
+        // Notification Bell Toggle
+        const notificationBell = document.getElementById('notificationBell');
+        const notificationMenu = document.getElementById('notificationMenu');
+
+        if (notificationBell && notificationMenu) {
+            notificationBell.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const isOpen = notificationMenu.classList.contains('show');
+                notificationMenu.classList.toggle('show');
+                notificationBell.setAttribute('aria-expanded', !isOpen);
+            });
+
+            // Close when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!notificationBell.contains(e.target) && !notificationMenu.contains(e.target)) {
+                    notificationMenu.classList.remove('show');
+                    notificationBell.setAttribute('aria-expanded', 'false');
+                }
+            });
+
+            // Keyboard support
+            notificationBell.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    this.click();
+                }
+            });
+        }
+
+        // Theme Toggle Functionality
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIconSun = document.getElementById('theme-icon-sun');
+        const themeIconMoon = document.getElementById('theme-icon-moon');
+        const themeText = document.getElementById('theme-text');
+
+        // Check for saved theme preference or default to 'light'
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', currentTheme);
+
+        // Update UI based on current theme
+        function updateThemeUI(theme) {
+            if (theme === 'dark') {
+                themeIconSun.style.display = 'block';
+                themeIconMoon.style.display = 'none';
+                themeText.textContent = 'Light Mode';
+            } else {
+                themeIconSun.style.display = 'none';
+                themeIconMoon.style.display = 'block';
+                themeText.textContent = 'Dark Mode';
+            }
+        }
+
+        // Initialize theme UI
+        updateThemeUI(currentTheme);
+
+        // Toggle theme on button click
+        if (themeToggle) {
+            themeToggle.addEventListener('click', function() {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                updateThemeUI(newTheme);
+            });
+        }
+    </script>
+</body>
+</html>

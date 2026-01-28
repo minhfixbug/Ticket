@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Create your account - Service Ticket System">
+    <title>Register - Service Ticket System</title>
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Google Fonts: Lexend + Source Sans 3 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bs-primary: #0369A1;
+            --bs-primary-rgb: 3, 105, 161;
+            --bs-primary-hover: #0284C7;
+            --bs-dark-navy: #0F172A;
+            --bs-secondary-slate: #334155;
+            --bs-background: #F8FAFC;
+            --bs-text-dark: #020617;
+            --bs-text-muted: #64748B;
+            --bs-border-color: #E2E8F0;
+            --bs-success: #10B981;
+            --bs-warning: #F59E0B;
+            --bs-danger: #EF4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* Typography */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Lexend', sans-serif;
+            font-weight: 600;
+            color: var(--bs-text-dark);
+        }
+
+        /* Split Screen Layout */
+        .split-container {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* Left Half - Hero Image */
+        .hero-section {
+            flex: 1;
+            position: relative;
+            background-image: url('https://images.unsplash.com/photo-1531973576160-7125cd663d86?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.92) 0%, rgba(3, 105, 161, 0.85) 100%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 2rem;
+            color: white;
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 1rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            font-weight: 400;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+
+        .hero-features {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-width: 320px;
+            margin: 0 auto;
+        }
+
+        .hero-feature {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.9375rem;
+            opacity: 0.95;
+        }
+
+        .hero-feature svg {
+            width: 20px;
+            height: 20px;
+            color: var(--bs-success);
+            flex-shrink: 0;
+        }
+
+        /* Right Half - Register Form */
+        .form-section {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #FFFFFF;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .register-container {
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            text-decoration: none;
+        }
+
+        .brand-logo img {
+            height: 48px;
+            width: auto;
+            display: block;
+        }
+
+        .brand-name {
+            font-family: 'Lexend', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--bs-text-dark);
+        }
+
+        .form-title {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--bs-text-dark);
+        }
+
+        .form-subtitle {
+            color: var(--bs-text-muted);
+            font-size: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Form Styles */
+        .form-label {
+            font-weight: 500;
+            color: var(--bs-text-dark);
+            margin-bottom: 0.5rem;
+            font-size: 0.9375rem;
+        }
+
+        .form-label .required {
+            color: var(--bs-danger);
+            margin-left: 2px;
+        }
+
+        .form-control {
+            padding: 0.75rem 1rem;
+            border: 1.5px solid var(--bs-border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            color: var(--bs-text-dark);
+            transition: all 0.2s ease;
+            background-color: #FFFFFF;
+        }
+
+        .form-control:focus {
+            border-color: var(--bs-primary);
+            box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.15);
+            outline: none;
+        }
+
+        .form-control::placeholder {
+            color: #94A3B8;
+        }
+
+        .form-control.is-valid {
+            border-color: var(--bs-success);
+        }
+
+        .form-control.is-invalid {
+            border-color: var(--bs-danger);
+        }
+
+        /* Phone Input Group */
+        .phone-input-group {
+            display: flex;
+            gap: 0.5rem;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+
+        .phone-input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .phone-priority-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, var(--bs-primary) 0%, var(--bs-primary-hover) 100%);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .phone-remove-btn {
+            flex-shrink: 0;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #FEE2E2;
+            color: var(--bs-danger);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 0;
+        }
+
+        .phone-remove-btn:hover {
+            background-color: var(--bs-danger);
+            color: white;
+        }
+
+        .phone-remove-btn:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.3);
+        }
+
+        .phone-remove-btn:disabled {
+            background-color: var(--bs-border-color);
+            color: var(--bs-text-muted);
+            cursor: not-allowed;
+        }
+
+        .phone-remove-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Add Phone Button */
+        .add-phone-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--bs-primary);
+            background-color: rgba(3, 105, 161, 0.1);
+            border: 1px dashed var(--bs-primary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 0.25rem;
+        }
+
+        .add-phone-btn:hover {
+            background-color: var(--bs-primary);
+            color: white;
+            border-style: solid;
+        }
+
+        .add-phone-btn:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(3, 105, 161, 0.3);
+        }
+
+        .add-phone-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Phone List Container */
+        .phone-list-container {
+            margin-bottom: 1rem;
+        }
+
+        /* Password Wrapper */
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--bs-text-muted);
+            padding: 0.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s ease;
+        }
+
+        .password-toggle:hover {
+            color: var(--bs-primary);
+        }
+
+        .password-toggle:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(3, 105, 161, 0.3);
+            border-radius: 4px;
+        }
+
+        .password-toggle svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Password Strength Indicator */
+        .password-strength {
+            margin-top: 0.5rem;
+        }
+
+        .strength-bar {
+            height: 4px;
+            background-color: var(--bs-border-color);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 0.375rem;
+        }
+
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            transition: all 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .strength-fill.weak {
+            width: 33%;
+            background-color: var(--bs-danger);
+        }
+
+        .strength-fill.fair {
+            width: 66%;
+            background-color: var(--bs-warning);
+        }
+
+        .strength-fill.strong {
+            width: 100%;
+            background-color: var(--bs-success);
+        }
+
+        .strength-text {
+            font-size: 0.8125rem;
+            color: var(--bs-text-muted);
+        }
+
+        .strength-text.weak {
+            color: var(--bs-danger);
+        }
+
+        .strength-text.fair {
+            color: var(--bs-warning);
+        }
+
+        .strength-text.strong {
+            color: var(--bs-success);
+        }
+
+        /* Validation Messages */
+        .valid-feedback,
+        .invalid-feedback {
+            display: none;
+            font-size: 0.875rem;
+            margin-top: 0.375rem;
+        }
+
+        .valid-feedback {
+            color: var(--bs-success);
+        }
+
+        .invalid-feedback {
+            color: var(--bs-danger);
+        }
+
+        .form-control.is-valid + .valid-feedback {
+            display: block;
+        }
+
+        .form-control.is-invalid + .invalid-feedback {
+            display: block;
+        }
+
+        /* Checkbox */
+        .form-check {
+            margin-bottom: 0.5rem;
+        }
+
+        .form-check-input {
+            width: 1.125rem;
+            height: 1.125rem;
+            border: 1.5px solid var(--bs-border-color);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--bs-primary);
+            border-color: var(--bs-primary);
+        }
+
+        .form-check-input:focus {
+            box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.15);
+            border-color: var(--bs-primary);
+        }
+
+        .form-check-input.is-invalid {
+            border-color: var(--bs-danger);
+        }
+
+        .form-check-label {
+            font-size: 0.9375rem;
+            color: var(--bs-text-dark);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .form-check-label a {
+            color: var(--bs-primary);
+            text-decoration: none;
+        }
+
+        .form-check-label a:hover {
+            text-decoration: underline;
+        }
+
+        .terms-error {
+            display: none;
+            color: var(--bs-danger);
+            font-size: 0.875rem;
+            margin-top: 0.375rem;
+        }
+
+        .terms-error.show {
+            display: block;
+        }
+
+        /* Submit Button */
+        .btn-primary {
+            width: 100%;
+            padding: 0.875rem;
+            font-size: 1rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--bs-primary) 0%, var(--bs-primary-hover) 100%);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--bs-primary-hover) 0%, #03A9F4 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(3, 105, 161, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary:focus {
+            box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.3);
+        }
+
+        .btn-primary:disabled {
+            background: var(--bs-border-color);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Login Link */
+        .login-section {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--bs-text-muted);
+            font-size: 0.9375rem;
+        }
+
+        .login-section a {
+            color: var(--bs-primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .login-section a:hover {
+            color: var(--bs-primary-hover);
+            text-decoration: underline;
+        }
+
+        /* Loading State */
+        .btn-loading {
+            position: relative;
+            color: transparent;
+        }
+
+        .btn-loading::after {
+            content: '';
+            position: absolute;
+            width: 1.25rem;
+            height: 1.25rem;
+            top: 50%;
+            left: 50%;
+            margin-left: -0.625rem;
+            margin-top: -0.625rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 991px) {
+            .hero-section {
+                display: none;
+            }
+
+            .form-section {
+                flex: 1;
+            }
+
+            .hero-title {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 575px) {
+            .form-section {
+                padding: 1.5rem 1rem;
+            }
+
+            .form-title {
+                font-size: 1.5rem;
+            }
+
+            .brand-name {
+                font-size: 1.25rem;
+            }
+
+            .register-container {
+                max-width: 100%;
+            }
+
+            .phone-input-group {
+                flex-wrap: wrap;
+            }
+
+            .phone-remove-btn {
+                width: 100%;
+                margin-top: 0.5rem;
+            }
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Focus Visible for Keyboard Navigation */
+        :focus-visible {
+            outline: 2px solid var(--bs-primary);
+            outline-offset: 2px;
+        }
+
+        /* High Contrast Mode Support */
+        @media (prefers-contrast: high) {
+            .form-control {
+                border-width: 2px;
+            }
+
+            .btn-primary {
+                border: 2px solid white;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="split-container">
+        <!-- Left Half - Hero Image -->
+        <div class="hero-section" role="img" aria-label="Professional service team working together">
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <h1 class="hero-title">Join Our Platform</h1>
+                <p class="hero-subtitle">Get started with expert service management</p>
+                <div class="hero-features">
+                    <div class="hero-feature">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                        </svg>
+                        <span>Fast ticket submission & tracking</span>
+                    </div>
+                    <div class="hero-feature">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                        </svg>
+                        <span>Real-time status updates</span>
+                    </div>
+                    <div class="hero-feature">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                        </svg>
+                        <span>Expert technician support</span>
+                    </div>
+                    <div class="hero-feature">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                        </svg>
+                        <span>Secure & reliable platform</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Half - Register Form -->
+        <div class="form-section">
+            <div class="register-container">
+                <!-- Brand -->
+                <a href="/" class="brand-logo">
+                    <img src="teampl.png" alt="TEAMPL Logo" width="180" height="48">
+                </a>
+
+                <!-- Form Header -->
+                <h2 class="form-title">Create your account</h2>
+                <p class="form-subtitle">Start managing your service requests today</p>
+
+                <!-- Register Form -->
+                <form id="registerForm" novalidate>
+                    <!-- Full Name Field -->
+                    <div class="mb-3">
+                        <label for="fullName" class="form-label">
+                            Full Name <span class="required">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="fullName"
+                            name="fullName"
+                            placeholder="John Doe"
+                            required
+                            autocomplete="name"
+                            minlength="2"
+                            aria-describedby="fullNameError"
+                        >
+                        <div class="invalid-feedback" id="fullNameError" role="alert">
+                            Please enter your full name (min. 2 characters)
+                        </div>
+                    </div>
+
+                    <!-- Email Field -->
+                    <div class="mb-3">
+                        <label for="email" class="form-label">
+                            Email Address <span class="required">*</span>
+                        </label>
+                        <input
+                            type="email"
+                            class="form-control"
+                            id="email"
+                            name="email"
+                            placeholder="you@example.com"
+                            required
+                            autocomplete="email"
+                            aria-describedby="emailError emailSuccess"
+                        >
+                        <div class="invalid-feedback" id="emailError" role="alert">
+                            Please enter a valid email address
+                        </div>
+                        <div class="valid-feedback" id="emailSuccess">
+                            Email looks good!
+                        </div>
+                    </div>
+
+                    <!-- Phone Numbers Section -->
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Phone Numbers <span class="required">*</span>
+                        </label>
+                        <small class="text-muted d-block mb-2" style="font-size: 0.8125rem;">Add at least 3 phone numbers (priority order)</small>
+
+                        <div class="phone-list-container" id="phoneListContainer">
+                            <!-- Phone inputs will be generated here by JavaScript -->
+                        </div>
+
+                        <button
+                            type="button"
+                            class="add-phone-btn"
+                            id="addPhoneBtn"
+                            aria-label="Add another phone number"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                            </svg>
+                            Add Phone Number
+                        </button>
+
+                        <div class="invalid-feedback" id="phoneError" role="alert" style="display: none;">
+                            Please enter at least 3 valid phone numbers
+                        </div>
+                    </div>
+
+                    <!-- Location Field -->
+                    <div class="mb-3">
+                        <label for="location" class="form-label">
+                            Location <span class="required">*</span>
+                        </label>
+                        <select
+                            class="form-control"
+                            id="location"
+                            name="location"
+                            required
+                            aria-describedby="locationError"
+                        >
+                            <option value="">Select your location</option>
+                            <option value="ho-chi-minh">Ho Chi Minh City</option>
+                            <option value="hanoi">Hanoi</option>
+                            <option value="da-nang">Da Nang</option>
+                            <option value="hai-phong">Hai Phong</option>
+                            <option value="can-tho">Can Tho</option>
+                            <option value="binh-duong">Binh Duong</option>
+                            <option value="dong-nai">Dong Nai</option>
+                            <option value="ba-ria-vung-tau">Ba Ria - Vung Tau</option>
+                        </select>
+                        <div class="invalid-feedback" id="locationError" role="alert">
+                            Please select your location
+                        </div>
+                    </div>
+
+                    <!-- Company Field (Cascading with Location) -->
+                    <div class="mb-3">
+                        <label for="company" class="form-label">
+                            Company <span class="required">*</span>
+                        </label>
+                        <select
+                            class="form-control"
+                            id="company"
+                            name="company"
+                            required
+                            disabled
+                            aria-describedby="companyError"
+                        >
+                            <option value="">Select a location first</option>
+                        </select>
+                        <div class="invalid-feedback" id="companyError" role="alert">
+                            Please select your company
+                        </div>
+                        <small class="text-muted" style="font-size: 0.8125rem;">Companies available for your selected location</small>
+                    </div>
+
+                    <!-- Contract Item (Service Type) Field -->
+                    <div class="mb-3">
+                        <label for="serviceType" class="form-label">
+                            Contract Item <span class="required">*</span>
+                        </label>
+                        <select
+                            class="form-control"
+                            id="serviceType"
+                            name="serviceType"
+                            required
+                            aria-describedby="serviceTypeError"
+                        >
+                            <option value="">Select your service type</option>
+                            <option value="software">Software Service</option>
+                            <option value="hardware">Hardware Service</option>
+                        </select>
+                        <div class="invalid-feedback" id="serviceTypeError" role="alert">
+                            Please select a contract item
+                        </div>
+                        <small class="text-muted" style="font-size: 0.8125rem;">Choose the type of service contract you need</small>
+                    </div>
+
+                    <!-- Password Field -->
+                    <div class="mb-3">
+                        <label for="password" class="form-label">
+                            Password <span class="required">*</span>
+                        </label>
+                        <div class="password-wrapper">
+                            <input
+                                type="password"
+                                class="form-control"
+                                id="password"
+                                name="password"
+                                placeholder="Create a strong password"
+                                required
+                                autocomplete="new-password"
+                                aria-describedby="passwordError passwordStrength"
+                                minlength="8"
+                            >
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                id="passwordToggle"
+                                aria-label="Show password"
+                                tabindex="0"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" id="eyeIcon">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="invalid-feedback" id="passwordError" role="alert">
+                            Password must be at least 8 characters
+                        </div>
+                        <!-- Password Strength Indicator -->
+                        <div class="password-strength" id="passwordStrength" aria-live="polite">
+                            <div class="strength-bar">
+                                <div class="strength-fill" id="strengthFill"></div>
+                            </div>
+                            <span class="strength-text" id="strengthText">Enter a password</span>
+                        </div>
+                    </div>
+
+                    <!-- Confirm Password Field -->
+                    <div class="mb-3">
+                        <label for="confirmPassword" class="form-label">
+                            Confirm Password <span class="required">*</span>
+                        </label>
+                        <div class="password-wrapper">
+                            <input
+                                type="password"
+                                class="form-control"
+                                id="confirmPassword"
+                                name="confirmPassword"
+                                placeholder="Confirm your password"
+                                required
+                                autocomplete="new-password"
+                                aria-describedby="confirmPasswordError"
+                            >
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                id="confirmPasswordToggle"
+                                aria-label="Show password"
+                                tabindex="0"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" id="confirmEyeIcon">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="invalid-feedback" id="confirmPasswordError" role="alert">
+                            Passwords do not match
+                        </div>
+                    </div>
+
+                    <!-- Terms & Conditions -->
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input
+                                type="checkbox"
+                                class="form-check-input"
+                                id="agreeTerms"
+                                name="agreeTerms"
+                                required
+                            >
+                            <label class="form-check-label" for="agreeTerms">
+                                I agree to the <a href="/terms" target="_blank">Terms of Service</a> and <a href="/privacy" target="_blank">Privacy Policy</a>
+                            </label>
+                        </div>
+                        <div class="terms-error" id="termsError" role="alert">
+                            You must agree to the terms to continue
+                        </div>
+                    </div>
+
+                    <!-- Register Button -->
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        Create Account
+                    </button>
+                </form>
+
+                <!-- Login Link -->
+                <div class="login-section">
+                    Already have an account? <a href="/login" id="loginLink">Sign in</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Form Validation Script -->
+    <script>
+        // Phone Numbers Management
+        let phoneCount = 0;
+        const MIN_PHONES = 3;
+        const MAX_PHONES = 10;
+        const phoneListContainer = document.getElementById('phoneListContainer');
+        const addPhoneBtn = document.getElementById('addPhoneBtn');
+        const phoneError = document.getElementById('phoneError');
+
+        // Initialize with 3 phone number fields
+        function initPhoneFields() {
+            for (let i = 0; i < MIN_PHONES; i++) {
+                addPhoneField();
+            }
+            updateAddButtonState();
+        }
+
+        // Add a new phone field
+        function addPhoneField() {
+            if (phoneCount >= MAX_PHONES) return;
+
+            phoneCount++;
+            const phoneId = `phone_${phoneCount}`;
+            const priority = phoneCount;
+
+            const phoneGroup = document.createElement('div');
+            phoneGroup.className = 'phone-input-group';
+            phoneGroup.id = `phoneGroup_${phoneId}`;
+            phoneGroup.innerHTML = `
+                <span class="phone-priority-badge" aria-label="Priority ${priority}">${priority}</span>
+                <div class="phone-input-wrapper">
+                    <input
+                        type="tel"
+                        class="form-control phone-input"
+                        id="${phoneId}"
+                        name="phone[]"
+                        placeholder="+84 90 123 4567"
+                        autocomplete="tel"
+                        data-priority="${priority}"
+                        aria-label="Phone number ${priority}"
+                    >
+                </div>
+                <button
+                    type="button"
+                    class="phone-remove-btn"
+                    onclick="removePhoneField('${phoneId}')"
+                    aria-label="Remove phone number ${priority}"
+                    ${phoneCount <= MIN_PHONES ? 'disabled' : ''}
+                    title="${phoneCount <= MIN_PHONES ? 'At least 3 phone numbers required' : 'Remove this phone number'}"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            `;
+
+            phoneListContainer.appendChild(phoneGroup);
+
+            // Add validation listener
+            const phoneInput = document.getElementById(phoneId);
+            phoneInput.addEventListener('blur', function() {
+                validatePhoneInput(this);
+            });
+            phoneInput.addEventListener('input', function() {
+                this.classList.remove('is-invalid', 'is-valid');
+            });
+
+            updateAddButtonState();
+        }
+
+        // Remove a phone field
+        function removePhoneField(phoneId) {
+            const phoneGroup = document.getElementById(`phoneGroup_${phoneId}`);
+            if (!phoneGroup) return;
+
+            // Don't allow removing if below minimum
+            const currentCount = phoneListContainer.querySelectorAll('.phone-input-group').length;
+            if (currentCount <= MIN_PHONES) return;
+
+            phoneGroup.remove();
+            updatePriorityBadges();
+            updateRemoveButtons();
+            updateAddButtonState();
+        }
+
+        // Update priority badges after removal
+        function updatePriorityBadges() {
+            const phoneGroups = phoneListContainer.querySelectorAll('.phone-input-group');
+            phoneGroups.forEach((group, index) => {
+                const badge = group.querySelector('.phone-priority-badge');
+                const input = group.querySelector('.phone-input');
+                const removeBtn = group.querySelector('.phone-remove-btn');
+                const newPriority = index + 1;
+
+                if (badge) badge.textContent = newPriority;
+                if (badge) badge.setAttribute('aria-label', `Priority ${newPriority}`);
+                if (input) {
+                    input.setAttribute('data-priority', newPriority);
+                    input.setAttribute('aria-label', `Phone number ${newPriority}`);
+                }
+                if (removeBtn) {
+                    removeBtn.setAttribute('aria-label', `Remove phone number ${newPriority}`);
+                    removeBtn.title = index < MIN_PHONES ? 'At least 3 phone numbers required' : 'Remove this phone number';
+                }
+            });
+        }
+
+        // Update remove buttons disabled state
+        function updateRemoveButtons() {
+            const phoneGroups = phoneListContainer.querySelectorAll('.phone-input-group');
+            phoneGroups.forEach((group, index) => {
+                const removeBtn = group.querySelector('.phone-remove-btn');
+                if (removeBtn) {
+                    removeBtn.disabled = index < MIN_PHONES;
+                }
+            });
+        }
+
+        // Update add button state
+        function updateAddButtonState() {
+            const currentCount = phoneListContainer.querySelectorAll('.phone-input-group').length;
+            addPhoneBtn.disabled = currentCount >= MAX_PHONES;
+            if (currentCount >= MAX_PHONES) {
+                addPhoneBtn.textContent = 'Maximum Reached';
+            } else {
+                addPhoneBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    Add Phone Number
+                `;
+            }
+        }
+
+        // Validate individual phone input
+        function validatePhoneInput(input) {
+            const phone = input.value;
+            const cleaned = phone.replace(/[\s\-\(\)]/g, '');
+            const isValid = /^(\+?\d{10,15})$/.test(cleaned);
+
+            if (phone && !isValid) {
+                input.classList.add('is-invalid');
+                input.classList.remove('is-valid');
+                return false;
+            } else if (phone && isValid) {
+                input.classList.add('is-valid');
+                input.classList.remove('is-invalid');
+                return true;
+            }
+            return false;
+        }
+
+        // Validate all phone numbers
+        function validateAllPhones() {
+            const phoneInputs = phoneListContainer.querySelectorAll('.phone-input');
+            let validCount = 0;
+
+            phoneInputs.forEach(input => {
+                if (validatePhoneInput(input)) {
+                    validCount++;
+                }
+            });
+
+            if (validCount < MIN_PHONES) {
+                phoneError.style.display = 'block';
+                return false;
+            } else {
+                phoneError.style.display = 'none';
+                return true;
+            }
+        }
+
+        // Add phone button click handler
+        addPhoneBtn.addEventListener('click', addPhoneField);
+
+        // Initialize phone fields on load
+        initPhoneFields();
+
+        // Location & Company Cascading Dropdowns
+        const locationSelect = document.getElementById('location');
+        const companySelect = document.getElementById('company');
+
+        // Company data by location
+        const companiesByLocation = {
+            'ho-chi-minh': [
+                { value: 'abc-mfg', name: 'ABC Manufacturing' },
+                { value: 'tech-solutions', name: 'Tech Solutions Ltd' },
+                { Value: 'saigon-industrial', name: 'Saigon Industrial Corp' },
+                { value: 'vina-electronics', name: 'Vina Electronics' },
+                { value: 'phu-my-group', name: 'Phu My Group' }
+            ],
+            'hanoi': [
+                { value: 'hanoi-tech', name: 'Hanoi Technology JSC' },
+                { value: 'viet-capital', name: 'Viet Capital Industrial' },
+                { value: 'red-river-mfg', name: 'Red River Manufacturing' },
+                { value: 'northern-corp', name: 'Northern Corp' }
+            ],
+            'da-nang': [
+                { value: 'danang-software', name: 'Da Nang Software Park' },
+                { value: 'central-tech', name: 'Central Technology' },
+                { value: 'beach-city-ind', name: 'Beach City Industrial' }
+            ],
+            'hai-phong': [
+                { value: 'port-city-mfg', name: 'Port City Manufacturing' },
+                { value: 'dophong-industrial', name: 'Dophong Industrial' }
+            ],
+            'can-tho': [
+                { value: 'mekong-tech', name: 'Mekong Technology' },
+                { value: 'can-tho-processing', name: 'Can Tho Processing' }
+            ],
+            'binh-duong': [
+                { value: 'south-mfg', name: 'South Manufacturing' },
+                { value: 'binh-duong-industrial', name: 'Binh Duong Industrial Park' },
+                { value: 'di-an-tech', name: 'Di An Technology' }
+            ],
+            'dong-nai': [
+                { value: 'bien-hoa-industrial', name: 'Bien Hoa Industrial' },
+                { value: 'dong-nai-tech', name: 'Dong Nai Technology' },
+                { value: 'amata-corp', name: 'Amata Corporation' }
+            ],
+            'ba-ria-vung-tau': [
+                { value: 'vung-tau-petro', name: 'Vung Tau Petro Services' },
+                { value: 'baria-power', name: 'Baria Power Company' }
+            ]
+        };
+
+        // Handle location change
+        locationSelect.addEventListener('change', function() {
+            const selectedLocation = this.value;
+
+            // Clear previous selection
+            companySelect.innerHTML = '<option value="">Select your company</option>';
+
+            if (selectedLocation && companiesByLocation[selectedLocation]) {
+                // Enable company dropdown
+                companySelect.disabled = false;
+
+                // Populate companies for selected location
+                companiesByLocation[selectedLocation].forEach(company => {
+                    const option = document.createElement('option');
+                    option.value = company.value;
+                    option.textContent = company.name;
+                    companySelect.appendChild(option);
+                });
+
+                // Remove invalid state from location
+                showError(locationSelect, false);
+
+                // Focus on company dropdown
+                companySelect.focus();
+            } else {
+                // Disable company dropdown if no location selected
+                companySelect.disabled = true;
+                companySelect.innerHTML = '<option value="">Select a location first</option>';
+            }
+
+            // Clear any validation state on company
+            companySelect.classList.remove('is-valid', 'is-invalid');
+        });
+
+        // Validate company on change
+        companySelect.addEventListener('change', function() {
+            if (this.value) {
+                showError(this, false);
+                showSuccess(this, true);
+            } else {
+                showSuccess(this, false);
+            }
+        });
+
+        // Password Toggle Functions
+        function setupPasswordToggle(inputId, toggleId, iconId) {
+            const input = document.getElementById(inputId);
+            const toggle = document.getElementById(toggleId);
+            const icon = document.getElementById(iconId);
+            let visible = false;
+
+            toggle.addEventListener('click', function() {
+                visible = !visible;
+                input.type = visible ? 'text' : 'password';
+
+                if (visible) {
+                    icon.innerHTML = `
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21M6.228 6.228l11.643 11.643" />
+                    `;
+                    toggle.setAttribute('aria-label', 'Hide password');
+                } else {
+                    icon.innerHTML = `
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                    `;
+                    toggle.setAttribute('aria-label', 'Show password');
+                }
+            });
+
+            toggle.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    this.click();
+                }
+            });
+        }
+
+        setupPasswordToggle('password', 'passwordToggle', 'eyeIcon');
+        setupPasswordToggle('confirmPassword', 'confirmPasswordToggle', 'confirmEyeIcon');
+
+        // Password Strength Checker
+        const passwordInput = document.getElementById('password');
+        const strengthFill = document.getElementById('strengthFill');
+        const strengthText = document.getElementById('strengthText');
+
+        passwordInput.addEventListener('input', function() {
+            const password = this.value;
+            const strength = checkPasswordStrength(password);
+
+            strengthFill.className = 'strength-fill ' + strength.level;
+            strengthText.className = 'strength-text ' + strength.level;
+            strengthText.textContent = strength.text;
+
+            // Check confirm password match
+            if (document.getElementById('confirmPassword').value) {
+                validateConfirmPassword();
+            }
+        });
+
+        function checkPasswordStrength(password) {
+            if (password.length === 0) {
+                return { level: '', text: 'Enter a password' };
+            }
+
+            let score = 0;
+
+            // Length check
+            if (password.length >= 8) score++;
+            if (password.length >= 12) score++;
+
+            // Character variety
+            if (/[a-z]/.test(password)) score++;
+            if (/[A-Z]/.test(password)) score++;
+            if (/[0-9]/.test(password)) score++;
+            if (/[^a-zA-Z0-9]/.test(password)) score++;
+
+            if (score <= 2) {
+                return { level: 'weak', text: 'Weak password' };
+            } else if (score <= 4) {
+                return { level: 'fair', text: 'Fair password' };
+            } else {
+                return { level: 'strong', text: 'Strong password' };
+            }
+        }
+
+        // Validation Functions
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        function showError(input, show) {
+            if (show) {
+                input.classList.add('is-invalid');
+                input.classList.remove('is-valid');
+            } else {
+                input.classList.remove('is-invalid');
+            }
+        }
+
+        function showSuccess(input, show) {
+            if (show) {
+                input.classList.add('is-valid');
+                input.classList.remove('is-invalid');
+            } else {
+                input.classList.remove('is-valid');
+            }
+        }
+
+        function validateConfirmPassword() {
+            const password = document.getElementById('password');
+            const confirm = document.getElementById('confirmPassword');
+
+            if (confirm.value && confirm.value !== password.value) {
+                showError(confirm, true);
+                return false;
+            } else if (confirm.value && confirm.value === password.value) {
+                showError(confirm, false);
+                showSuccess(confirm, confirm.value.length >= 8);
+                return true;
+            }
+            return false;
+        }
+
+        // Real-time validation
+        document.getElementById('fullName').addEventListener('blur', function() {
+            if (this.value && this.value.length < 2) {
+                showError(this, true);
+            } else {
+                showError(this, false);
+                showSuccess(this, this.value.length >= 2);
+            }
+        });
+
+        document.getElementById('email').addEventListener('blur', function() {
+            if (this.value && !validateEmail(this.value)) {
+                showError(this, true);
+                showSuccess(this, false);
+            } else if (this.value && validateEmail(this.value)) {
+                showError(this, false);
+                showSuccess(this, true);
+            }
+        });
+
+        document.getElementById('email').addEventListener('input', function() {
+            showError(this, false);
+            showSuccess(this, false);
+        });
+
+        // Validate location on change
+        document.getElementById('location').addEventListener('change', function() {
+            if (this.value) {
+                showError(this, false);
+                showSuccess(this, true);
+            }
+        });
+
+        document.getElementById('serviceType').addEventListener('change', function() {
+            if (this.value) {
+                showError(this, false);
+                showSuccess(this, true);
+            } else {
+                showSuccess(this, false);
+            }
+        });
+
+        document.getElementById('confirmPassword').addEventListener('input', validateConfirmPassword);
+
+        document.getElementById('agreeTerms').addEventListener('change', function() {
+            if (this.checked) {
+                document.getElementById('termsError').classList.remove('show');
+            }
+        });
+
+        // Form submission
+        const registerForm = document.getElementById('registerForm');
+        const submitBtn = document.getElementById('submitBtn');
+
+        registerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            let isValid = true;
+
+            // Validate full name
+            const fullName = document.getElementById('fullName');
+            if (!fullName.value || fullName.value.length < 2) {
+                showError(fullName, true);
+                isValid = false;
+            }
+
+            // Validate email
+            const email = document.getElementById('email');
+            if (!email.value || !validateEmail(email.value)) {
+                showError(email, true);
+                isValid = false;
+            }
+
+            // Validate phone numbers (at least 3)
+            if (!validateAllPhones()) {
+                isValid = false;
+            }
+
+            // Validate location
+            const location = document.getElementById('location');
+            if (!location.value) {
+                showError(location, true);
+                isValid = false;
+            }
+
+            // Validate company
+            const company = document.getElementById('company');
+            if (!company.value) {
+                showError(company, true);
+                isValid = false;
+            }
+
+            // Validate service type
+            const serviceType = document.getElementById('serviceType');
+            if (!serviceType.value) {
+                showError(serviceType, true);
+                isValid = false;
+            }
+
+            // Validate password
+            const password = document.getElementById('password');
+            if (!password.value || password.value.length < 8) {
+                showError(password, true);
+                isValid = false;
+            }
+
+            // Validate confirm password
+            const confirmPassword = document.getElementById('confirmPassword');
+            if (!confirmPassword.value || confirmPassword.value !== password.value) {
+                showError(confirmPassword, true);
+                isValid = false;
+            }
+
+            // Validate terms
+            const agreeTerms = document.getElementById('agreeTerms');
+            if (!agreeTerms.checked) {
+                document.getElementById('termsError').classList.add('show');
+                agreeTerms.classList.add('is-invalid');
+                isValid = false;
+            } else {
+                agreeTerms.classList.remove('is-invalid');
+            }
+
+            if (isValid) {
+                // Collect phone numbers
+                const phoneInputs = document.querySelectorAll('.phone-input');
+                const phoneNumbers = [];
+                phoneInputs.forEach((input, index) => {
+                    if (input.value) {
+                        phoneNumbers.push({
+                            priority: index + 1,
+                            number: input.value
+                        });
+                    }
+                });
+
+                // Show loading state
+                submitBtn.classList.add('btn-loading');
+                submitBtn.disabled = true;
+
+                // Prepare form data
+                const formData = {
+                    fullName: fullName.value,
+                    email: email.value,
+                    phoneNumbers: phoneNumbers,
+                    location: location.value,
+                    company: company.value,
+                    companyName: company.options[company.selectedIndex].text,
+                    serviceType: serviceType.value,
+                    password: password.value
+                };
+
+                console.log('Form Data:', formData);
+
+                // Simulate API call
+                setTimeout(function() {
+                    submitBtn.classList.remove('btn-loading');
+                    submitBtn.disabled = false;
+
+                    // Success - in production, redirect to login or dashboard
+                    const selectedLocationText = location.options[location.selectedIndex].text;
+                    alert('Registration successful! Please check your email to verify your account.\n\nRegistered Data:\n' +
+                          'Name: ' + formData.fullName + '\n' +
+                          'Email: ' + formData.email + '\n' +
+                          'Phones: ' + phoneNumbers.map(p => `#${p.priority} ${p.number}`).join(', ') + '\n' +
+                          'Location: ' + selectedLocationText + '\n' +
+                          'Company: ' + formData.companyName + '\n' +
+                          'Service: ' + formData.serviceType + '\n\n(Demo only - backend integration required)');
+                    // window.location.href = '/login';
+                }, 1500);
+            }
+        });
+
+        // Focus management
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('fullName').focus();
+        });
+    </script>
+</body>
+</html>

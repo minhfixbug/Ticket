@@ -1,0 +1,796 @@
+{% extends "base.html" %}
+
+{% block title %}Ticket #{{ ticket_id }} - Technician View{% endblock %}
+{% block description %}Manage and update ticket status{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --bg-body: #f8f9fa;
+        --bg-card: #ffffff;
+        --bg-nav: #ffffff;
+        --text-primary: #212529;
+        --text-secondary: #6c757d;
+        --text-muted: #adb5bd;
+        --border-color: #e9ecef;
+    }
+
+    [data-theme="dark"] {
+        --bg-body: #0f1115;
+        --bg-card: #1a1d23;
+        --bg-nav: #1a1d23;
+        --text-primary: #f8f9fa;
+        --text-secondary: #adb5bd;
+        --text-muted: #6c757d;
+        --border-color: #2d3139;
+    }
+
+    body {
+        font-family: 'Source Sans 3', -apple-system, BlinkMacSystemFont, sans-serif;
+        background-color: var(--bg-body);
+        color: var(--text-primary);
+    }
+
+    .navbar {
+        background: var(--bg-nav);
+        border-bottom: 1px solid var(--border-color);
+        padding: 0.75rem 0;
+    }
+
+    .navbar-brand img {
+        height: 40px;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-weight: 500;
+        margin-bottom: 1rem;
+    }
+
+    .back-link:hover {
+        color: var(--bs-primary);
+    }
+
+    .ticket-header-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .ticket-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .ticket-id-label {
+        font-size: 1rem;
+        color: var(--bs-primary);
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .badge {
+        font-weight: 500;
+        font-size: 0.75rem;
+        padding: 0.375rem 0.75rem;
+        border-radius: 6px;
+        text-transform: uppercase;
+    }
+
+    .badge-status-new {
+        background-color: #d1e7dd;
+        color: #198754;
+    }
+
+    .badge-status-assigned {
+        background-color: #cff4fc;
+        color: #0dcaf0;
+    }
+
+    .badge-status-in_progress {
+        background-color: #fff3cd;
+        color: #b4890a;
+    }
+
+    .badge-status-on_hold {
+        background-color: #f8d7da;
+        color: #dc3545;
+    }
+
+    .badge-status-pending_signoff {
+        background-color: #e2d9f3;
+        color: #6f42c1;
+    }
+
+    .badge-status-closed {
+        background-color: #e9ecef;
+        color: #6c757d;
+    }
+
+    .badge-priority-critical {
+        background-color: #f8d7da;
+        color: #dc3545;
+    }
+
+    .badge-priority-high {
+        background-color: #ffe5d0;
+        color: #d97706;
+    }
+
+    .badge-priority-medium {
+        background-color: #fff3cd;
+        color: #b4890a;
+    }
+
+    .badge-priority-low {
+        background-color: #d1e7dd;
+        color: #198754;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+    }
+
+    .info-item {
+        display: block;
+    }
+
+    .info-label {
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+        margin-bottom: 0.25rem;
+    }
+
+    .info-value {
+        font-weight: 500;
+    }
+
+    .section-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .section-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+
+    .description-text {
+        white-space: pre-wrap;
+        color: var(--text-secondary);
+        line-height: 1.6;
+    }
+
+    /* Messages */
+    .messages-container {
+        max-height: 400px;
+        overflow-y: auto;
+        padding: 1rem;
+        background: var(--bg-body);
+        border-radius: 8px;
+        margin-bottom: 1rem;
+    }
+
+    .message {
+        padding: 0.75rem 1rem;
+        border-radius: 12px;
+        margin-bottom: 0.75rem;
+        max-width: 80%;
+    }
+
+    .message-sent {
+        background: var(--bs-primary);
+        color: white;
+        margin-left: auto;
+    }
+
+    .message-received {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+    }
+
+    .message-header {
+        font-size: 0.75rem;
+        opacity: 0.8;
+        margin-bottom: 0.25rem;
+    }
+
+    .message-body {
+        font-size: 0.9375rem;
+        line-height: 1.4;
+    }
+
+    .message-input-area {
+        display: flex;
+        gap: 0.75rem;
+        align-items: flex-end;
+    }
+
+    .message-input-area textarea {
+        flex: 1;
+        resize: none;
+    }
+
+    .no-messages {
+        text-align: center;
+        color: var(--text-muted);
+        padding: 2rem;
+    }
+
+    /* Action Buttons */
+    .action-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .action-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    .btn-action {
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 500;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-start {
+        background: #10b981;
+        color: white;
+    }
+
+    .btn-start:hover {
+        background: #059669;
+    }
+
+    .btn-hold {
+        background: #f59e0b;
+        color: white;
+    }
+
+    .btn-hold:hover {
+        background: #d97706;
+    }
+
+    .btn-complete {
+        background: #8b5cf6;
+        color: white;
+    }
+
+    .btn-complete:hover {
+        background: #7c3aed;
+    }
+
+
+    .btn-claim {
+        background: #10b981;
+        color: white;
+    }
+
+    .btn-disabled {
+        background: #e5e7eb;
+        color: #9ca3af;
+        cursor: not-allowed;
+    }
+
+    /* Messages */
+    .messages-container {
+        max-height: 400px;
+        overflow-y: auto;
+        padding: 1rem;
+        background: var(--bg-body);
+        border-radius: 8px;
+        margin-bottom: 1rem;
+    }
+
+    .message {
+        padding: 0.75rem 1rem;
+        border-radius: 12px;
+        margin-bottom: 0.75rem;
+        max-width: 80%;
+    }
+
+    .message-sent {
+        background: var(--bs-primary);
+        color: white;
+        margin-left: auto;
+    }
+
+    .message-received {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+    }
+
+    .message-header {
+        font-size: 0.75rem;
+        opacity: 0.8;
+        margin-bottom: 0.25rem;
+    }
+
+    .message-body {
+        white-space: pre-wrap;
+    }
+
+    .message-input-area {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .message-input-area textarea {
+        flex: 1;
+        resize: none;
+    }
+
+    .no-messages {
+        text-align: center;
+        color: var(--text-muted);
+        padding: 2rem;
+    }
+
+    /* Status Flow */
+    .status-flow {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+    }
+
+    .status-step {
+        padding: 0.5rem 1rem;
+        background: var(--border-color);
+        border-radius: 6px;
+        font-size: 0.875rem;
+    }
+
+    .status-step.current {
+        background: var(--bs-primary);
+        color: white;
+    }
+
+    .status-step.completed {
+        background: #10b981;
+        color: white;
+    }
+
+    .status-arrow {
+        color: var(--text-muted);
+    }
+
+    .loading {
+        text-align: center;
+        padding: 3rem;
+    }
+
+    .error-state {
+        text-align: center;
+        padding: 3rem;
+        color: #dc3545;
+    }
+
+    /* Work Summary Modal */
+    .modal-content {
+        border: none;
+        border-radius: 16px;
+    }
+
+    .modal-header {
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-footer {
+        border-top: 1px solid var(--border-color);
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<!-- Navigation -->
+<nav class="navbar sticky-top">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand" href="{{ url_for('pages.technician_dashboard') }}">
+            <img src="{{ url_for('static', filename='images/teampl.png') }}" alt="TEAMPL Logo"
+                onerror="this.style.display='none'">
+        </a>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<main class="container-fluid px-4 py-4">
+    <a href="{{ url_for('pages.technician_dashboard') }}" class="back-link">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <path d="m15 18-6-6 6-6" />
+        </svg>
+        Back to Dashboard
+    </a>
+
+    <div id="ticketContent">
+        <div class="loading">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Complete Work Modal -->
+<div class="modal fade" id="completeModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Complete Work</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="workSummary" class="form-label">Work Summary</label>
+                    <textarea class="form-control" id="workSummary" rows="4"
+                        placeholder="Describe the work performed..."></textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="resolutionType" class="form-label">Resolution Type</label>
+                    <select class="form-select" id="resolutionType">
+                        <option value="onsite">On-site</option>
+                        <option value="remote">Remote</option>
+                        <option value="phone">Phone</option>
+                        <option value="parts_replaced">Parts Replaced</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirmComplete">Complete & Request Sign-off</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hold Reason Modal -->
+<div class="modal fade" id="holdModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Put Ticket On Hold</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="holdReason" class="form-label">Hold Reason</label>
+                    <select class="form-select" id="holdReason">
+                        <option value="WAITING_PARTS">Waiting for Parts</option>
+                        <option value="WAITING_CUSTOMER">Waiting for Customer</option>
+                        <option value="WAITING_APPROVAL">Waiting for Approval</option>
+                        <option value="SCHEDULED">Scheduled for Later</option>
+                        <option value="OTHER">Other</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-warning" id="confirmHold">Put On Hold</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script>
+    const ticketId = parseInt("{{ ticket_id }}");
+    let ticket = null;
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function formatDate(dateStr) {
+        if (!dateStr) return 'N/A';
+        const date = new Date(dateStr);
+        return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    async function loadTicket() {
+        try {
+            const response = await fetch(`/api/tickets/${ticketId}`, { credentials: 'include' });
+            if (!response.ok) {
+                if (response.status === 404) throw new Error('Ticket not found');
+                if (response.status === 403) throw new Error('Not assigned to you');
+                throw new Error('Failed to load ticket');
+            }
+            ticket = await response.json();
+            renderTicket();
+        } catch (error) {
+            document.getElementById('ticketContent').innerHTML = `
+                <div class="error-state">
+                    <h4>Error</h4>
+                    <p>${escapeHtml(error.message)}</p>
+                    <a href="{{ url_for('pages.technician_dashboard') }}" class="btn btn-primary">Back to Dashboard</a>
+                </div>
+            `;
+        }
+    }
+
+    function getActionButtons() {
+        const status = ticket.status;
+        let buttons = [];
+
+        if (status === 'new' && !ticket.assigned_to) {
+            buttons.push(`<button class="btn-action btn-claim" onclick="doAction('claim')">Claim Ticket</button>`);
+        }
+        if (status === 'assigned' || status === 'on_hold') {
+            buttons.push(`<button class="btn-action btn-start" onclick="doAction('start')">Start Work</button>`);
+        }
+        if (status === 'in_progress') {
+            buttons.push(`<button class="btn-action btn-hold" onclick="showHoldModal()">Put On Hold</button>`);
+            buttons.push(`<button class="btn-action btn-complete" onclick="showCompleteModal()">Complete Work</button>`);
+        }
+        if (status === 'pending_signoff') {
+            buttons.push(`<button class="btn-action btn-complete" onclick="doAction('close')">Close Ticket</button>`);
+        }
+        if (status === 'closed') {
+            buttons.push(`<span class="text-muted">Ticket closed</span>`);
+        }
+
+        return buttons.join('');
+    }
+
+    function renderTicket() {
+        const statusClass = `badge-status-${escapeHtml(ticket.status)}`;
+        const priorityClass = `badge-priority-${escapeHtml(ticket.priority)}`;
+
+        document.getElementById('ticketContent').innerHTML = `
+            <!-- Ticket Header -->
+            <div class="ticket-header-card">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                    <div>
+                        <div class="ticket-id-label">Ticket #${ticket.id}</div>
+                        <h1 class="ticket-title">${escapeHtml(ticket.subject)}</h1>
+                        <div class="d-flex gap-2 mt-2">
+                            <span class="badge ${statusClass}">${escapeHtml(ticket.status).replace('_', ' ')}</span>
+                            <span class="badge ${priorityClass}">${escapeHtml(ticket.priority)}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Customer</div>
+                        <div class="info-value">${escapeHtml(ticket.customer?.full_name) || 'N/A'}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Location</div>
+                        <div class="info-value">${escapeHtml(ticket.location_address) || 'N/A'}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Contact Phone</div>
+                        <div class="info-value">${escapeHtml(ticket.contact_phone) || 'N/A'}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Category</div>
+                        <div class="info-value">${escapeHtml(ticket.category?.name) || 'N/A'}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Created</div>
+                        <div class="info-value">${formatDate(ticket.created_at)}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Resolution Due</div>
+                        <div class="info-value">${formatDate(ticket.resolution_due_at)}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="action-card">
+                <h3 class="section-title">Actions</h3>
+                <div class="action-buttons">
+                    ${getActionButtons()}
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div class="section-card">
+                <h3 class="section-title">Description</h3>
+                <div class="description-text">${escapeHtml(ticket.description)}</div>
+            </div>
+
+            <!-- Messages Section -->
+            <div class="section-card">
+                <h3 class="section-title">Conversation</h3>
+                <div id="messagesContainer" class="messages-container">
+                    <div class="no-messages">Loading messages...</div>
+                </div>
+                ${['closed', 'canceled'].includes(ticket.status) ? '' : `
+                <div class="message-input-area">
+                    <textarea id="messageInput" class="form-control" rows="2" placeholder="Type your message..."></textarea>
+                    <button class="btn btn-primary" onclick="sendMessage()">Send</button>
+                </div>
+                `}
+            </div>
+        `;
+    }
+
+    async function doAction(action, extraData = {}) {
+        try {
+            const response = await fetch(`/api/tickets/${ticketId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ action, ...extraData })
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.error || 'Action failed');
+            }
+
+            loadTicket();
+        } catch (error) {
+            alert('Error: ' + error.message);
+        }
+    }
+
+    function showCompleteModal() {
+        const modal = new bootstrap.Modal(document.getElementById('completeModal'));
+        modal.show();
+    }
+
+    function showHoldModal() {
+        const modal = new bootstrap.Modal(document.getElementById('holdModal'));
+        modal.show();
+    }
+
+    document.getElementById('confirmComplete').addEventListener('click', async function () {
+        const workSummary = document.getElementById('workSummary').value;
+        const resolutionType = document.getElementById('resolutionType').value;
+        await doAction('complete', { work_summary: workSummary, resolution_type: resolutionType });
+        bootstrap.Modal.getInstance(document.getElementById('completeModal')).hide();
+    });
+
+    document.getElementById('confirmHold').addEventListener('click', async function () {
+        const holdReason = document.getElementById('holdReason').value;
+        await doAction('hold', { on_hold_reason: holdReason });
+        bootstrap.Modal.getInstance(document.getElementById('holdModal')).hide();
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadTicket();
+        loadMessages();
+        initWebSocket();
+    });
+
+    // Theme
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+
+    // Current user ID for message styling
+    const currentUserId = JSON.parse('{{ current_user.id }}');
+
+    // Messages functionality
+    async function loadMessages() {
+        try {
+            const response = await fetch(`/api/tickets/${ticketId}/messages`, { credentials: 'include' });
+            if (!response.ok) return;
+            const data = await response.json();
+            renderMessages(data.data || []);
+        } catch (error) {
+            console.error('Error loading messages:', error);
+        }
+    }
+
+    function renderMessages(messages) {
+        const container = document.getElementById('messagesContainer');
+        if (!container) return;
+
+        if (messages.length === 0) {
+            container.innerHTML = '<div class="no-messages">No messages yet. Start the conversation!</div>';
+            return;
+        }
+
+        container.innerHTML = messages.map(m => {
+            const isSent = m.sender && m.sender.id === currentUserId;
+            return `
+                <div class="message ${isSent ? 'message-sent' : 'message-received'}">
+                    <div class="message-header">
+                        <strong>${escapeHtml(m.sender ? m.sender.full_name : 'Unknown')}</strong>
+                        <span> • ${formatDate(m.created_at)}</span>
+                    </div>
+                    <div class="message-body">${escapeHtml(m.content)}</div>
+                </div>
+            `;
+        }).join('');
+
+        container.scrollTop = container.scrollHeight;
+    }
+
+    async function sendMessage() {
+        const input = document.getElementById('messageInput');
+        const content = input.value.trim();
+        if (!content) return;
+
+        try {
+            const response = await fetch(`/api/tickets/${ticketId}/messages`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ content })
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.error || 'Failed to send');
+            }
+
+            input.value = '';
+            loadMessages();
+        } catch (error) {
+            alert('Error: ' + error.message);
+        }
+    }
+
+    // WebSocket for real-time messages
+    let socket = null;
+
+    function initWebSocket() {
+        if (typeof io === 'undefined') {
+            console.log('Socket.IO not loaded, using polling');
+            setInterval(loadMessages, 5000);
+            return;
+        }
+
+        socket = io();
+
+        socket.on('connect', () => {
+            console.log('WebSocket connected');
+            socket.emit('join_ticket', { ticket_id: ticketId });
+        });
+
+        socket.on('joined', (data) => {
+            console.log('Joined room:', data.room);
+            loadMessages();
+        });
+
+        socket.on('new_message', (message) => {
+            console.log('New message received:', message);
+            loadMessages();
+        });
+
+        socket.on('disconnect', () => {
+            console.log('WebSocket disconnected');
+        });
+    }
+
+    // Handle Enter key to send message
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey && document.activeElement.id === 'messageInput') {
+            e.preventDefault();
+            sendMessage();
+        }
+    });
+</script>
+{% endblock %}
