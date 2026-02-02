@@ -376,7 +376,7 @@ def register():
         {
             "full_name": "John Doe",
             "email": "john@example.com",
-            "phones": ["+84901234567", "+84912345678", "+84923456789"],
+            "phone": "+84901234567",
             "location": "ho-chi-minh",
             "company_name": "ABC Manufacturing",
             "service_type": "hardware",
@@ -398,7 +398,7 @@ def register():
     # Extract and validate required fields
     full_name = data.get("full_name", "").strip()
     email = data.get("email", "").strip().lower()
-    phones = data.get("phones", [])
+    phone = data.get("phone", "").strip()  # Single required phone
     location = data.get("location", "").strip()
     company_name = data.get("company_name", "").strip()
     service_type = data.get("service_type", "").strip()
@@ -415,22 +415,13 @@ def register():
     elif not is_valid_email(email):
         errors.append("Invalid email format")
 
-    if not phones or len(phones) < 3:
-        errors.append("At least 3 phone numbers are required")
+    # Validate single required phone
+    if not phone:
+        errors.append("Phone number is required")
     else:
-        # Normalize and validate phone format (CRITICAL BUG FIX)
-        normalized_phones = []
-        for i, phone in enumerate(phones):
-            cleaned = phone.replace(" ", "").replace("-", "").replace("(", "").replace(")", "").replace("+", "")
-            if not cleaned or len(cleaned) < 10:
-                errors.append(f"Phone {i+1} is invalid")
-                break
-            normalized_phones.append(cleaned)
-        
-        # Check for duplicate phones within the request
-        if len(normalized_phones) == len(phones):
-            if len(normalized_phones) != len(set(normalized_phones)):
-                errors.append("Duplicate phone numbers are not allowed")
+        cleaned_phone = phone.replace(" ", "").replace("-", "").replace("(", "").replace(")", "").replace("+", "")
+        if len(cleaned_phone) < 10:
+            errors.append("Phone number must be at least 10 digits")
 
     if not location:
         errors.append("Location is required")
@@ -455,58 +446,54 @@ def register():
     if existing_user:
         return jsonify(error="Email already registered"), 409
 
-    # Check if any phone number is already registered (cross-account check)
-    # Check against both primary phone AND all phones stored in phones_json
-    for phone in phones:
-        # Normalize phone for comparison
-        cleaned_phone = phone.replace(" ", "").replace("-", "").replace("(", "").replace(")", "").replace("+", "")
-        # Match last 9 digits to handle country code variations
-        suffix = cleaned_phone[-9:] if len(cleaned_phone) >= 9 else cleaned_phone
-        
-        # Check against primary phone field
-        existing_phone_user = db.session.execute(
-            db.select(User).where(User.phone.like(f"%{suffix}"))
-        ).first()
-        
-        if existing_phone_user:
-            return jsonify(error="One or more phone numbers are already registered"), 409
-        
-        # Check against phones_json field (contains all phones)
-        existing_in_json = db.session.execute(
-            db.select(User).where(User.phones_json.like(f"%{suffix}%"))
-        ).first()
-        
-        if existing_in_json:
-            return jsonify(error="One or more phone numbers are already registered"), 409
+    # Check if phone number is already registered
+    cleaned_phone = phone.replace(" ", "").replace("-", "").replace("(", "").replace(")", "").replace("+", "")
+    suffix = cleaned_phone[-9:] if len(cleaned_phone) >= 9 else cleaned_phone
+    
+    existing_phone_user = db.session.execute(
+        db.select(User).where(User.phone.like(f"%{suffix}"))
+    ).first()
+    
+    if existing_phone_user:
+        return jsonify(error="Phone number is already registered"), 409
 
     # Create company and user in transaction
     try:
         import json
-        
-        # Create company
-        company = Company(
-            name=company_name,
-            address=location,  # Store location as address for now
-            contact_info=phones[0] if phones else None,  # Primary phone as contact
-            service_type=service_type,
-        )
-        db.session.add(company)
-        db.session.flush()  # Get company ID without committing
 
-        # Normalize all phones for storage
-        normalized_phones = [
-            p.replace(" ", "").replace("-", "").replace("(", "").replace(")", "")
-            for p in phones
-        ]
+        # Normalize phone for storage
+        normalized_phone = phone.replace(" ", "").replace("-", "").replace("(", "").replace(")", "")
 
-        # Create user with all phones stored
+        # Check for existing company by name (case-insensitive, only active)
+        existing_company = db.session.execute(
+            db.select(Company).where(
+                Company.name.ilike(company_name),
+                Company.is_active == True
+            )
+        ).scalar_one_or_none()
+
+        if existing_company:
+            # Link user to existing company
+            company = existing_company
+        else:
+            # Create new company
+            company = Company(
+                name=company_name,
+                address=location,
+                contact_info=normalized_phone,
+                service_type=service_type,
+            )
+            db.session.add(company)
+            db.session.flush()
+
+        # Create user with single phone (additional phones added in profile)
         user = User(
             company_id=company.id,
             email=email,
             password_hash=User.hash_password(password),
             full_name=full_name,
-            phone=phones[0] if phones else None,  # Primary phone
-            phones_json=json.dumps(normalized_phones),  # All phones as JSON
+            phone=normalized_phone,
+            phones_json=json.dumps([normalized_phone]),  # Store as array for future additions
             role=UserRole.CUSTOMER,
             is_active=True,
         )
