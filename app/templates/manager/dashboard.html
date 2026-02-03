@@ -1,0 +1,3862 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Service Manager Portal - Oversee operations and manage team">
+    <title>Service Manager Portal - Service Ticket System</title>
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bs-primary: #0d6efd;
+            --bs-primary-hover: #0b5ed7;
+            --bs-primary-light: #cfe2ff;
+            --bs-warning: #ffc107;
+            --bs-info: #0dcaf0;
+            --bs-success: #198754;
+            --bs-danger: #dc3545;
+            --bs-purple: #6f42c1;
+            --bs-orange: #fd7e14;
+            --bs-dark: #212529;
+            --bs-gray-100: #f8f9fa;
+            --bs-gray-200: #e9ecef;
+            --bs-gray-300: #dee2e6;
+            --bs-gray-400: #ced4da;
+            --bs-gray-500: #adb5bd;
+            --bs-gray-600: #6c757d;
+            --bs-gray-700: #495057;
+            --bs-gray-800: #343a40;
+            --bs-gray-900: #212529;
+            --bg-body: #f8f9fa;
+            --bg-card: #ffffff;
+            --bg-nav: #ffffff;
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --text-muted: #adb5bd;
+            --border-color: #e9ecef;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0f1115;
+            --bg-card: #1a1d23;
+            --bg-nav: #1a1d23;
+            --text-primary: #f8f9fa;
+            --text-secondary: #adb5bd;
+            --text-muted: #6c757d;
+            --border-color: transparent;
+            --shadow-color: rgba(0, 0, 0, 0.4);
+            --bs-dropdown-divider-bg: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Remove ALL borders in dark mode - universal rule */
+        [data-theme="dark"] *,
+        [data-theme="dark"] *::before,
+        [data-theme="dark"] *::after {
+            border: none !important;
+            border-color: transparent !important;
+            border-width: 0 !important;
+            border-style: none !important;
+        }
+
+        /* Exception: dropdown-divider needs border in dark mode */
+        [data-theme="dark"] .dropdown-divider {
+            border-top: 1px solid var(--bs-dropdown-divider-bg) !important;
+        }
+
+        /* Add shadows back for visual hierarchy in dark mode */
+        [data-theme="dark"] .navbar {
+            box-shadow: 0 1px 3px var(--shadow-color);
+        }
+
+        [data-theme="dark"] .card,
+        [data-theme="dark"] .stat-card,
+        [data-theme="dark"] .ticket-card,
+        [data-theme="dark"] .team-member-card {
+            box-shadow: 0 2px 8px var(--shadow-color);
+        }
+
+        [data-theme="dark"] .notification-menu,
+        [data-theme="dark"] .dropdown-menu,
+        [data-theme="dark"] .modal-content {
+            box-shadow: 0 10px 40px var(--shadow-color);
+        }
+
+        /* Dark theme notification text colors - better readability */
+        [data-theme="dark"] .notification-title {
+            color: #e2e8f0 !important;
+        }
+
+        [data-theme="dark"] .notification-message {
+            color: #cbd5e1 !important;
+        }
+
+        [data-theme="dark"] .notification-time {
+            color: #94a3b8 !important;
+        }
+
+        /* Dark theme notification item background */
+        [data-theme="dark"] .notification-item {
+            background-color: #0f284b !important;
+        }
+
+        [data-theme="dark"] .notification-item:hover {
+            background-color: #1a3a5c !important;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Skip Link */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--bs-primary);
+            color: white;
+            padding: 8px 16px;
+            z-index: 9999;
+            text-decoration: none;
+        }
+
+        .skip-link:focus {
+            top: 0;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 380px;
+        }
+
+        .toast {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            animation: slideInRight 0.3s ease;
+            border-left: 4px solid var(--bs-primary);
+        }
+
+        .toast.success { border-left-color: var(--bs-success); }
+        .toast.warning { border-left-color: var(--bs-warning); }
+        .toast.error { border-left-color: var(--bs-danger); }
+        .toast.info { border-left-color: var(--bs-info); }
+
+        .toast-icon {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .toast-icon.success { color: var(--bs-success); }
+        .toast-icon.warning { color: var(--bs-warning); }
+        .toast-icon.error { color: var(--bs-danger); }
+        .toast-icon.info { color: var(--bs-info); }
+
+        .toast-content { flex: 1; }
+        .toast-title { font-weight: 600; font-size: 0.875rem; color: var(--text-primary); margin-bottom: 0.25rem; }
+        .toast-message { font-size: 0.8125rem; color: var(--text-secondary); }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .toast-close:hover { color: var(--text-primary); }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideOutRight {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        /* SLA Warning Indicators */
+        .sla-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .sla-badge.overdue {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .sla-badge.at-risk {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .sla-badge svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        [data-theme="dark"] .sla-badge.overdue {
+            background-color: rgba(220, 53, 69, 0.2);
+            color: #f87171;
+        }
+
+        [data-theme="dark"] .sla-badge.at-risk {
+            background-color: rgba(255, 193, 7, 0.2);
+            color: #fbbf24;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.75rem 0;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .navbar-brand img {
+            height: 40px;
+            width: auto;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            font-weight: 500;
+            padding: 0.5rem 1rem !important;
+            transition: color 0.2s ease;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .nav-link:hover {
+            color: var(--bs-primary);
+        }
+
+        .nav-link.active {
+            color: var(--bs-primary);
+            background-color: var(--bs-primary-light);
+            border-radius: 6px;
+        }
+
+        /* User Dropdown */
+        .user-dropdown {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .user-dropdown:hover {
+            background-color: var(--bs-gray-100);
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--bs-purple) 0%, #5a32a3 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .user-info {
+            text-align: left;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Notification Bell */
+        .notification-dropdown {
+            position: relative;
+        }
+
+        .notification-bell {
+            position: relative;
+            padding: 0.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: color 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notification-bell svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .notification-bell:hover {
+            color: var(--bs-primary);
+        }
+
+        .notification-bell:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.3);
+            border-radius: 4px;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background-color: var(--bs-danger);
+            color: white;
+            border-radius: 10px;
+            padding: 2px 6px;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        .notification-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 0.5rem;
+            background: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            min-width: 320px;
+            max-width: 400px;
+            z-index: 1000;
+            display: none;
+            border: 1px solid var(--bs-gray-200);
+        }
+
+        .notification-menu.show {
+            display: block;
+        }
+
+        .notification-menu-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            font-size: 0.9375rem;
+        }
+
+        .notification-menu-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .notification-item:hover {
+            background-color: var(--bs-gray-50);
+        }
+
+        .notification-item.unread {
+            background-color: #e7f1ff;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .notification-message {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.375rem;
+        }
+
+        .notification-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding-top: 1rem;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem 0;
+            margin-bottom: 1.5rem;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--bs-gray-200);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .stat-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .stat-icon svg {
+            width: 28px;
+            height: 28px;
+            color: white;
+        }
+
+        .stat-icon.primary {
+            background: linear-gradient(135deg, var(--bs-primary) 0%, #0a58ca 100%);
+        }
+
+        .stat-icon.success {
+            background: linear-gradient(135deg, var(--bs-success) 0%, #146c43 100%);
+        }
+
+        .stat-icon.warning {
+            background: linear-gradient(135deg, var(--bs-warning) 0%, #e0a800 100%);
+        }
+
+        .stat-icon.info {
+            background: linear-gradient(135deg, var(--bs-info) 0%, #0aa2c0 100%);
+        }
+
+        .stat-icon.purple {
+            background: linear-gradient(135deg, var(--bs-purple) 0%, #5a32a3 100%);
+        }
+
+        .stat-content {
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .stat-trend {
+            font-size: 0.75rem;
+            margin-top: 0.375rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .stat-trend.up {
+            color: var(--bs-success);
+        }
+
+        .stat-trend.down {
+            color: var(--bs-danger);
+        }
+
+        .stat-trend.neutral {
+            color: var(--text-muted);
+        }
+
+        /* Section Header */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-count {
+            background: var(--bs-gray-200);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--bs-gray-700);
+        }
+
+        /* Dark theme section count background */
+        [data-theme="dark"] .section-count {
+            background-color: #20c377 !important;
+            color: #0f1115 !important;
+        }
+
+        /* Action Bar */
+        .action-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--bs-gray-200);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .search-box input {
+            padding-left: 2.75rem;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--bs-gray-200);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-label {
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .filter-select {
+            padding: 0.5rem 2rem 0.5rem 0.75rem;
+            border: 1px solid var(--bs-gray-300);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            color: var(--bs-gray-700);
+            background-color: var(--bg-card);
+            cursor: pointer;
+            min-width: 120px;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236c757d' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.5rem center;
+            transition: all 0.2s ease;
+        }
+
+        .filter-select:hover {
+            border-color: var(--bs-gray-400);
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--bs-primary);
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+        }
+
+        .filter-divider {
+            width: 1px;
+            height: 24px;
+            background-color: var(--bs-gray-300);
+            margin: 0 0.5rem;
+        }
+
+        .active-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .filter-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.375rem 0.625rem;
+            background-color: var(--bs-primary-light);
+            color: var(--bs-primary);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .filter-tag button {
+            background: none;
+            border: none;
+            color: var(--bs-primary);
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            opacity: 0.7;
+            transition: opacity 0.2s ease;
+        }
+
+        .filter-tag button:hover {
+            opacity: 1;
+        }
+
+        .clear-filters {
+            font-size: 0.8125rem;
+            color: var(--bs-primary);
+            background: none;
+            border: none;
+            cursor: pointer;
+            text-decoration: underline;
+            padding: 0;
+        }
+
+        .clear-filters:hover {
+            color: var(--bs-primary-hover);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            font-size: 0.9375rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary-custom {
+            background: var(--bs-primary);
+            color: white;
+            border-color: var(--bs-primary);
+        }
+
+        .btn-primary-custom:hover {
+            background: var(--bs-primary-hover);
+            border-color: var(--bs-primary-hover);
+        }
+
+        .btn-outline-custom {
+            background: var(--bg-card);
+            color: var(--bs-gray-700);
+            border-color: var(--bs-gray-300);
+        }
+
+        .btn-outline-custom:hover {
+            background: var(--bs-gray-50);
+            border-color: var(--bs-gray-400);
+        }
+
+        /* Team Grid */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+
+        .team-card {
+            background: var(--bg-card);
+            border: 1px solid var(--bs-gray-200);
+            border-radius: 12px;
+            padding: 1.25rem;
+            transition: all 0.2s ease;
+        }
+
+        .team-card:hover {
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .team-card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .team-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.125rem;
+            flex-shrink: 0;
+        }
+
+        .team-avatar.online {
+            box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.2);
+        }
+
+        .team-avatar.busy {
+            box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.2);
+        }
+
+        .team-avatar.away {
+            box-shadow: 0 0 0 3px rgba(253, 126, 20, 0.2);
+        }
+
+        .team-info {
+            flex: 1;
+        }
+
+        .team-name {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.125rem;
+        }
+
+        .team-role {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+        }
+
+        .team-status {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+
+        .team-status.online {
+            background-color: var(--bs-success);
+        }
+
+        .team-status.busy {
+            background-color: var(--bs-danger);
+        }
+
+        .team-status.away {
+            background-color: var(--bs-warning);
+        }
+
+        .team-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            padding: 1rem 0;
+            border-top: 1px solid var(--bs-gray-200);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 1rem;
+        }
+
+        .team-stat {
+            text-align: center;
+        }
+
+        .team-stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .team-stat-label {
+            font-size: 0.6875rem;
+            color: var(--text-secondary);
+        }
+
+        .team-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .team-actions .btn {
+            flex: 1;
+            padding: 0.5rem;
+            font-size: 0.8125rem;
+            justify-content: center;
+        }
+
+        /* Tickets Grid */
+        .tickets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 1rem;
+        }
+
+        .ticket-card {
+            background: var(--bg-card);
+            border: 1px solid var(--bs-gray-200);
+            border-radius: 12px;
+            padding: 1.25rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .ticket-card:hover {
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .ticket-card.unassigned {
+            border-left: 4px solid var(--bs-warning);
+        }
+
+        .ticket-card.assigned {
+            border-left: 4px solid var(--bs-info);
+        }
+
+        .ticket-card.urgent {
+            border-left: 4px solid var(--bs-danger);
+        }
+
+        .ticket-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+
+        .ticket-id {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--bs-primary);
+            text-decoration: none;
+        }
+
+        .ticket-badges {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            font-size: 0.6875rem;
+            font-weight: 600;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .badge-status-new {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-status-assigned {
+            background-color: #e0e7ff;
+            color: #4338ca;
+        }
+
+        .badge-status-in_progress {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-status-pending_signoff {
+            background-color: #fce7f3;
+            color: #9d174d;
+        }
+
+        .badge-status-closed {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-priority-critical {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-priority-high {
+            background-color: #ffedd5;
+            color: #9a3412;
+        }
+
+        .badge-priority-medium {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-priority-low {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .ticket-subject {
+            font-size: 1.0625rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+            line-height: 1.4;
+        }
+
+        .ticket-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .ticket-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+        }
+
+        .ticket-meta-item svg {
+            width: 14px;
+            height: 14px;
+            opacity: 0.7;
+        }
+
+        .ticket-footer {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            padding-top: 0.875rem;
+            border-top: 1px solid var(--bs-gray-200);
+        }
+
+        .ticket-footer .ticket-date {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+        }
+
+        /* Compact Assign Now button - matches Claim Ticket button size */
+        .btn-assign {
+            padding: 0.5rem 1rem;
+            background-color: var(--bs-primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-assign:hover {
+            background-color: var(--bs-primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(13, 110, 253, 0.25);
+        }
+
+        .btn-assign svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .ticket-action {
+            font-size: 0.8125rem;
+            color: var(--bs-primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-weight: 500;
+        }
+
+        .ticket-action:hover {
+            color: var(--bs-primary-hover);
+        }
+
+        .ticket-action svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* Priority Override Dropdown */
+        .priority-override {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            border-color: var(--bs-gray-300);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 85px;
+            flex-shrink: 0;
+        }
+
+        .priority-override:hover {
+            border-color: var(--bs-primary);
+            background-color: var(--bs-primary-light);
+        }
+
+        .priority-override:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.3);
+            border-color: var(--bs-primary);
+        }
+
+        /* Empty State */
+        .empty-state {
+            background: var(--bg-card);
+            border: 1px solid var(--bs-gray-200);
+            border-radius: 12px;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .empty-state-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1.5rem;
+            background-color: var(--bs-gray-200);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .empty-state-icon svg {
+            width: 40px;
+            height: 40px;
+            color: var(--text-muted);
+        }
+
+        .empty-state-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state-text {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 991px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .user-info {
+                display: none;
+            }
+
+            .tickets-grid,
+            .team-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-box {
+                max-width: 100%;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-divider {
+                display: none;
+            }
+        }
+
+        @media (max-width: 575px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .stat-value {
+                font-size: 1.5rem;
+            }
+
+            .team-stats {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+
+            .filter-group {
+                flex: 1;
+            }
+
+            .filter-select {
+                flex: 1;
+                min-width: 0;
+            }
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Focus Visible */
+        :focus-visible {
+            outline: 2px solid var(--bs-primary);
+            outline-offset: 2px;
+        }
+
+        /* Powered By Footer */
+        .powered-by-footer {
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .powered-by-footer img {
+            height: 28px;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .powered-by-footer img:hover {
+            opacity: 1;
+        }
+
+        .powered-by-text {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        /* ============ PHASE 2: Profile Modal Styles ============ */
+        .profile-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(4px);
+        }
+
+        .profile-modal-overlay.show {
+            display: flex;
+        }
+
+        .profile-modal {
+            background: var(--bg-card);
+            border-radius: 16px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .profile-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .profile-modal-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .profile-modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .profile-modal-close:hover {
+            background: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .profile-modal-close svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .profile-modal-body {
+            padding: 1.5rem;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-avatar-large {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--bs-success) 0%, #146c43 100%);
+        }
+
+        .profile-header-info {
+            flex: 1;
+        }
+
+        .profile-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .profile-role {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .profile-status-badge.busy {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .profile-status-badge.away {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .profile-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-section-title {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.75rem;
+        }
+
+        .profile-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+        }
+
+        .profile-stat-card {
+            background: var(--bg-body);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .profile-stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .profile-stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .profile-contact-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .profile-contact-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .profile-contact-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--bs-primary-light);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--bs-primary);
+        }
+
+        .profile-contact-icon svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .profile-contact-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .profile-contact-value {
+            font-size: 0.875rem;
+            color: var(--text-primary);
+        }
+
+        .profile-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .profile-skill-tag {
+            background: var(--bs-primary-light);
+            color: var(--bs-primary);
+            padding: 0.375rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .profile-modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* ============ PHASE 2: Enhanced Assign Modal Styles ============ */
+        .assign-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(4px);
+        }
+
+        .assign-modal-overlay.show {
+            display: flex;
+        }
+
+        .assign-modal {
+            background: var(--bg-card);
+            border-radius: 16px;
+            max-width: 560px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .assign-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .assign-modal-header-left {
+            flex: 1;
+        }
+
+        .assign-ticket-id {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--bs-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .assign-ticket-subject {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .assign-modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .assign-modal-close:hover {
+            background: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .assign-modal-close svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .assign-modal-body {
+            padding: 1.5rem;
+        }
+
+        .assign-ticket-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--bg-body);
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .assign-preview-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .assign-preview-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .assign-preview-value {
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .assign-section {
+            margin-bottom: 1.25rem;
+        }
+
+        .assign-section-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .assign-section-title svg {
+            width: 18px;
+            height: 18px;
+            color: var(--text-secondary);
+        }
+
+        .assign-technician-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.9375rem;
+            color: var(--text-primary);
+            background: var(--bg-card);
+            cursor: pointer;
+        }
+
+        .assign-technician-select:focus {
+            outline: none;
+            border-color: var(--bs-primary);
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+        }
+
+        .assign-date-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.9375rem;
+            color: var(--text-primary);
+            background: var(--bg-card);
+        }
+
+        .assign-date-input:focus {
+            outline: none;
+            border-color: var(--bs-primary);
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+        }
+
+        .assign-suggested-dates {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+
+        .assign-suggested-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .assign-suggested-date {
+            padding: 0.375rem 0.75rem;
+            background: var(--bs-primary-light);
+            color: var(--bs-primary);
+            border: none;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .assign-suggested-date:hover {
+            background: var(--bs-primary);
+            color: white;
+        }
+
+        .assign-note-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.9375rem;
+            color: var(--text-primary);
+            background: var(--bg-card);
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .assign-note-input:focus {
+            outline: none;
+            border-color: var(--bs-primary);
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+        }
+
+        .assign-technician-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: #e7f5ff;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        [data-theme="dark"] .assign-technician-info {
+            background: rgba(13, 110, 253, 0.15);
+        }
+
+        .assign-tech-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            background: linear-gradient(135deg, var(--bs-success) 0%, #146c43 100%);
+        }
+
+        .assign-tech-details {
+            flex: 1;
+        }
+
+        .assign-tech-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .assign-tech-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            font-size: 0.8125rem;
+        }
+
+        .assign-tech-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .assign-tech-status.online {
+            color: var(--bs-success);
+        }
+
+        .assign-tech-status.busy {
+            color: var(--bs-danger);
+        }
+
+        .assign-tech-status.away {
+            color: var(--bs-warning);
+        }
+
+        .tech-status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .assign-tech-workload {
+            color: var(--text-secondary);
+        }
+
+        .assign-tech-rating {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            color: #f59e0b;
+        }
+
+        .assign-tech-rating svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .assign-modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn-assign-confirm:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Skip Link for Accessibility -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg sticky-top" role="navigation" aria-label="Main navigation">
+        <div class="container-fluid px-4">
+            <div class="d-flex justify-content-between align-items-center w-100">
+                <!-- Brand -->
+                <a class="navbar-brand" href="/manager">
+                    <img src="{{ url_for('static', filename='images/Timpl.png') }}" alt="Timpl Logo" height="36">
+                </a>
+
+                <!-- Right Side: Notification + User Menu + Mobile Toggle -->
+                <div class="d-flex align-items-center gap-2">
+                    <!-- Notification Bell -->
+                    <div class="notification-dropdown">
+                        <button class="notification-bell" id="notificationBell" aria-label="Notifications"
+                            aria-expanded="false" tabindex="0">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                            </svg>
+                            <span class="notification-badge">7</span>
+                        </button>
+
+                        <!-- Notification Dropdown Menu -->
+                        <div class="notification-menu" id="notificationMenu">
+                            <div class="notification-menu-header">
+                                <span>Notifications</span>
+                                <span style="font-weight: 400; color: var(--bs-gray-500);">7 unread</span>
+                            </div>
+                            <div class="notification-menu-list">
+                                <div class="notification-item unread" onclick="window.location.href='/tickets/1004'">
+                                    <div class="notification-title">Critical Ticket Unassigned</div>
+                                    <div class="notification-message">Ticket #1004 requires immediate assignment</div>
+                                    <div class="notification-time">2 minutes ago</div>
+                                </div>
+                                <div class="notification-item unread" onclick="window.location.href='/team/mike'">
+                                    <div class="notification-title">Technician Completed Task</div>
+                                    <div class="notification-message">Mike Technician completed ticket #1001</div>
+                                    <div class="notification-time">15 minutes ago</div>
+                                </div>
+                                <div class="notification-item unread" onclick="window.location.href='/tickets/1007'">
+                                    <div class="notification-title">SLA Breach Warning</div>
+                                    <div class="notification-message">Ticket #1007 approaching SLA deadline</div>
+                                    <div class="notification-time">1 hour ago</div>
+                                </div>
+                                <div class="notification-item unread" onclick="window.location.href='/tickets/1005'">
+                                    <div class="notification-title">New High Priority Ticket</div>
+                                    <div class="notification-message">Ticket #1005 created by customer</div>
+                                    <div class="notification-time">2 hours ago</div>
+                                </div>
+                                <div class="notification-item unread"
+                                    onclick="window.location.href='/reports/performance'">
+                                    <div class="notification-title">Weekly Report Ready</div>
+                                    <div class="notification-message">Team performance report is available</div>
+                                    <div class="notification-time">3 hours ago</div>
+                                </div>
+                                <div class="notification-item unread" onclick="window.location.href='/team/sarah'">
+                                    <div class="notification-title">Technician on Leave</div>
+                                    <div class="notification-message">Sarah Technician marked as unavailable</div>
+                                    <div class="notification-time">5 hours ago</div>
+                                </div>
+                                <div class="notification-item unread" onclick="window.location.href='/settings/sla'">
+                                    <div class="notification-title">SLA Configuration Update</div>
+                                    <div class="notification-message">Review SLA settings for company</div>
+                                    <div class="notification-time">Yesterday</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- User Menu -->
+                    <div class="dropdown">
+                        <div class="user-dropdown" data-bs-toggle="dropdown" tabindex="0" role="button"
+                            aria-haspopup="true" aria-expanded="false">
+                            <div class="user-avatar">{{ current_user.full_name[:2].upper() if current_user.full_name
+                                else 'SM' }}</div>
+                            <div class="user-info">
+                                <div class="user-name">{{ current_user.full_name }}</div>
+                                <div class="user-role">Manager</div>
+                            </div>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
+                        </div>
+                        <ul class="dropdown-menu dropdown-menu-end shadow">
+                            <li><a class="dropdown-item" href="/profile">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" class="me-2">
+                                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                                        <circle cx="12" cy="7" r="4" />
+                                    </svg>
+                                    My Profile
+                                </a></li>
+                            <li><a class="dropdown-item" href="/settings">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" class="me-2">
+                                        <path
+                                            d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+                                        <circle cx="12" cy="12" r="3" />
+                                    </svg>
+                                    Settings
+                                </a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li>
+                                <button class="dropdown-item d-flex align-items-center gap-2" id="theme-toggle"
+                                    type="button">
+                                    <svg id="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                        class="me-2" style="display: none;">
+                                        <circle cx="12" cy="12" r="5" />
+                                        <line x1="12" y1="1" x2="12" y2="3" />
+                                        <line x1="12" y1="21" x2="12" y2="23" />
+                                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                                        <line x1="1" y1="12" x2="3" y2="12" />
+                                        <line x1="21" y1="12" x2="23" y2="12" />
+                                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                                    </svg>
+                                    <svg id="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                        class="me-2">
+                                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                                    </svg>
+                                    <span id="theme-text">Dark Mode</span>
+                                </button>
+                            </li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" class="me-2">
+                                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                        <polyline points="16 17 21 12 16 7" />
+                                        <line x1="21" x2="9" y1="12" y2="12" />
+                                    </svg>
+                                    Sign Out
+                                </a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button class="navbar-toggler d-lg-none border-0" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#mobileMenu" aria-controls="mobileMenu" aria-expanded="false"
+                        aria-label="Toggle navigation">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div class="collapse navbar-collapse d-lg-none mt-3" id="mobileMenu">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/manager">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#teamSection" onclick="document.getElementById('teamSection').scrollIntoView({behavior: 'smooth'})">My Team</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#unassignedSection" onclick="document.getElementById('unassignedSection').scrollIntoView({behavior: 'smooth'})">Unassigned</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/manager/tickets">All Tickets</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="alert('Schedule feature coming soon!')">Schedule</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content" class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="container-fluid px-4">
+                <h1 class="page-title">Service Manager Dashboard</h1>
+            </div>
+        </div>
+
+        <div class="container-fluid px-4 pb-4">
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card" tabindex="0" role="button" aria-label="View all tickets">
+                    <div class="stat-icon primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25ZM6.75 12h.008v.008H6.75V12Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm6.75 0h.008v.008h-.008V12Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value">47</div>
+                        <div class="stat-label">Total Tickets</div>
+                        <div class="stat-trend up">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="18 15 12 9 6 15" />
+                                <line x1="12" y1="9" x2="12" y2="21" />
+                            </svg>
+                            +12% this month
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card" tabindex="0" role="button" aria-label="View active technicians">
+                    <div class="stat-icon success">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 1-4.121 1.85 9.338 9.338 0 0 1-5.821-1.85 9.38 9.38 0 0 0-2.625-.372m10.5 0a9.38 9.38 0 0 0-2.625-.372 9.337 9.337 0 0 1-4.121-1.85 9.338 9.338 0 0 1-5.821 1.85 9.38 9.38 0 0 0-2.625.372m15 0a9.38 9.38 0 0 0-2.625.372 9.337 9.337 0 0 1-4.121-1.85 9.338 9.338 0 0 1-5.821 1.85 9.38 9.38 0 0 1-2.625-.372" />
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value">8</div>
+                        <div class="stat-label">Active Technicians</div>
+                        <div class="stat-trend neutral">
+                            5 on duty now
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card" tabindex="0" role="button" aria-label="View unassigned tickets">
+                    <div class="stat-icon warning">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374M13.5 10.5h4.5m-4.5 3h4.5M3 3h12m-.75 13.5a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" />
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value">12</div>
+                        <div class="stat-label">Unassigned Tickets</div>
+                        <div class="stat-trend down">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="6 9 12 15 18 9" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            -3 from yesterday
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card" tabindex="0" role="button" aria-label="View team performance">
+                    <div class="stat-icon purple">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3v1.5m0 0h-1" />
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value">94%</div>
+                        <div class="stat-label">Team Efficiency</div>
+                        <div class="stat-trend up">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="18 15 12 9 6 15" />
+                                <line x1="12" y1="9" x2="12" y2="21" />
+                            </svg>
+                            +5% vs last week
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Unassigned Tickets Section -->
+            <div class="section-header" id="unassignedSection">
+                <h2 class="section-title">
+                    Unassigned Tickets
+                    <span class="section-count">12</span>
+                </h2>
+            </div>
+
+            <div class="action-bar mb-4">
+                <div class="search-box">
+                    <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.3-4.3"></path>
+                    </svg>
+                    <input type="text" class="form-control" placeholder="Search tickets..." aria-label="Search tickets"
+                        id="searchUnassigned">
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-custom">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" class="me-1">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                        Bulk Assign
+                    </button>
+                    <button class="btn btn-primary-custom">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" class="me-1">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        New Ticket
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <span class="filter-label">Priority:</span>
+                    <select class="filter-select" id="filterPriorityUnassigned" aria-label="Filter by priority">
+                        <option value="">All</option>
+                        <option value="critical">Critical</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-label">Category:</span>
+                    <select class="filter-select" id="filterCategoryUnassigned" aria-label="Filter by category">
+                        <option value="">All</option>
+                        <option value="emergency">Emergency</option>
+                        <option value="equipment">Equipment Failure</option>
+                        <option value="maintenance">Maintenance</option>
+                        <option value="installation">Installation</option>
+                        <option value="inspection">Inspection</option>
+                    </select>
+                </div>
+                <div class="filter-divider"></div>
+                <div class="filter-group">
+                    <span class="filter-label">Sort by:</span>
+                    <select class="filter-select" id="sortUnassigned" aria-label="Sort tickets">
+                        <option value="priority-desc">Priority (High to Low)</option>
+                        <option value="priority-asc">Priority (Low to High)</option>
+                        <option value="date-desc">Newest First</option>
+                        <option value="date-asc">Oldest First</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="tickets-grid mb-5" id="unassignedTicketsGrid">
+                <!-- Ticket Card 1 -->
+                <div class="ticket-card urgent" tabindex="0">
+                    <div class="ticket-header">
+                        <a class="ticket-id" href="/tickets/1004">#1004</a>
+                        <div class="ticket-badges">
+                            <span class="badge badge-status-new">New</span>
+                            <span class="badge badge-priority-critical" id="priority-1004">Critical</span>
+                        </div>
+                    </div>
+                    <div class="ticket-subject">Production Line B - Complete System Failure</div>
+                    <div class="ticket-meta">
+                        <div class="ticket-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+                            </svg>
+                            New York Facility
+                        </div>
+                    </div>
+                    <div class="ticket-footer">
+                        <div class="ticket-date">Jan 22, 2026 • 2 hours ago</div>
+                        <select class="form-select form-select-sm priority-override w-100" data-ticket="1004"
+                            aria-label="Change priority" onchange="updateTicketPriority(this, 1004)">
+                            <option value="critical" selected>Critical</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                        <a class="btn-assign" href="/tickets/1004">
+                            Assign Now
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Ticket Card 2 -->
+                <div class="ticket-card urgent" tabindex="0">
+                    <div class="ticket-header">
+                        <a class="ticket-id" href="/tickets/1007">#1007</a>
+                        <div class="ticket-badges">
+                            <span class="badge badge-status-new">New</span>
+                            <span class="badge badge-priority-critical" id="priority-1007">Critical</span>
+                        </div>
+                    </div>
+                    <div class="ticket-subject">Emergency: Hydraulic System Leak</div>
+                    <div class="ticket-meta">
+                        <div class="ticket-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+                            </svg>
+                            Los Angeles Facility
+                        </div>
+                    </div>
+                    <div class="ticket-footer">
+                        <div class="ticket-date">Jan 22, 2026 • 3 hours ago</div>
+                        <select class="form-select form-select-sm priority-override w-100" data-ticket="1007"
+                            aria-label="Change priority" onchange="updateTicketPriority(this, 1007)">
+                            <option value="critical" selected>Critical</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                        <a class="btn-assign" href="/tickets/1007">
+                            Assign Now
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Ticket Card 3 -->
+                <div class="ticket-card unassigned" tabindex="0">
+                    <div class="ticket-header">
+                        <a class="ticket-id" href="/tickets/1008">#1008</a>
+                        <div class="ticket-badges">
+                            <span class="badge badge-status-new">New</span>
+                            <span class="badge badge-priority-high" id="priority-1008">High</span>
+                        </div>
+                    </div>
+                    <div class="ticket-subject">Quality Control Equipment Calibration</div>
+                    <div class="ticket-meta">
+                        <div class="ticket-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+                            </svg>
+                            Chicago Facility
+                        </div>
+                    </div>
+                    <div class="ticket-footer">
+                        <div class="ticket-date">Jan 22, 2026 • 5 hours ago</div>
+                        <select class="form-select form-select-sm priority-override w-100" data-ticket="1008"
+                            aria-label="Change priority" onchange="updateTicketPriority(this, 1008)">
+                            <option value="critical">Critical</option>
+                            <option value="high" selected>High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                        <a class="btn-assign" href="/tickets/1008">
+                            Assign Now
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BUG-019 & BUG-020: Charts and Recent Activity Section -->
+            <div class="row mt-4 mb-4">
+                <!-- Ticket Status Chart -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card" style="background: var(--bg-card); border: none; border-radius: 12px; box-shadow: 0 2px 8px var(--shadow-color);">
+                        <div class="card-body">
+                            <h5 class="card-title" style="color: var(--text-primary); margin-bottom: 1rem;">Tickets by Status</h5>
+                            <canvas id="statusChart" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <!-- Recent Activity -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card" style="background: var(--bg-card); border: none; border-radius: 12px; box-shadow: 0 2px 8px var(--shadow-color);">
+                        <div class="card-body">
+                            <h5 class="card-title" style="color: var(--text-primary); margin-bottom: 1rem;">Recent Activity</h5>
+                            <div id="recentActivityList" class="recent-activity-list" style="max-height: 280px; overflow-y: auto;">
+                                <div class="text-center text-muted py-3">Loading activities...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Section -->
+            <div class="section-header" id="teamSection">
+                <h2 class="section-title">
+                    My Team
+                    <span class="section-count">8</span>
+                </h2>
+                <a href="#teamSection" class="btn btn-outline-custom">View All Team Members</a>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <span class="filter-label">Status:</span>
+                    <select class="filter-select" id="filterTeamStatus" aria-label="Filter by status">
+                        <option value="">All</option>
+                        <option value="online">Online</option>
+                        <option value="busy">Busy</option>
+                        <option value="away">Away</option>
+                    </select>
+                </div>
+                <div class="filter-divider"></div>
+                <div class="filter-group">
+                    <span class="filter-label">Sort by:</span>
+                    <select class="filter-select" id="sortTeam" aria-label="Sort team">
+                        <option value="name-asc">Name (A-Z)</option>
+                        <option value="name-desc">Name (Z-A)</option>
+                        <option value="active-desc">Most Active</option>
+                        <option value="rating-desc">Highest Rating</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="team-grid" id="teamGrid">
+                <!-- Populated by loadTeam() -->
+                <div class="p-4 text-center text-muted">Loading team members...</div>
+            </div>
+            </div>
+
+            <!-- Powered By Footer -->
+            <div class="powered-by-footer">
+                <div class="powered-by-text">Powered by</div>
+                <img src="{{ url_for('static', filename='images/Tempust.png') }}" alt="Tempus E&T USA" height="40">
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast Container for Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Chart.js for BUG-019 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <!-- Assignment Modal (BUG-013 fix) -->
+    <div class="modal fade" id="assignTicketModal" tabindex="-1" aria-labelledby="assignTicketModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content" style="background: var(--bg-card); color: var(--text-primary);">
+                <div class="modal-header" style="border-color: var(--border-color);">
+                    <h5 class="modal-title" id="assignTicketModalLabel">Assign Ticket</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="assignTicketInfo" class="text-muted mb-3"></p>
+                    <div class="mb-3">
+                        <label for="technicianSelect" class="form-label">Select Technician</label>
+                        <select class="form-select" id="technicianSelect"
+                            style="background: var(--bg-card); color: var(--text-primary); border-color: var(--border-color);">
+                            <option value="">Loading technicians...</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="assignNote" class="form-label">Note (optional)</label>
+                        <textarea class="form-control" id="assignNote" rows="2" placeholder="Assignment note..."
+                            style="background: var(--bg-card); color: var(--text-primary); border-color: var(--border-color);"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer" style="border-color: var(--border-color);">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="confirmAssignBtn"
+                        onclick="confirmAssignTicket()">Assign</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div class="profile-modal-overlay" id="profileModal" aria-hidden="true" role="dialog" aria-modal="true">
+        <div class="profile-modal" tabindex="-1">
+            <div class="profile-modal-header">
+                <h2 class="profile-modal-title">Team Member Profile</h2>
+                <button class="profile-modal-close" id="profileModalClose" aria-label="Close modal" type="button">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="profile-modal-body">
+                <div class="profile-header">
+                    <div class="profile-avatar-large" id="modalAvatar">MK</div>
+                    <div class="profile-header-info">
+                        <div class="profile-name" id="modalName">Mike Technician</div>
+                        <div class="profile-role" id="modalRole">Senior Technician</div>
+                        <div class="profile-status-badge" id="modalStatusBadge">
+                            <span class="team-status online" id="modalStatusIndicator"></span>
+                            <span id="modalStatusText">Online</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-section">
+                    <div class="profile-section-title">Statistics</div>
+                    <div class="profile-stats-grid">
+                        <div class="profile-stat-card">
+                            <div class="profile-stat-value" id="modalActive">0</div>
+                            <div class="profile-stat-label">Active Tickets</div>
+                        </div>
+                        <div class="profile-stat-card">
+                            <div class="profile-stat-value" id="modalCompleted">0</div>
+                            <div class="profile-stat-label">Completed</div>
+                        </div>
+                        <div class="profile-stat-card">
+                            <div class="profile-stat-value" id="modalRating">0.0</div>
+                            <div class="profile-stat-label">Rating</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-section">
+                    <div class="profile-section-title">Contact Information</div>
+                    <div class="profile-contact-grid">
+                        <div class="profile-contact-item">
+                            <div class="profile-contact-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="profile-contact-label">Email</div>
+                                <div class="profile-contact-value" id="modalEmail">-</div>
+                            </div>
+                        </div>
+                        <div class="profile-contact-item">
+                            <div class="profile-contact-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="profile-contact-label">Phone</div>
+                                <div class="profile-contact-value" id="modalPhone">-</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-section">
+                    <div class="profile-section-title">Skills & Specializations</div>
+                    <div class="profile-skills" id="modalSkills">
+                        <span class="profile-skill-tag">General</span>
+                    </div>
+                </div>
+            </div>
+            <div class="profile-modal-footer">
+                <button class="btn btn-outline-custom" id="modalCloseBtn">Close</button>
+                <button class="btn btn-primary-custom" id="modalAssignBtn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-1">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="8.5" cy="7" r="4"></circle>
+                        <line x1="20" y1="8" x2="20" y2="14"></line>
+                        <line x1="23" y1="11" x2="17" y2="11"></line>
+                    </svg>
+                    Assign Ticket
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Assign Modal -->
+    <div class="assign-modal-overlay" id="enhancedAssignModal" aria-hidden="true" role="dialog" aria-modal="true">
+        <div class="assign-modal" tabindex="-1">
+            <div class="assign-modal-header">
+                <div class="assign-modal-header-left">
+                    <div class="assign-ticket-id" id="enhancedAssignTicketId">#TKT-0000</div>
+                    <div class="assign-ticket-subject" id="enhancedAssignTicketSubject">Ticket Subject</div>
+                </div>
+                <button class="assign-modal-close" id="enhancedAssignModalClose" aria-label="Close modal" type="button">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="assign-modal-body">
+                <!-- Ticket Info Preview -->
+                <div class="assign-ticket-preview">
+                    <div class="assign-preview-item">
+                        <span class="assign-preview-label">Priority</span>
+                        <span class="badge badge-priority-medium" id="enhancedAssignPriorityBadge">Medium</span>
+                    </div>
+                    <div class="assign-preview-item">
+                        <span class="assign-preview-label">Category</span>
+                        <span class="assign-preview-value" id="enhancedAssignCategory">General</span>
+                    </div>
+                    <div class="assign-preview-item">
+                        <span class="assign-preview-label">Created</span>
+                        <span class="assign-preview-value" id="enhancedAssignCreated">-</span>
+                    </div>
+                </div>
+
+                <!-- Technician Selection -->
+                <div class="assign-section">
+                    <div class="assign-section-title">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z"></path>
+                        </svg>
+                        Select Technician
+                    </div>
+                    <select class="assign-technician-select" id="enhancedTechnicianSelect" aria-label="Select technician">
+                        <option value="">-- Choose a technician --</option>
+                    </select>
+                </div>
+
+                <!-- Resolution Due Date -->
+                <div class="assign-section">
+                    <div class="assign-section-title">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"></path>
+                        </svg>
+                        Resolution Due Date
+                    </div>
+                    <input type="datetime-local" class="assign-date-input" id="enhancedResolutionDueDate" aria-label="Resolution due date">
+                    <div class="assign-suggested-dates">
+                        <span class="assign-suggested-label">Suggested:</span>
+                        <button type="button" class="assign-suggested-date" data-hours="4">4 hours</button>
+                        <button type="button" class="assign-suggested-date" data-hours="8">8 hours</button>
+                        <button type="button" class="assign-suggested-date" data-hours="24">24 hours</button>
+                        <button type="button" class="assign-suggested-date" data-hours="48">48 hours</button>
+                    </div>
+                </div>
+
+                <!-- Assignment Note -->
+                <div class="assign-section">
+                    <div class="assign-section-title">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"></path>
+                        </svg>
+                        Assignment Note (Optional)
+                    </div>
+                    <textarea class="assign-note-input" id="enhancedAssignmentNote" rows="3" placeholder="Add special instructions or context for the technician..." aria-label="Assignment note"></textarea>
+                </div>
+
+                <!-- Selected Technician Info -->
+                <div class="assign-technician-info" id="selectedTechnicianInfo" style="display: none;">
+                    <div class="assign-tech-avatar" id="selectedTechAvatar">MK</div>
+                    <div class="assign-tech-details">
+                        <div class="assign-tech-name" id="selectedTechName">Mike Technician</div>
+                        <div class="assign-tech-meta">
+                            <span class="assign-tech-status online" id="selectedTechStatus">
+                                <span class="tech-status-dot"></span>Online
+                            </span>
+                            <span class="assign-tech-workload" id="selectedTechWorkload">5 active tickets</span>
+                            <span class="assign-tech-rating" id="selectedTechRating">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006Z" clip-rule="evenodd"></path>
+                                </svg>
+                                4.8
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="assign-modal-footer">
+                <button class="btn btn-outline-custom" id="enhancedAssignCancelBtn">Cancel</button>
+                <button class="btn btn-primary-custom btn-assign-confirm" id="enhancedAssignConfirmBtn" disabled>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="8.5" cy="7" r="4"></circle>
+                        <path d="M20 11l-3 3-3-3"></path>
+                    </svg>
+                    Assign Ticket
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Socket.IO for real-time updates -->
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+    <script>
+        // ============ API INTEGRATION ============
+        let socket = null;
+        let statusChart = null;
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            loadStats();
+            loadUnassignedTickets();
+            loadTeam();
+            loadNotifications();
+            loadChartData();
+            loadRecentActivity();
+            initWebSocket();
+        });
+
+        // ============ LOAD DASHBOARD STATS ============
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/manager/stats');
+                if (!response.ok) throw new Error('Failed to load stats');
+                const data = await response.json();
+
+                // Update stat cards
+                const statCards = document.querySelectorAll('.stat-card');
+                if (statCards.length >= 4) {
+                    // Total Tickets
+                    statCards[0].querySelector('.stat-value').textContent = data.tickets?.total || 0;
+                    // Active Technicians
+                    statCards[1].querySelector('.stat-value').textContent = data.team?.total || 0;
+                    const onDuty = data.team?.on_duty || 0;
+                    const trendEl1 = statCards[1].querySelector('.stat-trend');
+                    if (trendEl1) trendEl1.textContent = `${onDuty} on duty now`;
+                    // Unassigned Tickets
+                    statCards[2].querySelector('.stat-value').textContent = data.tickets?.unassigned || 0;
+                    // Update section count
+                    const sectionCount = document.querySelector('.section-count');
+                    if (sectionCount) sectionCount.textContent = data.tickets?.unassigned || 0;
+                    // Team Efficiency
+                    const efficiency = data.team?.efficiency || 0;
+                    statCards[3].querySelector('.stat-value').textContent = efficiency + '%';
+                }
+
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // ============ LOAD UNASSIGNED TICKETS ============
+        async function loadUnassignedTickets() {
+            try {
+                const response = await fetch('/api/manager/tickets/unassigned');
+                if (!response.ok) throw new Error('Failed to load unassigned tickets');
+                const result = await response.json();
+
+                const grid = document.getElementById('unassignedTicketsGrid');
+                if (!grid) return;
+
+                if (result.data.length === 0) {
+                    grid.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+                                </svg>
+                            </div>
+                            <h3 class="empty-state-title">All Caught Up!</h3>
+                            <p class="empty-state-text">No unassigned tickets at this time.</p>
+                        </div>`;
+                    return;
+                }
+
+                grid.innerHTML = result.data.map(ticket => `
+                    <div class="ticket-card ${ticket.priority === 'critical' ? 'urgent' : 'unassigned'}" tabindex="0" data-ticket-id="${ticket.id}" data-priority="${ticket.priority}" data-category="${ticket.category?.name?.toLowerCase() || 'general'}">
+                        <div class="ticket-header">
+                            <a href="/manager/tickets/${ticket.id}" class="ticket-id">#${String(ticket.id).padStart(4, '0')}</a>
+                            <div class="ticket-badges">
+                                <span class="badge badge-status-new">New</span>
+                                <span class="badge badge-priority-${ticket.priority}" id="priority-${ticket.id}">${capitalize(ticket.priority)}</span>
+                            </div>
+                        </div>
+                        <div class="ticket-subject">${escapeHtml(ticket.subject)}</div>
+                        <div class="ticket-meta">
+                            <div class="ticket-meta-item">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" /></svg>
+                                ${escapeHtml(ticket.site_area || ticket.company?.name || 'Unknown')}
+                            </div>
+                        </div>
+                        <div class="ticket-footer">
+                            <div class="ticket-date">${formatDate(ticket.created_at)} • ${formatTimeAgo(ticket.created_at)}</div>
+                            <select class="form-select form-select-sm priority-override w-100" data-ticket="${ticket.id}" aria-label="Change priority" onchange="updateTicketPriorityApi(this, ${ticket.id})">
+                                <option value="critical" ${ticket.priority === 'critical' ? 'selected' : ''}>Critical</option>
+                                <option value="high" ${ticket.priority === 'high' ? 'selected' : ''}>High</option>
+                                <option value="medium" ${ticket.priority === 'medium' ? 'selected' : ''}>Medium</option>
+                                <option value="low" ${ticket.priority === 'low' ? 'selected' : ''}>Low</option>
+                            </select>
+                            <a class="btn-assign" href="javascript:void(0)" onclick="showEnhancedAssignModal(${ticket.id}, '${escapeHtml(ticket.subject)}')">
+                                Assign Now
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
+                            </a>
+                        </div>
+                    </div>
+                `).join('');
+
+            } catch (error) {
+                console.error('Error loading unassigned tickets:', error);
+            }
+        }
+
+        // ============ LOAD TEAM ============
+        async function loadTeam() {
+            try {
+                const response = await fetch('/api/manager/team');
+                if (!response.ok) throw new Error('Failed to load team');
+                const result = await response.json();
+
+                const grid = document.getElementById('teamGrid');
+                if (!grid) return;
+
+                if (result.data.length === 0) {
+                    grid.innerHTML = `
+                        <div class="empty-state">
+                            <h3 class="empty-state-title">No Team Members</h3>
+                            <p class="empty-state-text">No technicians found in your company.</p>
+                        </div>`;
+                    return;
+                }
+
+                grid.innerHTML = result.data.map(tech => {
+                    // Determine status based on active tickets and is_active
+                    const status = !tech.is_active ? 'away' : (tech.stats?.active_tickets > 3 ? 'busy' : 'online');
+                    const statusText = !tech.is_active ? 'Unavailable' : (tech.stats?.active_tickets > 3 ? 'Busy' : 'Available');
+                    const avatarColors = {
+                        'online': 'background: linear-gradient(135deg, #198754 0%, #146c43 100%);',
+                        'busy': 'background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%);',
+                        'away': 'background: linear-gradient(135deg, #6f42c1 0%, #5a32a3 100%);'
+                    };
+
+                    return `
+                    <div class="team-card" tabindex="0" data-tech-id="${tech.id}" data-status="${status}">
+                        <div class="team-card-header">
+                            <div class="team-avatar ${status}" style="${avatarColors[status]}">${getInitials(tech.full_name)}</div>
+                            <div class="team-info">
+                                <div class="team-name">${escapeHtml(tech.full_name)}</div>
+                                <div class="team-role">
+                                    <span class="team-status ${status}"></span>
+                                    ${statusText} • Technician
+                                </div>
+                            </div>
+                        </div>
+                        <div class="team-stats">
+                            <div class="team-stat">
+                                <div class="team-stat-value">${tech.stats?.active_tickets || 0}</div>
+                                <div class="team-stat-label">Active</div>
+                            </div>
+                            <div class="team-stat">
+                                <div class="team-stat-value">${tech.stats?.completed_tickets || 0}</div>
+                                <div class="team-stat-label">Completed</div>
+                            </div>
+                            <div class="team-stat">
+                                <div class="team-stat-value">-</div>
+                                <div class="team-stat-label">Rating</div>
+                            </div>
+                        </div>
+                        <div class="team-actions">
+                            <button class="btn btn-outline-custom" onclick="viewTechnicianDetails(${tech.id})">View Profile</button>
+                            <button class="btn btn-primary-custom" onclick="assignTicketToTechnician(${tech.id}, '${escapeHtml(tech.full_name)}')" ${!tech.is_active ? 'disabled' : ''}>
+                                ${!tech.is_active ? 'Unavailable' : 'Assign Ticket'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+                }).join('');
+
+                // Update teamMembersData for filtering
+                window.teamMembersData = result.data.map(tech => ({
+                    id: tech.id,
+                    name: tech.full_name,
+                    status: !tech.is_active ? 'away' : (tech.stats?.active_tickets > 3 ? 'busy' : 'online'),
+                    active: tech.stats?.active_tickets || 0,
+                    completed: tech.stats?.completed_tickets || 0,
+                    rating: 0
+                }));
+
+                // Update team count badge
+                const teamCountBadge = document.querySelector('.section-title .section-count');
+                if (teamCountBadge && teamCountBadge.closest('.section-header')?.querySelector('.section-title')?.textContent?.includes('My Team')) {
+                    teamCountBadge.textContent = result.data.length;
+                }
+
+            } catch (error) {
+                console.error('Error loading team:', error);
+            }
+        }
+
+        // ============ LOAD NOTIFICATIONS ============
+        async function loadNotifications() {
+            try {
+                const response = await fetch('/api/notifications');
+                if (!response.ok) throw new Error('Failed to load notifications');
+                const result = await response.json();
+
+                const badge = document.querySelector('.notification-badge');
+                const list = document.querySelector('.notification-menu-list');
+                const header = document.querySelector('.notification-menu-header span:last-child');
+
+                if (badge) {
+                    const unreadCount = result.data.filter(n => !n.is_read).length;
+                    badge.textContent = unreadCount;
+                    badge.style.display = unreadCount > 0 ? 'flex' : 'none';
+                    if (header) header.textContent = `${unreadCount} unread`;
+                }
+
+                if (list) {
+                    if (result.data.length === 0) {
+                        list.innerHTML = '<div class="p-3 text-center text-muted">No notifications</div>';
+                    } else {
+                        list.innerHTML = result.data.slice(0, 10).map(notif => `
+                            <div class="notification-item ${notif.is_read ? '' : 'unread'}" onclick="handleNotificationClick(${notif.id}, ${notif.ticket_id || 'null'})">
+                                <div class="notification-title">${escapeHtml(notif.title)}</div>
+                                <div class="notification-message">${escapeHtml(notif.message)}</div>
+                                <div class="notification-time">${formatTimeAgo(notif.created_at)}</div>
+                            </div>
+                        `).join('');
+                    }
+                }
+
+            } catch (error) {
+                console.error('Error loading notifications:', error);
+            }
+        }
+
+        async function handleNotificationClick(notifId, ticketId) {
+            // BUG-007 FIX: Store read notification ID in sessionStorage before navigation
+            const readNotifications = JSON.parse(sessionStorage.getItem('readNotifications') || '[]');
+            if (!readNotifications.includes(notifId)) {
+                readNotifications.push(notifId);
+                sessionStorage.setItem('readNotifications', JSON.stringify(readNotifications));
+            }
+
+            try {
+                // BUG-007 FIX: Wait for API call with credentials
+                await fetch(`/api/notifications/${notifId}/read`, { method: 'PUT', credentials: 'include' });
+                if (ticketId) {
+                    window.location.href = `/tickets/${ticketId}`;
+                } else {
+                    loadNotifications();
+                }
+            } catch (error) {
+                console.error('Error handling notification:', error);
+            }
+        }
+
+        // ============ WEBSOCKET FOR REAL-TIME UPDATES ============
+        function initWebSocket() {
+            try {
+                socket = io();
+
+                socket.on('connect', function () {
+                    console.log('WebSocket connected');
+                });
+
+                socket.on('notification', function (data) {
+                    console.log('Notification event received');
+                    loadNotifications();
+                    loadStats();
+                });
+
+                socket.on('ticket_updated', function (data) {
+                    console.log('Ticket updated event received');
+                    loadUnassignedTickets();
+                    loadStats();
+                });
+
+                socket.on('new_ticket', function (data) {
+                    console.log('New ticket event received');
+                    loadUnassignedTickets();
+                    loadStats();
+                });
+
+                socket.on('team_updated', function (data) {
+                    console.log('Team updated event received');
+                    loadTeam();
+                });
+
+                socket.on('dashboard_updated', function (data) {
+                    console.log('Dashboard updated event received');
+                    loadStats();
+                    loadUnassignedTickets();
+                    loadTeam();
+                    loadChartData();
+                    loadRecentActivity();
+                });
+
+                socket.on('refresh_dashboard', function (data) {
+                    console.log('Dashboard refresh event received');
+                    loadStats();
+                    loadUnassignedTickets();
+                    loadTeam();
+                    loadChartData();
+                    loadRecentActivity();
+                });
+
+                // BUG-020 FIX: Listen for ticket activity updates
+                socket.on('ticket_activity', function (data) {
+                    console.log('Ticket activity event received');
+                    loadRecentActivity();
+                    loadChartData();
+                });
+
+            } catch (error) {
+                console.error('WebSocket error:', error);
+            }
+        }
+
+        // BUG-007 FIX: Handle browser back navigation (bfcache)
+        // When user presses back button, page may be restored from cache with stale notification state
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) {
+                // Page was restored from bfcache - refresh notifications
+                loadNotifications();
+                loadStats();
+                loadUnassignedTickets();
+            }
+        });
+
+        // ============ API ACTIONS ============
+        async function updateTicketPriorityApi(selectElement, ticketId) {
+            const newPriority = selectElement.value;
+            const badgeElement = document.getElementById('priority-' + ticketId);
+
+            try {
+                const response = await fetch(`/api/manager/tickets/${ticketId}/priority`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ priority: newPriority, reason: 'Priority override by manager' })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to update priority');
+                }
+
+                // Update badge
+                if (badgeElement) {
+                    badgeElement.classList.remove('badge-priority-critical', 'badge-priority-high', 'badge-priority-medium', 'badge-priority-low');
+                    badgeElement.classList.add('badge-priority-' + newPriority);
+                    badgeElement.textContent = capitalize(newPriority);
+                }
+
+                // Visual feedback
+                selectElement.style.borderColor = 'var(--bs-success)';
+                selectElement.style.backgroundColor = '#d1fae5';
+                setTimeout(() => {
+                    selectElement.style.borderColor = '';
+                    selectElement.style.backgroundColor = '';
+                }, 1000);
+
+            } catch (error) {
+                alert('Error: ' + error.message);
+                // Revert select value - reload to get original
+                loadUnassignedTickets();
+            }
+        }
+
+        let selectedTicketForAssignment = null;
+        let assignModal = null;
+
+        function showAssignModal(ticketId) {
+            selectedTicketForAssignment = ticketId;
+
+            // Initialize modal if not already
+            if (!assignModal) {
+                assignModal = new bootstrap.Modal(document.getElementById('assignTicketModal'));
+            }
+
+            // Update modal info
+            document.getElementById('assignTicketInfo').textContent = `Assigning ticket #TKT-${String(ticketId).padStart(4, '0')}`;
+            document.getElementById('assignNote').value = '';
+
+            // Populate technician dropdown from cached team data
+            const select = document.getElementById('technicianSelect');
+            select.innerHTML = '<option value="">Select a technician...</option>';
+
+            if (window.teamMembersData && window.teamMembersData.length > 0) {
+                window.teamMembersData.forEach(tech => {
+                    const option = document.createElement('option');
+                    option.value = tech.id;
+                    option.textContent = `${tech.name} (${tech.active} active, ${tech.status})`;
+                    select.appendChild(option);
+                });
+            } else {
+                select.innerHTML = '<option value="">No technicians available</option>';
+            }
+
+            assignModal.show();
+        }
+
+        async function confirmAssignTicket() {
+            const technicianId = document.getElementById('technicianSelect').value;
+            const note = document.getElementById('assignNote').value.trim();
+
+            if (!technicianId) {
+                alert('Please select a technician');
+                return;
+            }
+
+            if (!selectedTicketForAssignment) {
+                alert('No ticket selected');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/manager/tickets/${selectedTicketForAssignment}/assign`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        technician_id: parseInt(technicianId),
+                        note: note || 'Assigned by manager'
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to assign ticket');
+                }
+
+                // Close modal and refresh
+                if (assignModal) assignModal.hide();
+                alert('Ticket assigned successfully!');
+                loadUnassignedTickets();
+                loadTeam();
+                loadStats();
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        async function assignTicketApi(ticketId, technicianId) {
+            try {
+                const response = await fetch(`/api/manager/tickets/${ticketId}/assign`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ technician_id: technicianId, note: 'Assigned by manager' })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to assign ticket');
+                }
+
+                alert('Ticket assigned successfully!');
+                loadUnassignedTickets();
+                loadTeam();
+                loadStats();
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        function assignTicketToTechnician(technicianId, technicianName) {
+            const ticketId = prompt(`Enter Ticket ID to assign to ${technicianName}:`);
+            if (ticketId) {
+                assignTicketApi(parseInt(ticketId), technicianId);
+            }
+        }
+
+        // ============ PHASE 2: PROFILE MODAL ============
+        let currentProfileTechId = null;
+
+        async function viewTechnicianDetails(technicianId) {
+            try {
+                const response = await fetch(`/api/manager/team/${technicianId}`);
+                if (!response.ok) throw new Error('Failed to load technician details');
+                const tech = await response.json();
+
+                currentProfileTechId = technicianId;
+
+                // Populate modal
+                document.getElementById('modalAvatar').textContent = getInitials(tech.full_name);
+                document.getElementById('modalName').textContent = tech.full_name || 'Unknown';
+                document.getElementById('modalRole').textContent = 'Technician';
+                document.getElementById('modalEmail').textContent = tech.email || '-';
+                document.getElementById('modalPhone').textContent = tech.phone || '-';
+
+                // Stats
+                document.getElementById('modalActive').textContent = tech.stats?.active_tickets || 0;
+                document.getElementById('modalCompleted').textContent = tech.stats?.completed_this_month || 0;
+                document.getElementById('modalRating').textContent = (tech.stats?.rating || 0).toFixed(1);
+
+                // Status
+                const statusBadge = document.getElementById('modalStatusBadge');
+                const statusText = document.getElementById('modalStatusText');
+                const isActive = tech.is_active !== false;
+                statusBadge.className = 'profile-status-badge' + (isActive ? '' : ' away');
+                statusText.textContent = isActive ? 'Available' : 'Unavailable';
+
+                // Skills (generate from role or use defaults)
+                const skillsContainer = document.getElementById('modalSkills');
+                const defaultSkills = ['General Maintenance', 'Customer Service', 'Technical Support'];
+                skillsContainer.innerHTML = defaultSkills.map(s => `<span class="profile-skill-tag">${s}</span>`).join('');
+
+                // Show modal
+                document.getElementById('profileModal').classList.add('show');
+                document.getElementById('profileModal').setAttribute('aria-hidden', 'false');
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profileModal').classList.remove('show');
+            document.getElementById('profileModal').setAttribute('aria-hidden', 'true');
+            currentProfileTechId = null;
+        }
+
+        // Profile modal event listeners
+        document.getElementById('profileModalClose')?.addEventListener('click', closeProfileModal);
+        document.getElementById('modalCloseBtn')?.addEventListener('click', closeProfileModal);
+        document.getElementById('profileModal')?.addEventListener('click', function(e) {
+            if (e.target === this) closeProfileModal();
+        });
+
+        // Assign button in profile modal
+        document.getElementById('modalAssignBtn')?.addEventListener('click', function() {
+            closeProfileModal();
+            if (currentProfileTechId) {
+                openAssignTechModal(currentProfileTechId);
+            }
+        });
+
+        // ============ PHASE 2: ENHANCED ASSIGN MODAL ============
+        let enhancedAssignTicketId = null;
+        let enhancedAssignTicketData = null;
+
+        function showEnhancedAssignModal(ticketId, ticketData = null) {
+            enhancedAssignTicketId = ticketId;
+            enhancedAssignTicketData = ticketData;
+
+            // Update modal header
+            document.getElementById('enhancedAssignTicketId').textContent = `#TKT-${String(ticketId).padStart(4, '0')}`;
+            document.getElementById('enhancedAssignTicketSubject').textContent = ticketData?.subject || 'Loading...';
+
+            // Update preview info
+            if (ticketData) {
+                const priorityBadge = document.getElementById('enhancedAssignPriorityBadge');
+                priorityBadge.className = `badge badge-priority-${ticketData.priority || 'medium'}`;
+                priorityBadge.textContent = capitalize(ticketData.priority || 'Medium');
+                document.getElementById('enhancedAssignCategory').textContent = ticketData.category?.name || 'General';
+                document.getElementById('enhancedAssignCreated').textContent = formatTimeAgo(ticketData.created_at);
+            }
+
+            // Populate technician dropdown
+            const select = document.getElementById('enhancedTechnicianSelect');
+            select.innerHTML = '<option value="">-- Choose a technician --</option>';
+            if (window.teamMembersData && window.teamMembersData.length > 0) {
+                window.teamMembersData.forEach(tech => {
+                    const statusLabel = tech.status === 'online' ? 'Available' : tech.status === 'busy' ? 'Busy' : 'Away';
+                    const option = document.createElement('option');
+                    option.value = tech.id;
+                    option.dataset.status = tech.status;
+                    option.dataset.active = tech.active;
+                    option.dataset.rating = tech.rating;
+                    option.dataset.name = tech.name;
+                    option.textContent = `${tech.name} (${tech.active} active, ${statusLabel})`;
+                    select.appendChild(option);
+                });
+            }
+
+            // Reset form
+            document.getElementById('enhancedResolutionDueDate').value = '';
+            document.getElementById('enhancedAssignmentNote').value = '';
+            document.getElementById('selectedTechnicianInfo').style.display = 'none';
+            document.getElementById('enhancedAssignConfirmBtn').disabled = true;
+
+            // Show modal
+            document.getElementById('enhancedAssignModal').classList.add('show');
+            document.getElementById('enhancedAssignModal').setAttribute('aria-hidden', 'false');
+        }
+
+        function closeEnhancedAssignModal() {
+            document.getElementById('enhancedAssignModal').classList.remove('show');
+            document.getElementById('enhancedAssignModal').setAttribute('aria-hidden', 'true');
+            enhancedAssignTicketId = null;
+            enhancedAssignTicketData = null;
+        }
+
+        // Enhanced assign modal event listeners
+        document.getElementById('enhancedAssignModalClose')?.addEventListener('click', closeEnhancedAssignModal);
+        document.getElementById('enhancedAssignCancelBtn')?.addEventListener('click', closeEnhancedAssignModal);
+        document.getElementById('enhancedAssignModal')?.addEventListener('click', function(e) {
+            if (e.target === this) closeEnhancedAssignModal();
+        });
+
+        // Technician select change
+        document.getElementById('enhancedTechnicianSelect')?.addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            const techInfo = document.getElementById('selectedTechnicianInfo');
+            const confirmBtn = document.getElementById('enhancedAssignConfirmBtn');
+
+            if (this.value) {
+                // Show selected technician info
+                document.getElementById('selectedTechAvatar').textContent = getInitials(selectedOption.dataset.name);
+                document.getElementById('selectedTechName').textContent = selectedOption.dataset.name;
+
+                const statusEl = document.getElementById('selectedTechStatus');
+                const status = selectedOption.dataset.status;
+                statusEl.className = `assign-tech-status ${status}`;
+                statusEl.innerHTML = `<span class="tech-status-dot"></span>${status === 'online' ? 'Online' : status === 'busy' ? 'Busy' : 'Away'}`;
+
+                document.getElementById('selectedTechWorkload').textContent = `${selectedOption.dataset.active} active tickets`;
+                document.getElementById('selectedTechRating').innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006Z" clip-rule="evenodd"></path>
+                    </svg>
+                    ${selectedOption.dataset.rating}
+                `;
+
+                techInfo.style.display = 'flex';
+                confirmBtn.disabled = false;
+            } else {
+                techInfo.style.display = 'none';
+                confirmBtn.disabled = true;
+            }
+        });
+
+        // Suggested dates buttons
+        document.querySelectorAll('.assign-suggested-date').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const hours = parseInt(this.dataset.hours);
+                const dueDate = new Date();
+                dueDate.setHours(dueDate.getHours() + hours);
+
+                // Format for datetime-local input
+                const year = dueDate.getFullYear();
+                const month = String(dueDate.getMonth() + 1).padStart(2, '0');
+                const day = String(dueDate.getDate()).padStart(2, '0');
+                const hour = String(dueDate.getHours()).padStart(2, '0');
+                const minute = String(dueDate.getMinutes()).padStart(2, '0');
+
+                document.getElementById('enhancedResolutionDueDate').value = `${year}-${month}-${day}T${hour}:${minute}`;
+            });
+        });
+
+        // Confirm enhanced assign
+        document.getElementById('enhancedAssignConfirmBtn')?.addEventListener('click', async function() {
+            const technicianId = document.getElementById('enhancedTechnicianSelect').value;
+            const dueDate = document.getElementById('enhancedResolutionDueDate').value;
+            const note = document.getElementById('enhancedAssignmentNote').value.trim();
+
+            if (!technicianId) {
+                alert('Please select a technician');
+                return;
+            }
+
+            try {
+                const payload = {
+                    technician_id: parseInt(technicianId),
+                    note: note || 'Assigned by manager'
+                };
+
+                // Add due date if specified
+                if (dueDate) {
+                    payload.resolution_due_at = new Date(dueDate).toISOString();
+                }
+
+                const response = await fetch(`/api/manager/tickets/${enhancedAssignTicketId}/assign`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to assign ticket');
+                }
+
+                closeEnhancedAssignModal();
+                showToast('Ticket Assigned', 'Ticket has been assigned successfully', 'success');
+                loadUnassignedTickets();
+                loadTeam();
+                loadStats();
+                loadChartData();
+                loadRecentActivity();
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        });
+
+        // Open assign modal for a specific technician (from team card)
+        function openAssignTechModal(technicianId) {
+            // For now, show a prompt to enter ticket ID
+            const ticketId = prompt('Enter Ticket ID to assign:');
+            if (ticketId) {
+                assignTicketApi(parseInt(ticketId), technicianId);
+            }
+        }
+
+        // Override showAssignModal to use enhanced version
+        function showAssignModal(ticketId, ticketData = null) {
+            showEnhancedAssignModal(ticketId, ticketData);
+        }
+
+        // ============ HELPER FUNCTIONS ============
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function capitalize(str) {
+            if (!str) return '';
+            return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+        }
+
+        function getInitials(name) {
+            if (!name) return '??';
+            return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function formatTimeAgo(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins} min ago`;
+            if (diffHours < 24) return `${diffHours}h ago`;
+            if (diffDays < 7) return `${diffDays}d ago`;
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+    </script>
+
+    <!-- Notification Dropdown Script -->
+    <script>
+        // Ticket data for filtering/sorting
+        const unassignedTicketsData = [
+            { id: '1004', priority: 'critical', category: 'equipment', subject: 'Production Line B - Complete System Failure', date: '2026-01-22' },
+            { id: '1007', priority: 'critical', category: 'emergency', subject: 'Emergency: Hydraulic System Leak', date: '2026-01-22' },
+            { id: '1008', priority: 'high', category: 'equipment', subject: 'Quality Control Equipment Calibration', date: '2026-01-22' }
+        ];
+
+        const teamMembersData = [
+            { id: 'mike', name: 'Mike Technician', status: 'online', active: 5, completed: 12, rating: 4.8 },
+            { id: 'sarah', name: 'Sarah Tech', status: 'busy', active: 3, completed: 8, rating: 4.9 },
+            { id: 'john', name: 'John Davis', status: 'online', active: 2, completed: 6, rating: 4.7 },
+            { id: 'robert', name: 'Robert Lee', status: 'away', active: 0, completed: 15, rating: 4.6 }
+        ];
+
+        const priorityOrder = { critical: 4, high: 3, medium: 2, low: 1 };
+
+        // Filter Unassigned Tickets
+        function filterUnassignedTickets() {
+            const priorityFilter = document.getElementById('filterPriorityUnassigned').value;
+            const categoryFilter = document.getElementById('filterCategoryUnassigned').value;
+            const sortValue = document.getElementById('sortUnassigned').value;
+            const searchTerm = document.getElementById('searchUnassigned').value.toLowerCase();
+
+            let filtered = unassignedTicketsData.filter(ticket => {
+                const matchPriority = !priorityFilter || ticket.priority === priorityFilter;
+                const matchCategory = !categoryFilter || ticket.category === categoryFilter;
+                const matchSearch = !searchTerm || ticket.subject.toLowerCase().includes(searchTerm) || ticket.id.includes(searchTerm);
+                return matchPriority && matchCategory && matchSearch;
+            });
+
+            filtered.sort((a, b) => {
+                switch (sortValue) {
+                    case 'priority-desc': return priorityOrder[b.priority] - priorityOrder[a.priority];
+                    case 'priority-asc': return priorityOrder[a.priority] - priorityOrder[b.priority];
+                    case 'date-desc': return new Date(b.date) - new Date(a.date);
+                    case 'date-asc': return new Date(a.date) - new Date(b.date);
+                    default: return 0;
+                }
+            });
+
+            const grid = document.getElementById('unassignedTicketsGrid');
+            const allCards = grid.querySelectorAll('.ticket-card');
+            allCards.forEach(card => card.style.display = 'none');
+
+            filtered.forEach(ticket => {
+                const card = grid.querySelector(`.ticket-card a[href="/tickets/${ticket.id}"]`)?.closest('.ticket-card');
+                if (card) {
+                    card.style.display = '';
+                    grid.appendChild(card);
+                }
+            });
+        }
+
+        // Filter Team Members
+        function filterTeamMembers() {
+            const statusFilter = document.getElementById('filterTeamStatus').value;
+            const sortValue = document.getElementById('sortTeam').value;
+
+            if (!window.teamMembersData) return;
+
+            let filtered = window.teamMembersData.filter(member => {
+                return !statusFilter || member.status === statusFilter;
+            });
+
+            filtered.sort((a, b) => {
+                switch (sortValue) {
+                    case 'name-asc': return a.name.localeCompare(b.name);
+                    case 'name-desc': return b.name.localeCompare(a.name);
+                    case 'active-desc': return b.active - a.active;
+                    case 'rating-desc': return b.rating - a.rating;
+                    default: return 0;
+                }
+            });
+
+            const grid = document.getElementById('teamGrid');
+            const allCards = grid.querySelectorAll('.team-card');
+
+            // Hide all cards first
+            allCards.forEach(card => card.style.display = 'none');
+
+            // Show and reorder filtered cards using data-tech-id
+            filtered.forEach(member => {
+                const card = grid.querySelector(`.team-card[data-tech-id="${member.id}"]`);
+                if (card) {
+                    card.style.display = '';
+                    grid.appendChild(card); // Move to end to maintain sort order
+                }
+            });
+        }
+
+        // Event Listeners for Unassigned Tickets
+        document.getElementById('filterPriorityUnassigned').addEventListener('change', filterUnassignedTickets);
+        document.getElementById('filterCategoryUnassigned').addEventListener('change', filterUnassignedTickets);
+        document.getElementById('sortUnassigned').addEventListener('change', filterUnassignedTickets);
+        document.getElementById('searchUnassigned').addEventListener('input', filterUnassignedTickets);
+
+        // Event Listeners for Team
+        document.getElementById('filterTeamStatus').addEventListener('change', filterTeamMembers);
+        document.getElementById('sortTeam').addEventListener('change', filterTeamMembers);
+
+        const notificationBell = document.getElementById('notificationBell');
+        const notificationMenu = document.getElementById('notificationMenu');
+
+        notificationBell.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const isExpanded = this.getAttribute('aria-expanded') === 'true';
+            this.setAttribute('aria-expanded', !isExpanded);
+            notificationMenu.classList.toggle('show');
+        });
+
+        document.addEventListener('click', function () {
+            notificationBell.setAttribute('aria-expanded', 'false');
+            notificationMenu.classList.remove('show');
+        });
+
+        notificationBell.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                this.click();
+            }
+        });
+
+        // Priority Override Function
+        function updateTicketPriority(selectElement, ticketId) {
+            const newPriority = selectElement.value;
+            const badgeElement = document.getElementById('priority-' + ticketId);
+
+            // Remove old badge classes
+            badgeElement.classList.remove('badge-priority-critical', 'badge-priority-high', 'badge-priority-medium', 'badge-priority-low');
+
+            // Add new badge class and update text
+            badgeElement.classList.add('badge-priority-' + newPriority);
+            badgeElement.textContent = newPriority.charAt(0).toUpperCase() + newPriority.slice(1);
+
+            // Visual feedback - show success state
+            selectElement.style.borderColor = 'var(--bs-success)';
+            selectElement.style.backgroundColor = '#d1fae5';
+
+            // Reset after 1 second
+            setTimeout(() => {
+                selectElement.style.borderColor = '';
+                selectElement.style.backgroundColor = '';
+            }, 1000);
+
+            // In production, send API request to update priority
+            console.log(`Ticket #${ticketId} priority updated to: ${newPriority}`);
+        }
+
+        // Theme Toggle Functionality
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIconSun = document.getElementById('theme-icon-sun');
+        const themeIconMoon = document.getElementById('theme-icon-moon');
+        const themeText = document.getElementById('theme-text');
+
+        // Check for saved theme preference or default to 'light'
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', currentTheme);
+
+        // Update UI based on current theme
+        function updateThemeUI(theme) {
+            if (theme === 'dark') {
+                themeIconSun.style.display = 'block';
+                themeIconMoon.style.display = 'none';
+                themeText.textContent = 'Light Mode';
+            } else {
+                themeIconSun.style.display = 'none';
+                themeIconMoon.style.display = 'block';
+                themeText.textContent = 'Dark Mode';
+            }
+        }
+
+        // Initialize theme UI
+        updateThemeUI(currentTheme);
+
+        // Toggle theme on button click
+        if (themeToggle) {
+            themeToggle.addEventListener('click', function () {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                updateThemeUI(newTheme);
+            });
+        }
+
+        // ============ BUG-019: CHART DATA WITH FLEXIBLE X-AXIS ============
+        async function loadChartData() {
+            try {
+                const response = await fetch('/api/manager/chart-data');
+                if (!response.ok) throw new Error('Failed to load chart data');
+                const data = await response.json();
+
+                renderStatusChart(data);
+            } catch (error) {
+                console.error('Error loading chart data:', error);
+            }
+        }
+
+        function renderStatusChart(data) {
+            const ctx = document.getElementById('statusChart');
+            if (!ctx) return;
+
+            // Destroy existing chart if exists
+            if (statusChart) {
+                statusChart.destroy();
+            }
+
+            const statusLabels = {
+                'new': 'New',
+                'assigned': 'Assigned',
+                'in_progress': 'In Progress',
+                'on_hold': 'On Hold',
+                'pending_signoff': 'Pending Sign-off',
+                'closed': 'Closed',
+                'canceled': 'Canceled'
+            };
+
+            const statusColors = {
+                'new': '#0d6efd',
+                'assigned': '#6f42c1',
+                'in_progress': '#fd7e14',
+                'on_hold': '#ffc107',
+                'pending_signoff': '#0dcaf0',
+                'closed': '#198754',
+                'canceled': '#dc3545'
+            };
+
+            const labels = Object.keys(data.by_status).map(key => statusLabels[key] || key);
+            const values = Object.values(data.by_status);
+            const colors = Object.keys(data.by_status).map(key => statusColors[key] || '#6c757d');
+
+            // BUG-019 FIX: X-axis is flexible, automatically scales based on data
+            // FIX: Disable animation and add resizeDelay to prevent infinite loop on scroll
+            statusChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Tickets',
+                        data: values,
+                        backgroundColor: colors,
+                        borderRadius: 6,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    resizeDelay: 100,
+                    animation: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            // BUG-019 FIX: Flexible axis - automatically adjusts to data
+                            ticks: {
+                                stepSize: 1,
+                                precision: 0,
+                                color: 'var(--text-secondary)'
+                            },
+                            grid: {
+                                color: 'var(--border-color)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: 'var(--text-secondary)'
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ============ BUG-020: RECENT ACTIVITY WITH WEBSOCKET ============
+        async function loadRecentActivity() {
+            try {
+                const response = await fetch('/api/manager/recent-activity?limit=10');
+                if (!response.ok) throw new Error('Failed to load recent activity');
+                const result = await response.json();
+
+                renderRecentActivity(result.data);
+            } catch (error) {
+                console.error('Error loading recent activity:', error);
+                document.getElementById('recentActivityList').innerHTML =
+                    '<div class="text-center text-muted py-3">Failed to load activities</div>';
+            }
+        }
+
+        function renderRecentActivity(activities) {
+            const container = document.getElementById('recentActivityList');
+            if (!container) return;
+
+            if (!activities || activities.length === 0) {
+                container.innerHTML = '<div class="text-center text-muted py-3">No recent activity</div>';
+                return;
+            }
+
+            const actionIcons = {
+                'ticket.created': '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>',
+                'ticket.claimed': '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>',
+                'ticket.assigned': '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>',
+                'ticket.status_changed': '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>',
+                'ticket.closed': '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>',
+                'ticket.canceled': '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg>',
+                'ticket.priority_changed': '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>'
+            };
+
+            const actionColors = {
+                'ticket.created': '#0d6efd',
+                'ticket.claimed': '#6f42c1',
+                'ticket.assigned': '#0dcaf0',
+                'ticket.status_changed': '#fd7e14',
+                'ticket.closed': '#198754',
+                'ticket.canceled': '#dc3545',
+                'ticket.priority_changed': '#ffc107'
+            };
+
+            container.innerHTML = activities.map(activity => {
+                const icon = actionIcons[activity.action] || actionIcons['ticket.status_changed'];
+                const color = actionColors[activity.action] || '#6c757d';
+                const timeAgo = formatTimeAgo(activity.created_at);
+
+                return `
+                    <div class="activity-item" style="display: flex; align-items: flex-start; padding: 0.75rem 0; border-bottom: 1px solid var(--border-color);">
+                        <div class="activity-icon" style="width: 32px; height: 32px; border-radius: 50%; background: ${color}20; color: ${color}; display: flex; align-items: center; justify-content: center; margin-right: 0.75rem; flex-shrink: 0;">
+                            ${icon}
+                        </div>
+                        <div class="activity-content" style="flex: 1; min-width: 0;">
+                            <div class="activity-text" style="color: var(--text-primary); font-size: 0.875rem;">
+                                <strong>${escapeHtml(activity.actor_name)}</strong> ${activity.action_description}
+                                <a href="/tickets/${activity.ticket_id}" style="color: var(--bs-primary);">#${activity.ticket_id}</a>
+                            </div>
+                            <div class="activity-meta" style="color: var(--text-muted); font-size: 0.75rem; margin-top: 0.25rem;">
+                                ${timeAgo}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ============ TOAST NOTIFICATIONS ============
+        function showToast(title, message, type = 'info', duration = 5000) {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+
+            const icons = {
+                success: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+                warning: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+                error: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+                info: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+            };
+
+            const toastId = 'toast-' + Date.now();
+            const toast = document.createElement('div');
+            toast.id = toastId;
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <div class="toast-icon ${type}">${icons[type] || icons.info}</div>
+                <div class="toast-content">
+                    <div class="toast-title">${escapeHtml(title)}</div>
+                    <div class="toast-message">${escapeHtml(message)}</div>
+                </div>
+                <button class="toast-close" onclick="closeToast('${toastId}')">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            `;
+
+            container.appendChild(toast);
+
+            // Auto-remove after duration
+            setTimeout(() => closeToast(toastId), duration);
+        }
+
+        function closeToast(toastId) {
+            const toast = document.getElementById(toastId);
+            if (toast) {
+                toast.style.animation = 'slideOutRight 0.3s ease forwards';
+                setTimeout(() => toast.remove(), 300);
+            }
+        }
+
+        // ============ PRIORITY DISTRIBUTION CHART (DONUT) ============
+        let priorityChart = null;
+
+        async function loadPriorityChart() {
+            try {
+                const response = await fetch('/api/manager/chart-data');
+                if (!response.ok) throw new Error('Failed to load chart data');
+                const data = await response.json();
+                renderPriorityChart(data);
+            } catch (error) {
+                console.error('Error loading priority chart:', error);
+            }
+        }
+
+        function renderPriorityChart(data) {
+            const ctx = document.getElementById('priorityChart');
+            if (!ctx) return;
+
+            if (priorityChart) {
+                priorityChart.destroy();
+            }
+
+            const priorityLabels = {
+                'low': 'Low',
+                'medium': 'Medium',
+                'high': 'High',
+                'critical': 'Critical'
+            };
+
+            const priorityColors = {
+                'low': '#198754',
+                'medium': '#ffc107',
+                'high': '#fd7e14',
+                'critical': '#dc3545'
+            };
+
+            const labels = Object.keys(data.by_priority).map(key => priorityLabels[key] || key);
+            const values = Object.values(data.by_priority);
+            const colors = Object.keys(data.by_priority).map(key => priorityColors[key] || '#6c757d');
+
+            priorityChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: colors,
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                usePointStyle: true,
+                                color: 'var(--text-secondary)'
+                            }
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+        }
+
+        // ============ SLA HELPER FUNCTIONS ============
+        function getSLABadge(ticket) {
+            if (!ticket.resolution_due_at) return '';
+
+            const now = new Date();
+            const dueDate = new Date(ticket.resolution_due_at);
+            const hoursUntilDue = (dueDate - now) / (1000 * 60 * 60);
+
+            if (hoursUntilDue < 0) {
+                return `<span class="sla-badge overdue">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    Overdue
+                </span>`;
+            } else if (hoursUntilDue <= 2) {
+                return `<span class="sla-badge at-risk">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    At Risk
+                </span>`;
+            }
+            return '';
+        }
+
+        // Update WebSocket handlers to show toasts
+        function initWebSocketWithToasts() {
+            if (!socket) return;
+
+            socket.on('new_ticket', function (data) {
+                console.log('New ticket event received');
+                showToast('New Ticket', `Ticket #${data.ticket_id || data.id} has been created`, 'info');
+                loadUnassignedTickets();
+                loadStats();
+                loadChartData();
+                loadPriorityChart();
+            });
+
+            socket.on('ticket_updated', function (data) {
+                console.log('Ticket updated event received');
+                showToast('Ticket Updated', `Ticket #${data.ticket_id || data.id} has been updated`, 'success');
+                loadUnassignedTickets();
+                loadStats();
+            });
+
+            socket.on('ticket_activity', function (data) {
+                console.log('Ticket activity event received');
+                loadRecentActivity();
+                loadChartData();
+                loadPriorityChart();
+            });
+        }
+
+        // Initialize priority chart on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPriorityChart();
+            // Enhance WebSocket with toast notifications
+            setTimeout(initWebSocketWithToasts, 1000);
+        });
+    </script>
+</body>
+
+</html>

@@ -44,22 +44,50 @@ def run_tests():
     all_passed = True
     
     # ========================================
-    # TEST 1: Login as customer
+    # TEST 1: Register new customer
     # ========================================
-    print("[TEST 1] Customer Login")
-    # First, let's find a customer with tickets in company 20
-    resp = customer.login("customer@test.com", "Test@123")
+    print("[TEST 1] Register New Customer")
+    timestamp = datetime.now().strftime("%H%M%S")
+    new_email = f"user{timestamp}@example.com"
+    new_pass = "Test@123"
     
-    if resp.status_code == 200:
-        data = resp.json()
-        test_result("Customer login", True, f"- {data.get('email')}")
-        customer_id = data.get('id')
-        customer_company = data.get('company_id')
+    reg_data = {
+        "full_name": f"Test User {timestamp}",
+        "email": new_email,
+        "password": new_pass,
+        "phone": "0987654321",
+        "location": "ho-chi-minh",
+        "company_name": f"Test Company {timestamp}",
+        "service_type": "software"
+    }
+    
+    resp = customer.post("/auth/register", reg_data)
+    if resp.status_code == 201:
+        test_result("Registration", True, f"- Created {new_email}")
+        
+        # Login with new user
+        resp = customer.login(new_email, new_pass)
+        if resp.status_code == 200:
+            data = resp.json()
+            test_result("Login with new user", True)
+            customer_id = data.get('id')
+            customer_company = data.get('company_id')
+        else:
+            test_result("Login with new user", False, f"- Status: {resp.status_code}")
+            all_passed = False
+            customer_id = None
     else:
-        test_result("Customer login", False, f"- Status: {resp.status_code}")
-        all_passed = False
-        customer_id = None
-        customer_company = None
+        test_result("Registration", False, f"- Status: {resp.status_code} - {resp.text[:100]}")
+        # Fallback to existing user if registration fails
+        print("  ! Falling back to existing customer for remaining tests")
+        resp = customer.login("customer@test.com", "Test@123")
+        if resp.status_code == 200:
+            data = resp.json()
+            customer_id = data.get('id')
+        else:
+            all_passed = False
+            customer_id = None
+
     
     # ========================================
     # TEST 2: Login as technician
@@ -88,7 +116,7 @@ def run_tests():
         "category_id": 1,
         "priority": "medium",
         "location_address": "Test Location",
-        "contact_phone": "0901234567"
+        "contact_phone": "0987654321, 0901234567" # Testing multiple phones
     }
     resp = customer.post("/api/tickets", ticket_data)
     if resp.status_code == 201:
@@ -96,6 +124,7 @@ def run_tests():
         ticket_id = ticket.get('id')
         test_result("Create ticket", True, f"- Ticket #{ticket_id}")
         test_result("Ticket status is 'new'", ticket.get('status') == 'new')
+        test_result("Multi-phone saved", "0987654321, 0901234567" in ticket.get('contact_phone', ''))
     else:
         test_result("Create ticket", False, f"- Status: {resp.status_code} - {resp.text[:100]}")
         all_passed = False

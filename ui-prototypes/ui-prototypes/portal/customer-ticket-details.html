@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ticket Details - Customer Service Portal">
+    <title>Ticket #1001 - Customer Portal</title>
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bs-primary: #0d6efd;
+            --bs-primary-hover: #0b5ed7;
+            --bs-primary-light: #cfe2ff;
+            --bs-success: #198754;
+            --bs-warning: #ffc107;
+            --bs-danger: #dc3545;
+            --bs-info: #0dcaf0;
+            --bs-dark: #212529;
+            --bs-gray-100: #f8f9fa;
+            --bs-gray-200: #e9ecef;
+            --bs-gray-300: #dee2e6;
+            --bs-gray-400: #ced4da;
+            --bs-gray-500: #adb5bd;
+            --bs-gray-600: #6c757d;
+            --bs-gray-700: #495057;
+            --bs-gray-800: #343a40;
+            --bs-gray-900: #212529;
+            --bg-body: #f8f9fa;
+            --bg-card: #ffffff;
+            --bg-nav: #ffffff;
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --text-muted: #adb5bd;
+            --border-color: #e9ecef;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0f1115;
+            --bg-card: #1a1d23;
+            --bg-nav: #1a1d23;
+            --text-primary: #f8f9fa;
+            --text-secondary: #adb5bd;
+            --text-muted: #6c757d;
+            --border-color: transparent;
+            --shadow-color: rgba(0, 0, 0, 0.4);
+        }
+
+        [data-theme="dark"] *,
+        [data-theme="dark"] *::before,
+        [data-theme="dark"] *::after {
+            border: none !important;
+            border-color: transparent !important;
+            border-width: 0 !important;
+            border-style: none !important;
+        }
+
+        [data-theme="dark"] .navbar {
+            box-shadow: 0 1px 3px var(--shadow-color);
+        }
+
+        [data-theme="dark"] .card,
+        [data-theme="dark"] .detail-card,
+        [data-theme="dark"] .message-bubble {
+            box-shadow: 0 2px 8px var(--shadow-color);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--bs-primary);
+            color: white;
+            padding: 8px 16px;
+            z-index: 9999;
+            text-decoration: none;
+        }
+
+        .skip-link:focus {
+            top: 0;
+        }
+
+        .navbar {
+            background: var(--bg-nav);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.75rem 0;
+            box-shadow: 0 1px 3px var(--shadow-color);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .navbar-brand img {
+            height: 40px;
+            width: auto;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            font-weight: 500;
+            padding: 0.5rem 1rem !important;
+            transition: color 0.2s ease;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .nav-link:hover {
+            color: var(--bs-primary);
+        }
+
+        .nav-link.active {
+            color: var(--bs-primary);
+            background-color: var(--bs-primary-light);
+            border-radius: 6px;
+        }
+
+        .user-dropdown {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .user-dropdown:hover {
+            background-color: var(--border-color);
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--bs-primary) 0%, var(--bs-primary-hover) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .user-info {
+            text-align: left;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .main-content {
+            padding-top: 16px;
+            min-height: 100vh;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--bs-primary);
+            text-decoration: none;
+            font-weight: 500;
+            margin-bottom: 1rem;
+            transition: color 0.2s ease;
+        }
+
+        .back-link:hover {
+            color: var(--bs-primary-hover);
+        }
+
+        .back-link svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .ticket-header {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--bs-gray-200);
+        }
+
+        .ticket-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .ticket-id-display {
+            font-size: 0.875rem;
+            color: var(--bs-primary);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .ticket-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .ticket-badges {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            font-weight: 500;
+            font-size: 0.75rem;
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .badge-status-new {
+            background-color: #d1e7dd;
+            color: var(--bs-success);
+        }
+
+        .badge-status-assigned {
+            background-color: #cff4fc;
+            color: var(--bs-info);
+        }
+
+        .badge-status-in_progress {
+            background-color: #fff3cd;
+            color: #b4890a;
+        }
+
+        .badge-status-on_hold {
+            background-color: #f8d7da;
+            color: var(--bs-danger);
+        }
+
+        .badge-status-pending_signoff {
+            background-color: #e2d9f3;
+            color: #6f42c1;
+        }
+
+        .badge-status-closed {
+            background-color: var(--bs-gray-200);
+            color: var(--text-secondary);
+        }
+
+        .badge-priority-critical {
+            background-color: #f8d7da;
+            color: var(--bs-danger);
+        }
+
+        .badge-priority-high {
+            background-color: #ffe5d0;
+            color: #d97706;
+        }
+
+        .badge-priority-medium {
+            background-color: #fff3cd;
+            color: #b4890a;
+        }
+
+        .badge-priority-low {
+            background-color: #d1e7dd;
+            color: var(--bs-success);
+        }
+
+        .ticket-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--bs-gray-200);
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .meta-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .meta-value {
+            font-size: 0.9375rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .detail-card {
+            background: var(--bg-card);
+            border: 1px solid var(--bs-gray-200);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .detail-card-title svg {
+            width: 20px;
+            height: 20px;
+            color: var(--bs-primary);
+        }
+
+        .ticket-description {
+            color: var(--text-secondary);
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+
+        .technician-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--bs-gray-100);
+            border-radius: 8px;
+        }
+
+        .technician-avatar {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--bs-success) 0%, #146c43 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.125rem;
+        }
+
+        .technician-details h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0 0 0.25rem 0;
+        }
+
+        .technician-details p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0.5rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--bs-gray-200);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 1.5rem;
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -2rem;
+            top: 0.25rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--bs-primary);
+            border: 3px solid var(--bg-card);
+            box-shadow: 0 0 0 2px var(--bs-primary);
+        }
+
+        .timeline-dot.success {
+            background: var(--bs-success);
+            box-shadow: 0 0 0 2px var(--bs-success);
+        }
+
+        .timeline-dot.warning {
+            background: var(--bs-warning);
+            box-shadow: 0 0 0 2px var(--bs-warning);
+        }
+
+        .timeline-dot.info {
+            background: var(--bs-info);
+            box-shadow: 0 0 0 2px var(--bs-info);
+        }
+
+        .timeline-content {
+            margin-left: 0.5rem;
+        }
+
+        .timeline-title {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-time {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-description {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .message-thread {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 1rem;
+            background: var(--bs-gray-100);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .message-bubble {
+            max-width: 80%;
+            padding: 0.875rem 1rem;
+            border-radius: 12px;
+            position: relative;
+        }
+
+        .message-bubble.customer {
+            background: var(--bs-primary-light);
+            color: var(--bs-gray-900);
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-bubble.technician {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+            border: 1px solid var(--bs-gray-200);
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-size: 0.75rem;
+        }
+
+        .message-author {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .message-time {
+            color: var(--text-muted);
+        }
+
+        .message-content {
+            font-size: 0.9375rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+
+        .message-input-area {
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-end;
+        }
+
+        .message-input-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .image-preview-container {
+            display: none;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            background: var(--bs-gray-100);
+            border-radius: 8px;
+        }
+
+        .image-preview-container.has-images {
+            display: flex;
+        }
+
+        .image-preview-item {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--bs-gray-300);
+        }
+
+        .image-preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-preview-remove {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: rgba(220, 53, 69, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+            line-height: 1;
+            padding: 0;
+        }
+
+        .image-preview-remove:hover {
+            background: rgba(220, 53, 69, 1);
+        }
+
+        .message-input-controls {
+            display: flex;
+            gap: 0.5rem;
+            align-items: flex-end;
+        }
+
+        .message-input {
+            flex: 1;
+            border: 1px solid var(--bs-gray-300);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            font-size: 0.9375rem;
+            resize: none;
+            min-height: 50px;
+            max-height: 120px;
+        }
+
+        .btn-attach {
+            background: var(--bs-gray-100);
+            color: var(--bs-gray-700);
+            border: 1px solid var(--bs-gray-300);
+            border-radius: 8px;
+            padding: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-attach:hover {
+            background: var(--bs-gray-200);
+            border-color: var(--bs-gray-400);
+        }
+
+        .btn-attach:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.25);
+        }
+
+        .btn-attach svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .file-input-hidden {
+            display: none;
+        }
+
+        .message-input:focus {
+            outline: none;
+            border-color: var(--bs-primary);
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+        }
+
+        .btn-send {
+            background: var(--bs-primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0.75rem 1.25rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-send:hover {
+            background: var(--bs-primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(13, 110, 253, 0.25);
+        }
+
+        .btn-send svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .btn-send:disabled {
+            background: var(--bs-gray-400);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-primary-custom {
+            background-color: var(--bs-primary);
+            border-color: var(--bs-primary);
+            color: white;
+            font-weight: 500;
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary-custom:hover {
+            background-color: var(--bs-primary-hover);
+            border-color: var(--bs-primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(13, 110, 253, 0.25);
+        }
+
+        .btn-outline-custom {
+            border-color: var(--bs-gray-300);
+            color: var(--bs-gray-700);
+            font-weight: 500;
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .btn-outline-custom:hover {
+            background-color: var(--bs-gray-100);
+            border-color: var(--bs-gray-400);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .attachments-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .attachment-item {
+            border: 1px solid var(--bs-gray-200);
+            border-radius: 8px;
+            padding: 0.75rem;
+            text-align: center;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .attachment-item:hover {
+            border-color: var(--bs-primary);
+            box-shadow: 0 2px 8px rgba(13, 110, 253, 0.15);
+        }
+
+        .attachment-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 0.5rem;
+            background: var(--bs-gray-100);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .attachment-icon svg {
+            width: 24px;
+            height: 24px;
+            color: var(--text-muted);
+        }
+
+        .attachment-name {
+            font-size: 0.8125rem;
+            color: var(--text-primary);
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .attachment-size {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 991px) {
+            .user-info {
+                display: none;
+            }
+
+            .ticket-title-row {
+                flex-direction: column;
+            }
+
+            .ticket-badges {
+                width: 100%;
+            }
+
+            .ticket-meta-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 575px) {
+            .ticket-meta-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .ticket-title {
+                font-size: 1.25rem;
+            }
+
+            .message-bubble {
+                max-width: 90%;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .action-buttons button {
+                width: 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--bs-primary);
+            outline-offset: 2px;
+        }
+
+        /* Powered By Footer */
+        .powered-by-footer {
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border-color);
+        }
+        .powered-by-footer img {
+            height: 28px;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+        .powered-by-footer img:hover {
+            opacity: 1;
+        }
+        .powered-by-text {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Skip Link for Accessibility -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg sticky-top" role="navigation" aria-label="Main navigation">
+        <div class="container-fluid px-4">
+            <div class="d-flex justify-content-between align-items-center w-100">
+                <!-- Brand -->
+                <a class="navbar-brand" href="/">
+                    <img src="Timpl.png" alt="Timpl Logo" height="36">
+                </a>
+
+                <!-- Right Side: User Menu + Mobile Toggle -->
+                <div class="d-flex align-items-center gap-2">
+                    <!-- User Menu -->
+                    <div class="dropdown">
+                        <div class="user-dropdown" data-bs-toggle="dropdown" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">
+                            <div class="user-avatar">JD</div>
+                            <div class="user-info">
+                                <div class="user-name">John Doe</div>
+                                <div class="user-role">Customer</div>
+                            </div>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
+                        </div>
+                        <ul class="dropdown-menu dropdown-menu-end shadow">
+                            <li><a class="dropdown-item" href="/dashboard">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                                Dashboard
+                            </a></li>
+                            <li><a class="dropdown-item" href="/profile">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                My Profile
+                            </a></li>
+                            <li><a class="dropdown-item" href="/settings">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                                Settings
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <button class="dropdown-item d-flex align-items-center gap-2" id="theme-toggle" type="button">
+                                    <svg id="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-2" style="display: none;">
+                                        <circle cx="12" cy="12" r="5"/>
+                                        <line x1="12" y1="1" x2="12" y2="3"/>
+                                        <line x1="12" y1="21" x2="12" y2="23"/>
+                                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                                        <line x1="1" y1="12" x2="3" y2="12"/>
+                                        <line x1="21" y1="12" x2="23" y2="12"/>
+                                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                                    </svg>
+                                    <svg id="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-2">
+                                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                                    </svg>
+                                    <span id="theme-text">Dark Mode</span>
+                                </button>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="/logout">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                                Sign Out
+                            </a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button class="navbar-toggler d-lg-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mobileMenu" aria-controls="mobileMenu" aria-expanded="false" aria-label="Toggle navigation">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div class="collapse navbar-collapse d-lg-none mt-3" id="mobileMenu">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/tickets">My Tickets</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/profile">Profile</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content" class="main-content">
+        <div class="container-fluid px-4 pb-4">
+            <!-- Back Link -->
+            <a href="/tickets" class="back-link">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+                </svg>
+                Back to My Tickets
+            </a>
+
+            <!-- Ticket Header -->
+            <div class="ticket-header">
+                <div class="ticket-title-row">
+                    <div>
+                        <div class="ticket-id-display">Ticket #1001</div>
+                        <h1 class="ticket-title">CNC Machine Error E-501</h1>
+                    </div>
+                    <div class="ticket-badges">
+                        <span class="badge badge-status-in_progress">In Progress</span>
+                        <span class="badge badge-priority-high">High Priority</span>
+                    </div>
+                </div>
+
+                <div class="ticket-meta-grid">
+                    <div class="meta-item">
+                        <span class="meta-label">Category</span>
+                        <span class="meta-value">Equipment Failure</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Created</span>
+                        <span class="meta-value">Jan 20, 2026 at 09:30 AM</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Last Updated</span>
+                        <span class="meta-value">Jan 22, 2026 at 02:15 PM</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Location</span>
+                        <span class="meta-value">Production Line A - Station 3</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Left Column: Ticket Details & Messages -->
+                <div class="col-lg-8">
+                    <!-- Description Card -->
+                    <div class="detail-card">
+                        <h2 class="detail-card-title">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" />
+                            </svg>
+                            Description
+                        </h2>
+                        <div class="ticket-description">CNC Machine at Production Line A, Station 3 is displaying Error E-501. The machine stops mid-operation and shows hydraulic system failure warning. We have checked the basic connections and fluid levels, but the issue persists. This is affecting our production schedule urgently.
+
+Additional details:
+- Error occurs during heavy cutting operations
+- Hydraulic pressure drops from 2500 PSI to below 1000 PSI
+- No visible leaks detected
+- Machine has been in operation for 3 years</div>
+
+                        <!-- Attachments Section -->
+                        <div style="margin-top: 1.5rem;">
+                            <h4 style="font-size: 0.9375rem; font-weight: 600; margin-bottom: 0.75rem; color: var(--text-primary);">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline-block; margin-right: 0.5rem; vertical-align: text-bottom;">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m18.375 12.739-7.693 7.693a4.5 4.5 0 0 1-6.364-6.364l10.94-10.94A3 3 0 1 1 19.5 7.372L8.552 18.32m.009-.01-.01.01m5.699-9.941-7.81 7.81a1.5 1.5 0 0 0 2.112 2.13"/>
+                                </svg>
+                                Attachments (2)
+                            </h4>
+                            <div class="attachments-list">
+                                <div class="attachment-item" role="button" tabindex="0" aria-label="Download error_screen.jpg">
+                                    <div class="attachment-icon">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+                                        </svg>
+                                    </div>
+                                    <div class="attachment-name">error_screen.jpg</div>
+                                    <div class="attachment-size">2.4 MB</div>
+                                </div>
+                                <div class="attachment-item" role="button" tabindex="0" aria-label="Download machine_manual.pdf">
+                                    <div class="attachment-icon">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                                        </svg>
+                                    </div>
+                                    <div class="attachment-name">machine_manual.pdf</div>
+                                    <div class="attachment-size">8.7 MB</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Messages Card -->
+                    <div class="detail-card">
+                        <h2 class="detail-card-title">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" />
+                            </svg>
+                            Conversation
+                        </h2>
+
+                        <!-- Message Thread -->
+                        <div class="message-thread" id="messageThread">
+                            <div class="message-bubble customer">
+                                <div class="message-header">
+                                    <span class="message-author">John Doe (You)</span>
+                                    <span class="message-time">Jan 20, 09:30 AM</span>
+                                </div>
+                                <div class="message-content">Initial ticket created. Machine is down and affecting production.</div>
+                            </div>
+
+                            <div class="message-bubble technician">
+                                <div class="message-header">
+                                    <span class="message-author">Mike Technician</span>
+                                    <span class="message-time">Jan 20, 10:15 AM</span>
+                                </div>
+                                <div class="message-content">Thank you for reporting this. I have been assigned to your ticket and will be investigating the issue. Could you confirm if there are any unusual sounds when the error occurs?</div>
+                            </div>
+
+                            <div class="message-bubble customer">
+                                <div class="message-header">
+                                    <span class="message-author">John Doe (You)</span>
+                                    <span class="message-time">Jan 20, 10:45 AM</span>
+                                </div>
+                                <div class="message-content">Yes, there's a loud whining sound from the hydraulic pump area just before the error appears.</div>
+                            </div>
+
+                            <div class="message-bubble technician">
+                                <div class="message-header">
+                                    <span class="message-author">Mike Technician</span>
+                                    <span class="message-time">Jan 22, 02:15 PM</span>
+                                </div>
+                                <div class="message-content">I've inspected the machine and identified the issue. The hydraulic pump is failing and needs replacement. I've ordered the replacement part and should be able to install it by tomorrow afternoon. I'll update you once the repair is complete.</div>
+                            </div>
+                        </div>
+
+                        <!-- Message Input -->
+                        <div class="message-input-area">
+                            <div class="message-input-wrapper">
+                                <!-- Image Preview Container -->
+                                <div class="image-preview-container" id="imagePreviewContainer"></div>
+
+                                <!-- Input Controls -->
+                                <div class="message-input-controls">
+                                    <input type="file" id="imageUpload" class="file-input-hidden" accept="image/*" multiple aria-label="Upload images">
+                                    <button class="btn-attach" id="attachButton" type="button" aria-label="Attach image" title="Attach image">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="m18.375 12.739-7.693 7.693a4.5 4.5 0 0 1-6.364-6.364l10.94-10.94A3 3 0 1 1 19.5 7.372L8.552 18.32m.009-.01-.01.01m5.699-9.941-7.81 7.81a1.5 1.5 0 0 0 2.112 2.13" />
+                                        </svg>
+                                    </button>
+                                    <textarea class="message-input" id="messageInput" placeholder="Type your message here..." rows="2" aria-label="Message input"></textarea>
+                                </div>
+                            </div>
+                            <button class="btn-send" id="sendMessage" type="button" aria-label="Send message">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" />
+                                </svg>
+                                Send
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Assigned Technician & Timeline -->
+                <div class="col-lg-4">
+                    <!-- Assigned Technician Card -->
+                    <div class="detail-card">
+                        <h2 class="detail-card-title">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                            </svg>
+                            Assigned Technician
+                        </h2>
+                        <div class="technician-info">
+                            <div class="technician-avatar">MT</div>
+                            <div class="technician-details">
+                                <h4>Mike Technician</h4>
+                                <p>Senior Technician</p>
+                                <p style="margin-top: 0.25rem; font-size: 0.8125rem;">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline-block; margin-right: 0.25rem;">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" />
+                                    </svg>
+                                    +1 (555) 123-4567
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Timeline Card -->
+                    <div class="detail-card">
+                        <h2 class="detail-card-title">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                            </svg>
+                            Ticket Timeline
+                        </h2>
+
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-dot"></div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">Ticket Created</div>
+                                    <div class="timeline-time">Jan 20, 09:30 AM</div>
+                                    <div class="timeline-description">Ticket submitted by John Doe</div>
+                                </div>
+                            </div>
+
+                            <div class="timeline-item">
+                                <div class="timeline-dot info"></div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">Technician Assigned</div>
+                                    <div class="timeline-time">Jan 20, 10:00 AM</div>
+                                    <div class="timeline-description">Mike Technician assigned to ticket</div>
+                                </div>
+                            </div>
+
+                            <div class="timeline-item">
+                                <div class="timeline-dot warning"></div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">Status: In Progress</div>
+                                    <div class="timeline-time">Jan 20, 10:30 AM</div>
+                                    <div class="timeline-description">Technician began investigation</div>
+                                </div>
+                            </div>
+
+                            <div class="timeline-item">
+                                <div class="timeline-dot info"></div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">Parts Ordered</div>
+                                    <div class="timeline-time">Jan 22, 02:00 PM</div>
+                                    <div class="timeline-description">Replacement hydraulic pump ordered</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions Card -->
+                    <div class="detail-card" id="actionsCard">
+                        <h2 class="detail-card-title">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 0 1 1.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 0 1-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 0 1-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.107-1.204l-.527-.738a1.125 1.125 0 0 1 .12-1.45l.773-.773a1.125 1.125 0 0 1 1.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894Z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                            </svg>
+                            Actions
+                        </h2>
+                        <div class="action-buttons">
+                            <button class="btn btn-outline-custom" id="downloadTicket">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-1">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                                </svg>
+                                Export PDF
+                            </button>
+                            <button class="btn btn-outline-custom" id="printTicket">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-1">
+                                    <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                                    <rect x="6" y="14" width="12" height="8"></rect>
+                                </svg>
+                                Print
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Powered By Footer -->
+            <div class="powered-by-footer">
+                <div class="powered-by-text">Powered by</div>
+                <img src="Tempust.png" alt="Tempus E&T USA">
+            </div>
+        </div>
+    </main>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Image Upload Functionality
+        const imageUpload = document.getElementById('imageUpload');
+        const attachButton = document.getElementById('attachButton');
+        const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+        let uploadedImages = [];
+
+        // Trigger file input when attach button is clicked
+        attachButton.addEventListener('click', function() {
+            imageUpload.click();
+        });
+
+        // Handle file selection
+        imageUpload.addEventListener('change', function(e) {
+            const files = Array.from(e.target.files);
+
+            files.forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+
+                    reader.onload = function(event) {
+                        const imageData = {
+                            file: file,
+                            dataUrl: event.target.result,
+                            id: Date.now() + Math.random()
+                        };
+
+                        uploadedImages.push(imageData);
+                        renderImagePreview();
+                    };
+
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Reset input to allow selecting same file again
+            this.value = '';
+        });
+
+        // Render image previews
+        function renderImagePreview() {
+            imagePreviewContainer.innerHTML = '';
+
+            if (uploadedImages.length > 0) {
+                imagePreviewContainer.classList.add('has-images');
+
+                uploadedImages.forEach(image => {
+                    const previewItem = document.createElement('div');
+                    previewItem.className = 'image-preview-item';
+                    previewItem.innerHTML = `
+                        <img src="${image.dataUrl}" alt="Preview">
+                        <button type="button" class="image-preview-remove" onclick="removeUploadedImage(${image.id})" aria-label="Remove image">×</button>
+                    `;
+                    imagePreviewContainer.appendChild(previewItem);
+                });
+            } else {
+                imagePreviewContainer.classList.remove('has-images');
+            }
+        }
+
+        // Remove uploaded image
+        window.removeUploadedImage = function(imageId) {
+            uploadedImages = uploadedImages.filter(img => img.id !== imageId);
+            renderImagePreview();
+        };
+
+        // Send Message Functionality
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendMessage');
+        const messageThread = document.getElementById('messageThread');
+
+        function sendMessage() {
+            const message = messageInput.value.trim();
+            const hasImages = uploadedImages.length > 0;
+
+            if (!message && !hasImages) return;
+
+            // Disable button and show loading state
+            sendButton.disabled = true;
+            sendButton.innerHTML = `
+                <svg class="spinner-border spinner-border-sm" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-dashoffset="32" />
+                </svg>
+                Sending...
+            `;
+
+            // Simulate API call
+            setTimeout(() => {
+                const now = new Date();
+                const timeString = now.toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    hour: 'numeric',
+                    minute: '2-digit',
+                    hour12: true
+                });
+
+                // Build message content with images if any
+                let messageContent = '';
+                if (message) {
+                    messageContent = message.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                }
+
+                if (uploadedImages.length > 0) {
+                    // Add image thumbnails to message
+                    const imageThumbnails = uploadedImages.map(img =>
+                        `<img src="${img.dataUrl}" alt="Uploaded image" style="max-width: 200px; border-radius: 8px; margin-top: 0.5rem; display: block;">`
+                    ).join('');
+                    messageContent += imageThumbnails;
+                }
+
+                // Create new message bubble
+                const newMessage = document.createElement('div');
+                newMessage.className = 'message-bubble customer';
+                newMessage.innerHTML = `
+                    <div class="message-header">
+                        <span class="message-author">John Doe (You)</span>
+                        <span class="message-time">${timeString}</span>
+                    </div>
+                    <div class="message-content">${messageContent}</div>
+                `;
+
+                // Add to thread
+                messageThread.appendChild(newMessage);
+
+                // Scroll to bottom
+                messageThread.scrollTop = messageThread.scrollHeight;
+
+                // Clear input, images, and reset button
+                messageInput.value = '';
+                uploadedImages = [];
+                renderImagePreview();
+                sendButton.disabled = false;
+                sendButton.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" />
+                    </svg>
+                    Send
+                `;
+
+                // Focus back on input
+                messageInput.focus();
+            }, 500);
+        }
+
+        // Send on button click
+        sendButton.addEventListener('click', sendMessage);
+
+        // Send on Enter key (Shift+Enter for new line)
+        messageInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Auto-resize textarea
+        messageInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+
+        // Theme Toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIconSun = document.getElementById('theme-icon-sun');
+        const themeIconMoon = document.getElementById('theme-icon-moon');
+        const themeText = document.getElementById('theme-text');
+
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', currentTheme);
+
+        function updateThemeUI(theme) {
+            if (theme === 'dark') {
+                themeIconSun.style.display = 'block';
+                themeIconMoon.style.display = 'none';
+                themeText.textContent = 'Light Mode';
+            } else {
+                themeIconSun.style.display = 'none';
+                themeIconMoon.style.display = 'block';
+                themeText.textContent = 'Dark Mode';
+            }
+        }
+
+        updateThemeUI(currentTheme);
+
+        if (themeToggle) {
+            themeToggle.addEventListener('click', function() {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                updateThemeUI(newTheme);
+            });
+        }
+
+        // Export PDF (demo)
+        document.getElementById('downloadTicket').addEventListener('click', function() {
+            alert('PDF export feature - Backend integration required.\n\nThis will generate a PDF of ticket #1001 including all details, timeline, and conversation history.');
+        });
+
+        // Print ticket
+        document.getElementById('printTicket').addEventListener('click', function() {
+            window.print();
+        });
+
+        // Attachment click handlers
+        document.querySelectorAll('.attachment-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const fileName = this.querySelector('.attachment-name').textContent;
+                alert(`Downloading: ${fileName}\n\nDemo - Backend integration required for actual file download.`);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -88,7 +88,8 @@ class Attachment(db.Model):
         return {
             "id": self.id,
             "file_name": self.file_name,
-            "download_url": f"/api/attachments/{self.id}/download",
+            "file_url": self.file_url,  # For inline display (images)
+            "download_url": f"/api/attachments/{self.id}/download",  # For download
             "file_type": self.file_type,
             "file_size": self.file_size,
             "attachment_type": self.attachment_type.value,

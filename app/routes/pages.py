@@ -29,9 +29,9 @@ def get_dashboard_url():
     elif role == UserRole.TECHNICIAN:
         return url_for("pages.technician_dashboard")
     elif role == UserRole.SERVICE_MANAGER:
-        return url_for("pages.technician_dashboard")  # TODO: manager portal
+        return url_for("pages.manager_dashboard")
     elif role == UserRole.SYSTEM_ADMIN:
-        return url_for("pages.technician_dashboard")  # TODO: admin portal
+        return url_for("pages.admin_dashboard")
     return url_for("pages.login")
 
 
@@ -92,11 +92,15 @@ def customer_dashboard():
 @login_required
 def tickets_list():
     """
-    My tickets list page.
+    My tickets list page - Customer only.
+    Other roles should use their dedicated portals.
 
     Returns:
-        Tickets list template
+        Tickets list template for customers only
     """
+    # Only customers can access /tickets - other roles have their own dashboards
+    if current_user.role != UserRole.CUSTOMER:
+        return redirect(get_dashboard_url())
     return render_template("customer/tickets.html")
 
 
@@ -172,4 +176,56 @@ def technician_ticket_detail(ticket_id: int):
     if current_user.role not in [UserRole.TECHNICIAN, UserRole.SERVICE_MANAGER, UserRole.SYSTEM_ADMIN]:
         return redirect(url_for("pages.customer_dashboard"))
     return render_template("technician/ticket_detail.html", ticket_id=ticket_id)
+
+
+# ========================
+# ADMIN PORTAL ROUTES
+# ========================
+
+
+@pages_bp.get("/admin")
+@login_required
+def admin_dashboard():
+    """
+    System Admin dashboard page.
+
+    Returns:
+        Admin dashboard template
+    """
+    if current_user.role != UserRole.SYSTEM_ADMIN:
+        return redirect(get_dashboard_url())
+    return render_template("admin/dashboard.html")
+
+
+# ========================
+# MANAGER PORTAL ROUTES
+# ========================
+
+
+@pages_bp.get("/manager")
+@login_required
+def manager_dashboard():
+    """
+    Service Manager dashboard page.
+
+    Returns:
+        Manager dashboard template
+    """
+    if current_user.role not in [UserRole.SERVICE_MANAGER, UserRole.SYSTEM_ADMIN]:
+        return redirect(get_dashboard_url())
+    return render_template("manager/dashboard.html")
+
+
+@pages_bp.get("/manager/tickets")
+@login_required
+def manager_all_tickets():
+    """
+    All Tickets page for Service Manager/Admin.
+
+    Returns:
+        All tickets template
+    """
+    if current_user.role not in [UserRole.SERVICE_MANAGER, UserRole.SYSTEM_ADMIN]:
+        return redirect(get_dashboard_url())
+    return render_template("manager/all_tickets.html")
 

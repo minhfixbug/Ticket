@@ -72,6 +72,14 @@
         color: white;
         font-weight: 600;
         font-size: 0.875rem;
+        overflow: hidden;
+    }
+
+    /* BUG-012 FIX: Avatar image styles */
+    .user-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
     }
 
     .user-name {
@@ -625,7 +633,9 @@
                 <!-- User Menu -->
                 <div class="dropdown">
                     <div class="user-dropdown" data-bs-toggle="dropdown" role="button">
-                        <div class="user-avatar">{{ current_user.full_name[:2] | upper }}</div>
+                        <div class="user-avatar">{% if current_user.avatar_url %}<img
+                                src="{{ current_user.avatar_url }}" alt="Avatar">{% else %}{{ current_user.full_name[:2]
+                            | upper }}{% endif %}</div>
                         <div class="user-info d-none d-md-block">
                             <div class="user-name">{{ current_user.full_name }}</div>
                             <div class="user-role">{{ current_user.role.value | title }}</div>
@@ -761,6 +771,12 @@
             </div>
         </div>
 
+        <!-- Ticket View Toggle -->
+        <div class="btn-group mb-3" role="group" aria-label="Ticket view toggle">
+            <button type="button" class="btn btn-primary" id="btnActiveTickets">Active Tickets</button>
+            <button type="button" class="btn btn-outline-secondary" id="btnClosedTickets">Closed Tickets</button>
+        </div>
+
         <!-- Tickets Grid -->
         <div class="tickets-grid" id="ticketsGrid">
             <div class="text-center py-5">
@@ -816,10 +832,34 @@
                             placeholder="Service location address" required>
                     </div>
                     <div class="mb-3">
-                        <label for="ticketPhone" class="form-label">Contact Phone <span
-                                class="text-danger">*</span></label>
-                        <input type="tel" class="form-control" id="ticketPhone" placeholder="Phone number for contact"
-                            required>
+                        <label class="form-label">Contact Phone(s) <span class="text-danger">*</span></label>
+                        <div id="ticketPhoneList">
+                            <div class="input-group mb-2 ticket-phone-row">
+                                <input type="tel" class="form-control ticket-phone-input"
+                                    placeholder="Phone number for contact" required>
+                                <button type="button" class="btn btn-outline-danger remove-phone-btn"
+                                    style="display: none;" title="Remove">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M18 6 6 18M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="addTicketPhoneBtn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" class="me-1">
+                                <path d="M12 5v14M5 12h14" />
+                            </svg>
+                            Add Phone
+                        </button>
+                        <small class="text-muted d-block mt-1">You can add up to 3 phone numbers</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="ticketAttachments" class="form-label">Attachments</label>
+                        <input type="file" class="form-control" id="ticketAttachments"
+                            accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip" multiple>
+                        <div class="form-text">Optional. Attach images or documents (max 10MB each).</div>
                     </div>
                 </form>
             </div>
@@ -833,10 +873,12 @@
 {% endblock %}
 
 {% block extra_js %}
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
 <script>
     // Global state
     let allTickets = [];
     let categories = [];
+    let viewMode = 'active'; // 'active' or 'closed'
 
     // Format date
     function formatDate(dateStr) {
@@ -910,21 +952,29 @@
     function renderTickets() {
         const grid = document.getElementById('ticketsGrid');
 
-        if (allTickets.length === 0) {
+        // Filter based on viewMode
+        const closedStatuses = ['closed', 'canceled'];
+        let filtered = viewMode === 'active'
+            ? allTickets.filter(t => !closedStatuses.includes(t.status))
+            : allTickets.filter(t => closedStatuses.includes(t.status));
+
+        if (filtered.length === 0) {
+            const emptyMsg = viewMode === 'active'
+                ? 'No active tickets'
+                : 'No closed tickets';
             grid.innerHTML = `
                 <div class="empty-state" style="grid-column: 1/-1;">
                     <div class="empty-state-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08"/></svg>
                     </div>
-                    <div class="empty-state-title">No tickets found</div>
-                    <div class="empty-state-text">Create a new ticket to get started</div>
-                    <button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#newTicketModal">Create Ticket</button>
+                    <div class="empty-state-title">${emptyMsg}</div>
+                    ${viewMode === 'active' ? '<div class="empty-state-text">Create a new ticket to get started</div><button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#newTicketModal">Create Ticket</button>' : '<div class="empty-state-text">All tickets are still active</div>'}
                 </div>
             `;
             return;
         }
 
-        grid.innerHTML = allTickets.map(createTicketCard).join('');
+        grid.innerHTML = filtered.map(createTicketCard).join('');
     }
 
     // Update stats
@@ -958,7 +1008,14 @@
             const response = await fetch('/api/notifications?limit=10', { credentials: 'include' });
             const data = await response.json();
 
-            document.getElementById('notificationCount').textContent = data.unread_count || 0;
+            const unreadCount = data.unread_count || 0;
+            const badgeEl = document.getElementById('notificationCount');
+            if (unreadCount > 0) {
+                badgeEl.textContent = unreadCount > 9 ? '9+' : unreadCount;
+                badgeEl.style.display = 'flex';
+            } else {
+                badgeEl.style.display = 'none';
+            }
 
             const list = document.getElementById('notificationList');
             if (!data.data || data.data.length === 0) {
@@ -967,7 +1024,7 @@
             }
 
             list.innerHTML = data.data.map(n => `
-                <div class="notification-item ${n.is_read ? '' : 'unread'}" onclick="window.location.href='/tickets/${n.ticket_id}'">
+                <div class="notification-item ${n.is_read ? '' : 'unread'}" onclick="handleNotificationClick(${n.id}, ${n.ticket_id})">
                     <div class="notification-title">${escapeHtml(n.title)}</div>
                     <div class="notification-message">${escapeHtml(n.message)}</div>
                     <div class="notification-time">${formatDate(n.created_at)}</div>
@@ -978,6 +1035,47 @@
         }
     }
 
+    // Mark notification as read before navigating
+    // BUG-016 FIX: Optimistically update DOM before async call
+    async function handleNotificationClick(notificationId, ticketId) {
+        // Update DOM immediately for visual feedback
+        const items = document.querySelectorAll('.notification-item.unread');
+        items.forEach(item => {
+            if (item.onclick && item.onclick.toString().includes(notificationId)) {
+                item.classList.remove('unread');
+            }
+        });
+
+        // Decrement badge count immediately
+        const badgeEl = document.getElementById('notificationCount');
+        const currentCount = parseInt(badgeEl.textContent) || 0;
+        if (currentCount > 1) {
+            badgeEl.textContent = currentCount - 1;
+        } else {
+            badgeEl.style.display = 'none';
+        }
+
+        // BUG-007 FIX: Store read notification ID in sessionStorage before navigation
+        // This ensures state is preserved even if page is restored from bfcache
+        const readNotifications = JSON.parse(sessionStorage.getItem('readNotifications') || '[]');
+        if (!readNotifications.includes(notificationId)) {
+            readNotifications.push(notificationId);
+            sessionStorage.setItem('readNotifications', JSON.stringify(readNotifications));
+        }
+
+        // BUG-007 FIX: Wait for API call to complete before navigating
+        try {
+            await fetch(`/api/notifications/${notificationId}/read`, {
+                method: 'PUT',
+                credentials: 'include'
+            });
+        } catch (error) {
+            console.error('Error marking notification as read:', error);
+        }
+
+        window.location.href = `/tickets/${ticketId}`;
+    }
+
     // Submit new ticket
     async function submitTicket() {
         const subject = document.getElementById('ticketSubject').value;
@@ -985,11 +1083,26 @@
         const description = document.getElementById('ticketDescription').value;
         const priority = document.getElementById('ticketPriority').value;
         const location_address = document.getElementById('ticketLocation').value;
-        const contact_phone = document.getElementById('ticketPhone').value;
+        const attachments = document.getElementById('ticketAttachments').files;
 
-        if (!subject || !category_id || !description || !location_address || !contact_phone) {
+        // Collect all phone numbers
+        const phoneInputs = document.querySelectorAll('#ticketPhoneList .ticket-phone-input');
+        const phones = Array.from(phoneInputs).map(i => i.value.trim()).filter(v => v);
+        const contact_phone = phones.join(', '); // Primary phone is first, join all
+
+        if (!subject || !category_id || !description || !location_address || phones.length === 0) {
             alert('Please fill in all required fields.');
             return;
+        }
+
+        // BUG-008 Fix: Phone validation - require at least 10 digits
+        const phoneRegex = /^\+?\d{10,}$/;
+        for (const phone of phones) {
+            const digitsOnly = phone.replace(/[\s\-()]+/g, '');
+            if (!phoneRegex.test(digitsOnly)) {
+                alert('Invalid phone number format. Each phone must contain at least 10 digits.');
+                return;
+            }
         }
 
         const btn = document.getElementById('submitTicket');
@@ -997,6 +1110,7 @@
         btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Submitting...';
 
         try {
+            // Create ticket
             const response = await fetch('/api/tickets', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -1009,11 +1123,35 @@
                 throw new Error(error.error || 'Failed to create ticket');
             }
 
+            const ticket = await response.json();
+
+            // Upload attachments if any
+            if (attachments.length > 0) {
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Uploading files...';
+                for (const file of attachments) {
+                    if (file.size > 10 * 1024 * 1024) {
+                        console.warn(`Skipping ${file.name} - too large`);
+                        continue;
+                    }
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    formData.append('ticket_id', ticket.id);
+                    formData.append('attachment_type', 'problem_photo');
+
+                    await fetch('/api/attachments', {
+                        method: 'POST',
+                        credentials: 'include',
+                        body: formData
+                    });
+                }
+            }
+
             const modal = bootstrap.Modal.getInstance(document.getElementById('newTicketModal'));
             modal.hide();
             document.getElementById('newTicketForm').reset();
-            loadTickets();
-            loadNotifications();
+
+            // Redirect to the new ticket
+            window.location.href = `/tickets/${ticket.id}`;
         } catch (error) {
             alert('Error: ' + error.message);
         } finally {
@@ -1028,6 +1166,88 @@
         loadCategories();
         loadNotifications();
 
+        // Pre-fill contact phone when modal opens
+        const userPhone = '{{ current_user.phone|default("", true)|e }}';
+        const modalEl = document.getElementById('newTicketModal');
+        const phoneListEl = document.getElementById('ticketPhoneList');
+        const addPhoneBtn = document.getElementById('addTicketPhoneBtn');
+        const MAX_PHONES = 3;
+
+        function getPhoneInputs() {
+            return phoneListEl.querySelectorAll('.ticket-phone-input');
+        }
+
+        function updatePhoneButtons() {
+            const inputs = getPhoneInputs();
+            const rows = phoneListEl.querySelectorAll('.ticket-phone-row');
+            rows.forEach((row, idx) => {
+                const removeBtn = row.querySelector('.remove-phone-btn');
+                if (removeBtn) {
+                    removeBtn.style.display = inputs.length > 1 ? 'block' : 'none';
+                }
+            });
+            addPhoneBtn.style.display = inputs.length >= MAX_PHONES ? 'none' : 'inline-flex';
+        }
+
+        function addPhoneRow() {
+            if (getPhoneInputs().length >= MAX_PHONES) return;
+            const row = document.createElement('div');
+            row.className = 'input-group mb-2 ticket-phone-row';
+            row.innerHTML = `
+                <input type="tel" class="form-control ticket-phone-input" placeholder="Additional phone number">
+                <button type="button" class="btn btn-outline-danger remove-phone-btn" title="Remove">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 6 6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            `;
+            row.querySelector('.remove-phone-btn').addEventListener('click', function () {
+                row.remove();
+                updatePhoneButtons();
+            });
+            phoneListEl.appendChild(row);
+            updatePhoneButtons();
+            row.querySelector('.ticket-phone-input').focus();
+        }
+
+        addPhoneBtn.addEventListener('click', addPhoneRow);
+
+        // Pre-fill first phone on modal open
+        if (modalEl) {
+            modalEl.addEventListener('show.bs.modal', function () {
+                const firstInput = phoneListEl.querySelector('.ticket-phone-input');
+                if (firstInput && !firstInput.value && userPhone) {
+                    firstInput.value = userPhone;
+                }
+            });
+
+            // Reset phones on modal close
+            modalEl.addEventListener('hidden.bs.modal', function () {
+                // Keep only first row, clear value
+                const rows = phoneListEl.querySelectorAll('.ticket-phone-row');
+                rows.forEach((row, idx) => {
+                    if (idx === 0) {
+                        row.querySelector('.ticket-phone-input').value = '';
+                    } else {
+                        row.remove();
+                    }
+                });
+                updatePhoneButtons();
+            });
+        }
+
+        // Setup remove listener for first row (if exists)
+        phoneListEl.querySelectorAll('.remove-phone-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                if (getPhoneInputs().length > 1) {
+                    this.closest('.ticket-phone-row').remove();
+                    updatePhoneButtons();
+                }
+            });
+        });
+
+        updatePhoneButtons();
+
         // Filters
         document.getElementById('filterStatus').addEventListener('change', loadTickets);
         document.getElementById('filterPriority').addEventListener('change', loadTickets);
@@ -1035,6 +1255,25 @@
 
         // Submit ticket
         document.getElementById('submitTicket').addEventListener('click', submitTicket);
+
+        // View mode toggle (Active/Closed tickets)
+        document.getElementById('btnActiveTickets').addEventListener('click', function () {
+            viewMode = 'active';
+            this.classList.remove('btn-outline-secondary');
+            this.classList.add('btn-primary');
+            document.getElementById('btnClosedTickets').classList.remove('btn-primary');
+            document.getElementById('btnClosedTickets').classList.add('btn-outline-secondary');
+            renderTickets();
+        });
+
+        document.getElementById('btnClosedTickets').addEventListener('click', function () {
+            viewMode = 'closed';
+            this.classList.remove('btn-outline-secondary');
+            this.classList.add('btn-primary');
+            document.getElementById('btnActiveTickets').classList.remove('btn-primary');
+            document.getElementById('btnActiveTickets').classList.add('btn-outline-secondary');
+            renderTickets();
+        });
 
         // Notification toggle
         document.getElementById('notificationBell').addEventListener('click', function (e) {
@@ -1072,6 +1311,15 @@
 
         // Initialize WebSocket
         initWebSocket();
+    });
+
+    // BUG-010 FIX: Handle browser back navigation (bfcache)
+    // When user presses back button, page may be restored from cache with stale notification state
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+            // Page was restored from bfcache - refresh notifications
+            loadNotifications();
+        }
     });
 
     // Debounce utility

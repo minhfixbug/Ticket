@@ -162,7 +162,7 @@
 <nav class="navbar sticky-top">
     <div class="container-fluid px-4">
         <a class="navbar-brand"
-            href="{% if current_user.role.value == 'technician' or current_user.role.value == 'service_manager' %}{{ url_for('pages.technician_dashboard') }}{% else %}{{ url_for('pages.customer_dashboard') }}{% endif %}">
+            href="{% if current_user.role.value == 'service_manager' %}{{ url_for('pages.manager_dashboard') }}{% elif current_user.role.value == 'technician' %}{{ url_for('pages.technician_dashboard') }}{% else %}{{ url_for('pages.customer_dashboard') }}{% endif %}">
             <img src="{{ url_for('static', filename='images/teampl.png') }}" alt="TEAMPL Logo"
                 onerror="this.style.display='none'">
         </a>
@@ -171,7 +171,7 @@
 
 <!-- Main Content -->
 <main class="container py-4" style="max-width: 800px;">
-    <a href="{% if current_user.role.value == 'technician' or current_user.role.value == 'service_manager' %}{{ url_for('pages.technician_dashboard') }}{% else %}{{ url_for('pages.customer_dashboard') }}{% endif %}"
+    <a href="{% if current_user.role.value == 'service_manager' %}{{ url_for('pages.manager_dashboard') }}{% elif current_user.role.value == 'technician' %}{{ url_for('pages.technician_dashboard') }}{% else %}{{ url_for('pages.customer_dashboard') }}{% endif %}"
         class="back-link">
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2">

@@ -122,6 +122,7 @@ class Ticket(db.Model):
     work_summary: Mapped[str | None] = mapped_column(Text, nullable=True)
     response_due_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     resolution_due_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         nullable=False, default=datetime.utcnow
     )
@@ -170,6 +171,7 @@ class Ticket(db.Model):
             "work_summary": self.work_summary,
             "response_due_at": self.response_due_at.isoformat() + "Z" if self.response_due_at else None,
             "resolution_due_at": self.resolution_due_at.isoformat() + "Z" if self.resolution_due_at else None,
+            "closed_at": self.closed_at.isoformat() + "Z" if self.closed_at else None,
             "created_at": self.created_at.isoformat() + "Z" if self.created_at else None,
             "updated_at": self.updated_at.isoformat() + "Z" if self.updated_at else None,
         }

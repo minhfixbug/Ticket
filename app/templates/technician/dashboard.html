@@ -83,6 +83,14 @@
         color: white;
         font-weight: 600;
         font-size: 0.875rem;
+        overflow: hidden;
+    }
+
+    /* BUG-012 FIX: Avatar image styles */
+    .user-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
     }
 
     .user-name {
@@ -541,7 +549,9 @@
                 <!-- User Dropdown -->
                 <div class="dropdown">
                     <div class="user-dropdown" data-bs-toggle="dropdown" role="button">
-                        <div class="user-avatar">{{ current_user.full_name[:2] | upper }}</div>
+                        <div class="user-avatar">{% if current_user.avatar_url %}<img
+                                src="{{ current_user.avatar_url }}" alt="Avatar">{% else %}{{ current_user.full_name[:2]
+                            | upper }}{% endif %}</div>
                         <div class="user-info d-none d-md-block">
                             <div class="user-name">{{ current_user.full_name }}</div>
                             <div class="user-role">Technician</div>
@@ -674,6 +684,12 @@
             </h2>
         </div>
 
+        <!-- My Tickets View Toggle -->
+        <div class="btn-group mb-3" role="group" aria-label="My tickets view toggle">
+            <button type="button" class="btn btn-primary" id="btnActiveMyTickets">Active</button>
+            <button type="button" class="btn btn-outline-secondary" id="btnClosedMyTickets">Closed</button>
+        </div>
+
         <div class="tickets-grid" id="myTicketsGrid">
             <div class="text-center py-5">
                 <div class="spinner-border text-primary"></div>
@@ -684,9 +700,11 @@
 {% endblock %}
 
 {% block extra_js %}
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
 <script>
     let unassignedTickets = [];
     let myTickets = [];
+    let myTicketsViewMode = 'active'; // 'active' or 'closed'
 
     function escapeHtml(text) {
         if (!text) return '';
@@ -797,12 +815,26 @@
 
     function renderMyTickets() {
         const grid = document.getElementById('myTicketsGrid');
-        if (myTickets.length === 0) {
-            grid.innerHTML = '<div class="empty-state"><div class="empty-state-title">No assigned tickets</div><div class="empty-state-text">Claim tickets from the unassigned pool above</div></div>';
+
+        // Filter based on view mode
+        const closedStatuses = ['closed', 'canceled'];
+        let filtered = myTicketsViewMode === 'active'
+            ? myTickets.filter(t => !closedStatuses.includes(t.status))
+            : myTickets.filter(t => closedStatuses.includes(t.status));
+
+        if (filtered.length === 0) {
+            const emptyMsg = myTicketsViewMode === 'active'
+                ? 'No active assigned tickets'
+                : 'No closed tickets';
+            const emptySubMsg = myTicketsViewMode === 'active'
+                ? 'Claim tickets from the unassigned pool above'
+                : 'Your completed tickets will appear here';
+            grid.innerHTML = `<div class="empty-state"><div class="empty-state-title">${emptyMsg}</div><div class="empty-state-text">${emptySubMsg}</div></div>`;
+            document.getElementById('myTicketsBadge').textContent = '0';
             return;
         }
-        grid.innerHTML = myTickets.map(createMyTicketCard).join('');
-        document.getElementById('myTicketsBadge').textContent = myTickets.length;
+        grid.innerHTML = filtered.map(createMyTicketCard).join('');
+        document.getElementById('myTicketsBadge').textContent = filtered.length;
     }
 
     function updateStats() {
@@ -859,8 +891,13 @@
 
         socket.on('notification', (data) => {
             console.log('Notification:', data);
-            showToast(data.title, data.message, data.type);
+            showToast(data.title, data.message, data.type || 'info');
             loadNotifications();
+            // Refresh ticket lists when ticket-related notification received
+            if (data.type === 'ticket_assigned' || data.type === 'ticket_updated') {
+                loadMyTickets();
+                loadUnassignedTickets();
+            }
         });
 
         socket.on('new_ticket', (data) => {
@@ -877,6 +914,13 @@
 
         socket.on('ticket_updated', (data) => {
             console.log('Ticket updated:', data);
+            loadUnassignedTickets();
+            loadMyTickets();
+        });
+
+        socket.on('ticket_assigned', (data) => {
+            console.log('Ticket assigned:', data);
+            showToast('Ticket Assigned', `A ticket has been assigned to you`, 'success');
             loadUnassignedTickets();
             loadMyTickets();
         });
@@ -930,12 +974,42 @@
         const savedTheme = localStorage.getItem('theme') || 'light';
         document.documentElement.setAttribute('data-theme', savedTheme);
         document.getElementById('themeToggle').textContent = savedTheme === 'dark' ? 'Light Mode' : 'Dark Mode';
+    });
 
+    // BUG-010 FIX: Handle browser back navigation (bfcache)
+    // When user presses back button, page may be restored from cache with stale notification state
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+            // Page was restored from bfcache - refresh notifications
+            loadNotifications();
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
         // Mark all read button
         document.getElementById('markAllReadBtn').addEventListener('click', async function (e) {
             e.preventDefault();
             await fetch('/api/notifications/read-all', { method: 'PUT', credentials: 'include' });
             loadNotifications();
+        });
+
+        // My Tickets view mode toggle
+        document.getElementById('btnActiveMyTickets').addEventListener('click', function () {
+            myTicketsViewMode = 'active';
+            this.classList.remove('btn-outline-secondary');
+            this.classList.add('btn-primary');
+            document.getElementById('btnClosedMyTickets').classList.remove('btn-primary');
+            document.getElementById('btnClosedMyTickets').classList.add('btn-outline-secondary');
+            renderMyTickets();
+        });
+
+        document.getElementById('btnClosedMyTickets').addEventListener('click', function () {
+            myTicketsViewMode = 'closed';
+            this.classList.remove('btn-outline-secondary');
+            this.classList.add('btn-primary');
+            document.getElementById('btnActiveMyTickets').classList.remove('btn-primary');
+            document.getElementById('btnActiveMyTickets').classList.add('btn-outline-secondary');
+            renderMyTickets();
         });
     });
 
@@ -949,7 +1023,7 @@
 
             const container = document.getElementById('notificationsList');
             const badge = document.getElementById('notificationBadge');
-            const unreadCount = notifications.filter(n => !n.is_read).length;
+            const unreadCount = data.unread_count || notifications.filter(n => !n.is_read).length;
 
             if (unreadCount > 0) {
                 badge.textContent = unreadCount > 9 ? '9+' : unreadCount;
@@ -964,7 +1038,7 @@
             }
 
             container.innerHTML = notifications.map(n => `
-                <div class="p-3 border-bottom ${n.is_read ? '' : 'bg-light'}" style="cursor: pointer;" onclick="window.location='/technician/tickets/${n.ticket_id}'">
+                <div class="p-3 border-bottom ${n.is_read ? '' : 'bg-light'}" style="cursor: pointer;" onclick="handleNotificationClick(${n.id}, ${n.ticket_id})">
                     <div class="d-flex justify-content-between">
                         <strong class="small">${escapeHtml(n.title)}</strong>
                         <small class="text-muted">${formatTimeAgo(n.created_at)}</small>
@@ -977,6 +1051,46 @@
         }
     }
 
+    // Mark notification as read before navigating
+    // BUG-016 FIX: Optimistically update DOM before async call
+    async function handleNotificationClick(notificationId, ticketId) {
+        // Update DOM immediately for visual feedback
+        const items = document.querySelectorAll('.p-3.border-bottom.bg-light');
+        items.forEach(item => {
+            if (item.onclick && item.onclick.toString().includes(notificationId)) {
+                item.classList.remove('bg-light');
+            }
+        });
+
+        // Decrement badge count immediately
+        const badgeEl = document.getElementById('notificationBadge');
+        const currentCount = parseInt(badgeEl.textContent) || 0;
+        if (currentCount > 1) {
+            badgeEl.textContent = currentCount - 1;
+        } else {
+            badgeEl.style.display = 'none';
+        }
+
+        // BUG-007 FIX: Store read notification ID in sessionStorage before navigation
+        const readNotifications = JSON.parse(sessionStorage.getItem('readNotifications') || '[]');
+        if (!readNotifications.includes(notificationId)) {
+            readNotifications.push(notificationId);
+            sessionStorage.setItem('readNotifications', JSON.stringify(readNotifications));
+        }
+
+        // BUG-007 FIX: Wait for API call to complete before navigating
+        try {
+            await fetch(`/api/notifications/${notificationId}/read`, {
+                method: 'PUT',
+                credentials: 'include'
+            });
+        } catch (error) {
+            console.error('Error marking notification as read:', error);
+        }
+
+        window.location.href = `/technician/tickets/${ticketId}`;
+    }
+
     function formatTimeAgo(dateStr) {
         const date = new Date(dateStr);
         const now = new Date();
@@ -986,8 +1100,48 @@
         if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
         return Math.floor(diff / 86400) + 'd ago';
     }
+
+    // WebSocket for real-time updates
+    const dashboardSocket = io();
+
+    dashboardSocket.on('connect', function () {
+        console.log('Dashboard WebSocket connected');
+    });
+
+    // New ticket created - refresh unassigned list
+    dashboardSocket.on('new_ticket', function (ticket) {
+        console.log('New ticket received:', ticket);
+        loadUnassignedTickets();
+        showToast('New ticket available: #' + (ticket.id || ticket.ticket_id));
+    });
+
+    // Ticket claimed or updated - refresh both lists
+    dashboardSocket.on('ticket_claimed', function (data) {
+        loadUnassignedTickets();
+        loadMyTickets();
+    });
+
+    dashboardSocket.on('ticket_updated', function (data) {
+        loadUnassignedTickets();
+        loadMyTickets();
+    });
+
+    // Generic refresh signal
+    dashboardSocket.on('refresh_dashboard', function () {
+        loadUnassignedTickets();
+        loadMyTickets();
+    });
+
+    // Simple toast notification
+    function showToast(message) {
+        const toast = document.createElement('div');
+        toast.className = 'toast-notification';
+        toast.textContent = message;
+        toast.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#198754;color:white;padding:12px 20px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);z-index:9999;animation:slideIn 0.3s ease';
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 4000);
+    }
 </script>
-<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
 <style>
     @keyframes slideIn {
         from {

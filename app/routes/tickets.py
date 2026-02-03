@@ -13,6 +13,7 @@ Endpoints:
 """
 
 import json
+import re
 from datetime import datetime, timedelta
 
 from flask import Blueprint, jsonify, request
@@ -30,6 +31,7 @@ from app.routes.socket_events import (
     broadcast_ticket_update,
     broadcast_to_customer,
     broadcast_dashboard_refresh,
+    broadcast_manager_update,
 )
 
 tickets_bp = Blueprint("tickets", __name__)
@@ -175,10 +177,7 @@ def list_tickets():
     elif current_user.role == UserRole.TECHNICIAN:
         # Technician sees only their assigned tickets
         query = query.filter_by(assigned_to=current_user.id)
-    elif current_user.role == UserRole.SERVICE_MANAGER:
-        # Manager sees all tickets in their company
-        query = query.filter_by(company_id=current_user.company_id)
-    # System admin sees all tickets (no filter)
+    # SERVICE_MANAGER and SYSTEM_ADMIN see ALL tickets (system owners)
 
     # Optional filters
     status = request.args.get("status")
@@ -314,6 +313,13 @@ def create_ticket():
     if not category or not category.is_active:
         return jsonify({"error": "Invalid category"}), 400
 
+    # Phone number validation (BUG-008 fix)
+    # Requires at least 10 digits; allows +, spaces, dashes, and parentheses
+    phone = data["contact_phone"]
+    digits_only = re.sub(r'[\s\-()]+', '', phone)
+    if not re.match(r'^\+?\d{10,}$', digits_only):
+        return jsonify({"error": "Invalid phone number format. Must contain at least 10 digits."}), 400
+
     # Parse priority (customer can choose)
     try:
         priority = TicketPriority(data.get("priority", "medium"))
@@ -376,13 +382,28 @@ def create_ticket():
 
     db.session.commit()
     
-    # Broadcast to all technicians to refresh available tickets
-    broadcast_ticket_update(current_user.company_id, {
+    # Broadcast to ALL technicians to refresh available tickets
+    # (tickets are visible to technicians from any company)
+    from app import socketio
+    socketio.emit("new_ticket", {
+        "id": ticket.id,
         "ticket_id": ticket.id,
         "subject": ticket.subject,
         "status": ticket.status.value,
         "priority": ticket.priority.value
-    }, "new_ticket")
+    })  # No room = broadcast to ALL connected clients
+    
+    # BUG-011 Fix: Also explicitly broadcast to managers room
+    socketio.emit("new_ticket", {
+        "id": ticket.id,
+        "ticket_id": ticket.id,
+        "subject": ticket.subject,
+        "status": ticket.status.value,
+        "priority": ticket.priority.value
+    }, room="managers")
+    
+    # Broadcast dashboard refresh to manager's company
+    broadcast_manager_update(current_user.company_id, "dashboard_updated")
 
     return jsonify({
         "id": ticket.id,
@@ -475,6 +496,15 @@ def cancel_ticket(ticket_id: int):
 
     db.session.commit()
 
+    # Broadcast to all clients for real-time dashboard updates
+    from app import socketio
+    socketio.emit("ticket_updated", {
+        "id": ticket.id,
+        "ticket_id": ticket.id,
+        "status": "canceled",
+        "action": "canceled"
+    })
+
     return jsonify({
         "id": ticket.id,
         "status": "canceled",
@@ -556,12 +586,14 @@ def claim_ticket(ticket_id: int):
         "ticket_id": ticket.id
     })
     
-    # 2. Update technician dashboards (ticket no longer available)
-    broadcast_ticket_update(ticket.company_id, {
+    # 2. Update ALL dashboards (ticket no longer available)
+    from app import socketio
+    socketio.emit("ticket_claimed", {
+        "id": ticket.id,
         "ticket_id": ticket.id,
         "status": "assigned",
         "assigned_to": current_user.id
-    }, "ticket_claimed")
+    })
     
     # 3. Refresh customer dashboard
     broadcast_dashboard_refresh(user_id=ticket.customer_id)
@@ -704,6 +736,26 @@ def update_ticket(ticket_id: int):
             new_values = {"status": "on_hold", "on_hold_reason": hold_reason.value}
             action_performed = "ticket.on_hold"
 
+            # Notify customer that ticket is on hold
+            create_notification(
+                company_id=ticket.company_id,
+                user_id=ticket.customer_id,
+                ticket_id=ticket.id,
+                notification_type="status_changed",
+                title="Ticket On Hold",
+                message=f"#{ticket.id} - {ticket.subject} is on hold: {hold_reason.value.replace('_', ' ')}",
+            )
+            # Broadcast real-time notification
+            broadcast_notification(
+                user_id=ticket.customer_id,
+                notification_data={
+                    "title": "Ticket On Hold",
+                    "message": f"#{ticket.id} is on hold",
+                    "type": "status_changed",
+                    "ticket_id": ticket.id,
+                }
+            )
+
         elif action == "complete":
             # Complete work and request sign-off
             if ticket.assigned_to != current_user.id:
@@ -758,6 +810,7 @@ def update_ticket(ticket_id: int):
 
             old_values = {"status": ticket.status.value}
             ticket.status = TicketStatus.CLOSED
+            ticket.closed_at = datetime.utcnow()
             new_values = {"status": "closed"}
             action_performed = "ticket.closed"
 
@@ -803,6 +856,7 @@ def update_ticket(ticket_id: int):
             if ticket.status in [TicketStatus.PENDING_SIGNOFF]:
                 old_values["status"] = ticket.status.value
                 ticket.status = TicketStatus.CLOSED
+                ticket.closed_at = datetime.utcnow()
                 new_values["status"] = "closed"
                 action_performed = "ticket.closed"
 
@@ -849,12 +903,14 @@ def update_ticket(ticket_id: int):
         # Refresh customer dashboard
         broadcast_dashboard_refresh(user_id=ticket.customer_id)
         
-        # Update technician dashboards if relevant
-        if new_status in ["pending_signoff", "closed"]:
-            broadcast_ticket_update(ticket.company_id, {
-                "ticket_id": ticket.id,
-                "status": new_status
-            }, "ticket_updated")
+        # Broadcast to ALL clients for real-time dashboard updates
+        from app import socketio
+        socketio.emit("ticket_updated", {
+            "id": ticket.id,
+            "ticket_id": ticket.id,
+            "status": new_status,
+            "action": action_performed
+        })
 
     return jsonify(ticket.to_dict(include_relations=True)), 200
 
@@ -970,24 +1026,47 @@ def add_message(ticket_id: int):
     if current_user.role == UserRole.CUSTOMER:
         # Notify technician
         if ticket.assigned_to:
+            notification_msg = f"#{ticket.id} - Customer has sent you a message"
             create_notification(
                 company_id=ticket.company_id,
                 user_id=ticket.assigned_to,
                 ticket_id=ticket.id,
                 notification_type="message_received",
                 title="New Message",
-                message=f"#{ticket.id} - Customer sent a message",
+                message=notification_msg,
             )
+            # BUG-015 FIX: Send real-time notification to technician
+            broadcast_notification(ticket.assigned_to, {
+                "type": "message_received",
+                "title": "New Message",
+                "message": notification_msg,
+                "ticket_id": ticket.id
+            })
     else:
         # Notify customer
+        sender_name = current_user.full_name
+        if current_user.role == UserRole.TECHNICIAN:
+            sender_label = "Technician"
+        elif current_user.role == UserRole.SERVICE_MANAGER:
+            sender_label = "Manager"
+        else:
+            sender_label = sender_name
+        notification_msg = f"#{ticket.id} - {sender_label} has sent you a message"
         create_notification(
             company_id=ticket.company_id,
             user_id=ticket.customer_id,
             ticket_id=ticket.id,
             notification_type="message_received",
             title="New Message",
-            message=f"#{ticket.id} - {current_user.full_name} sent a message",
+            message=notification_msg,
         )
+        # BUG-015 FIX: Send real-time notification to customer
+        broadcast_notification(ticket.customer_id, {
+            "type": "message_received",
+            "title": "New Message",
+            "message": notification_msg,
+            "ticket_id": ticket.id
+        })
 
     db.session.commit()
 
@@ -1042,6 +1121,7 @@ def signoff_ticket(ticket_id: int):
 
     if confirmed:
         ticket.status = TicketStatus.CLOSED
+        ticket.closed_at = datetime.utcnow()
         new_status = "closed"
         action = "ticket.signoff_confirmed"
         notification_title = "Sign-off Confirmed"
@@ -1086,11 +1166,14 @@ def signoff_ticket(ticket_id: int):
         })
         broadcast_dashboard_refresh(user_id=ticket.assigned_to)
     
-    # Update technician dashboards
-    broadcast_ticket_update(ticket.company_id, {
+    # Broadcast to ALL clients for real-time dashboard updates
+    from app import socketio
+    socketio.emit("ticket_updated", {
+        "id": ticket.id,
         "ticket_id": ticket.id,
-        "status": new_status
-    }, "ticket_updated")
+        "status": new_status,
+        "action": action
+    })
 
     return jsonify({
         "id": ticket.id,
@@ -1098,3 +1181,72 @@ def signoff_ticket(ticket_id: int):
         "message": "Sign-off processed successfully",
     }), 200
 
+
+@tickets_bp.get("/tickets/<int:ticket_id>/report")
+@login_required
+def get_service_report(ticket_id: int):
+    """
+    Generate and download service report PDF.
+
+    Per SOP Section 8.3 Step 6: Auto-generate PDF on closure containing
+    ticket info, timeline, messages, work summary, and signature section.
+
+    Auth Required: Yes (customer - own tickets, technician - assigned, manager/admin - company)
+
+    Returns:
+        200: PDF file download
+        403: Forbidden
+        404: Ticket not found
+    """
+    from flask import Response
+    from app.models.message import Message
+    from app.services.report_service import generate_service_report
+
+    ticket = Ticket.query.get(ticket_id)
+    if not ticket:
+        return jsonify({"error": "Ticket not found"}), 404
+
+    # Access control
+    if current_user.role == UserRole.CUSTOMER:
+        if ticket.company_id != current_user.company_id:
+            return jsonify({"error": "Forbidden"}), 403
+    elif current_user.role == UserRole.TECHNICIAN:
+        if ticket.assigned_to != current_user.id:
+            return jsonify({"error": "Forbidden"}), 403
+    elif current_user.role == UserRole.SERVICE_MANAGER:
+        if ticket.company_id != current_user.company_id:
+            return jsonify({"error": "Forbidden"}), 403
+    # System admin has access to all
+
+    # Get ticket data with relations
+    ticket_data = ticket.to_dict(include_relations=True)
+
+    # Get messages
+    messages = Message.query.filter_by(ticket_id=ticket_id).order_by(Message.created_at.asc()).all()
+    messages_data = [m.to_dict() for m in messages]
+
+    # Get audit logs (timeline)
+    audit_logs = AuditLog.query.filter_by(
+        target_type="ticket",
+        target_id=ticket_id,
+        visibility=AuditVisibility.PUBLIC,
+    ).order_by(AuditLog.created_at.asc()).all()
+    timeline_data = [log.to_dict() for log in audit_logs]
+
+    # Generate PDF
+    pdf_bytes = generate_service_report(
+        ticket=ticket_data,
+        messages=messages_data,
+        audit_logs=timeline_data,
+    )
+
+    # Return as downloadable file
+    filename = f"service_report_TKT-{str(ticket_id).zfill(4)}.pdf"
+    return Response(
+        pdf_bytes,
+        mimetype="application/pdf",
+        headers={
+            "Content-Disposition": f"attachment; filename={filename}",
+            "Content-Type": "application/pdf",
+        }
+    )

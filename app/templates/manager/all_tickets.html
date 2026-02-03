@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="All Tickets - Service Manager Portal">
+    <title>All Tickets - Service Ticket System</title>
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bs-primary: #0d6efd;
+            --bs-primary-hover: #0b5ed7;
+            --bs-primary-light: #cfe2ff;
+            --bs-warning: #ffc107;
+            --bs-info: #0dcaf0;
+            --bs-success: #198754;
+            --bs-danger: #dc3545;
+            --bs-purple: #6f42c1;
+            --bs-orange: #fd7e14;
+            --bs-dark: #212529;
+            --bs-gray-100: #f8f9fa;
+            --bs-gray-200: #e9ecef;
+            --bs-gray-300: #dee2e6;
+            --bs-gray-400: #ced4da;
+            --bs-gray-500: #adb5bd;
+            --bs-gray-600: #6c757d;
+            --bs-gray-700: #495057;
+            --bs-gray-800: #343a40;
+            --bs-gray-900: #212529;
+            --bg-body: #f8f9fa;
+            --bg-card: #ffffff;
+            --bg-nav: #ffffff;
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --text-muted: #adb5bd;
+            --border-color: #e9ecef;
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0f1115;
+            --bg-card: #1a1d24;
+            --bg-nav: #1a1d24;
+            --text-primary: #f8f9fa;
+            --text-secondary: #adb5bd;
+            --text-muted: #6c757d;
+            --border-color: #2d3139;
+            --bs-gray-100: #1a1d24;
+            --bs-gray-200: #2d3139;
+            --bs-gray-700: #adb5bd;
+        }
+
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.75rem 0;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .navbar-brand img {
+            height: 40px;
+            width: auto;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            font-weight: 500;
+            padding: 0.5rem 1rem !important;
+            transition: color 0.2s ease;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .nav-link:hover {
+            color: var(--bs-primary);
+        }
+
+        .nav-link.active {
+            color: var(--bs-primary);
+            background-color: var(--bs-primary-light);
+            border-radius: 6px;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 1.5rem 0;
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--bs-gray-200);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-label {
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .form-select, .form-control {
+            background-color: var(--bg-card);
+            border-color: var(--bs-gray-300);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+
+        .form-select:focus, .form-control:focus {
+            border-color: var(--bs-primary);
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+        }
+
+        /* Table Styles */
+        .table-card {
+            background: var(--bg-card);
+            border: 1px solid var(--bs-gray-200);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .table {
+            margin-bottom: 0;
+            color: var(--text-primary);
+        }
+
+        .table thead th {
+            background-color: var(--bs-gray-100);
+            border-bottom: 1px solid var(--bs-gray-200);
+            font-weight: 600;
+            font-size: 0.8125rem;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+            color: var(--text-secondary);
+            padding: 1rem;
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            padding: 1rem;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--bs-gray-200);
+        }
+
+        .table tbody tr:hover {
+            background-color: var(--bs-gray-100);
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Badge Styles */
+        .badge {
+            font-weight: 500;
+            padding: 0.35rem 0.65rem;
+            font-size: 0.75rem;
+            border-radius: 6px;
+        }
+
+        .priority-critical { background-color: #dc3545; color: white; }
+        .priority-high { background-color: #fd7e14; color: white; }
+        .priority-medium { background-color: #ffc107; color: #212529; }
+        .priority-low { background-color: #198754; color: white; }
+
+        .status-new { background-color: #0dcaf0; color: #212529; }
+        .status-assigned { background-color: #6f42c1; color: white; }
+        .status-in_progress { background-color: #0d6efd; color: white; }
+        .status-on_hold { background-color: #ffc107; color: #212529; }
+        .status-pending_signoff { background-color: #fd7e14; color: white; }
+        .status-closed { background-color: #198754; color: white; }
+        .status-canceled { background-color: #6c757d; color: white; }
+
+        /* SLA Badge */
+        .sla-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .sla-on_time {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .sla-breached {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        [data-theme="dark"] .sla-on_time {
+            background-color: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+        }
+
+        [data-theme="dark"] .sla-breached {
+            background-color: rgba(220, 53, 69, 0.2);
+            color: #f87171;
+        }
+
+        /* Ticket ID Link */
+        .ticket-id {
+            font-weight: 600;
+            color: var(--bs-primary);
+            text-decoration: none;
+        }
+
+        .ticket-id:hover {
+            text-decoration: underline;
+        }
+
+        /* Subject truncation */
+        .ticket-subject {
+            max-width: 300px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Pagination */
+        .pagination-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-top: 1px solid var(--bs-gray-200);
+            background-color: var(--bs-gray-100);
+        }
+
+        .pagination-info {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .pagination .page-link {
+            color: var(--text-primary);
+            background-color: var(--bg-card);
+            border-color: var(--bs-gray-300);
+        }
+
+        .pagination .page-item.active .page-link {
+            background-color: var(--bs-primary);
+            border-color: var(--bs-primary);
+            color: white;
+        }
+
+        /* Loading State */
+        .loading-spinner {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* User dropdown */
+        .user-dropdown {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .user-dropdown:hover {
+            background-color: var(--bs-gray-100);
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--bs-purple) 0%, #5a32a3 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .user-info {
+            text-align: left;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .filter-group {
+                width: 100%;
+            }
+            .filter-group .form-select,
+            .filter-group .form-control {
+                flex: 1;
+            }
+            .ticket-subject {
+                max-width: 150px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/manager">
+                <img src="/static/images/teampl.png" alt="TEAMPL">
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/manager">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/manager/tickets">All Tickets</a>
+                    </li>
+                </ul>
+
+                <div class="d-flex align-items: center; gap: 1rem;">
+                    <div class="dropdown">
+                        <div class="user-dropdown" data-bs-toggle="dropdown">
+                            <div class="user-avatar">{{ current_user.full_name[0] | upper }}</div>
+                            <div class="user-info d-none d-md-block">
+                                <div class="user-name">{{ current_user.full_name }}</div>
+                                <div class="user-role">{{ current_user.role.value | replace('_', ' ') | title }}</div>
+                            </div>
+                        </div>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/logout">Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1 class="page-title">All Tickets</h1>
+                <span class="badge bg-secondary" id="totalCount">Loading...</span>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <label class="filter-label">Search:</label>
+                    <input type="text" class="form-control" id="searchInput" placeholder="Ticket ID or subject..." style="width: 200px;">
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Status:</label>
+                    <select class="form-select" id="statusFilter" style="width: 150px;">
+                        <option value="">All Status</option>
+                        <option value="new">New</option>
+                        <option value="assigned">Assigned</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="on_hold">On Hold</option>
+                        <option value="pending_signoff">Pending Sign-off</option>
+                        <option value="closed">Closed</option>
+                        <option value="canceled">Canceled</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Priority:</label>
+                    <select class="form-select" id="priorityFilter" style="width: 130px;">
+                        <option value="">All Priority</option>
+                        <option value="critical">Critical</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Technician:</label>
+                    <select class="form-select" id="technicianFilter" style="width: 150px;">
+                        <option value="">All Technicians</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">From:</label>
+                    <input type="date" class="form-control" id="dateFrom" style="width: 150px;">
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">To:</label>
+                    <input type="date" class="form-control" id="dateTo" style="width: 150px;">
+                </div>
+
+                <button class="btn btn-outline-secondary btn-sm" id="clearFilters">Clear</button>
+            </div>
+
+            <!-- Table -->
+            <div class="table-card">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Ticket ID</th>
+                                <th>Subject</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Technician</th>
+                                <th>Created</th>
+                                <th>Closed</th>
+                                <th>Resolution Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ticketsTableBody">
+                            <tr>
+                                <td colspan="8">
+                                    <div class="loading-spinner">
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="visually-hidden">Loading...</span>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination-bar">
+                    <div class="pagination-info" id="paginationInfo">
+                        Showing 0 of 0 tickets
+                    </div>
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0" id="paginationNav">
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        let currentPage = 1;
+        const limit = 20;
+        let debounceTimer;
+
+        // Format date for display
+        function formatDate(isoString) {
+            if (!isoString) return '-';
+            const date = new Date(isoString);
+            return date.toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // Format date short (no time)
+        function formatDateShort(isoString) {
+            if (!isoString) return '-';
+            const date = new Date(isoString);
+            return date.toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+
+        // Fetch tickets from API
+        async function fetchTickets() {
+            const params = new URLSearchParams({
+                page: currentPage,
+                limit: limit
+            });
+
+            const search = document.getElementById('searchInput').value.trim();
+            const status = document.getElementById('statusFilter').value;
+            const priority = document.getElementById('priorityFilter').value;
+            const technician = document.getElementById('technicianFilter').value;
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+
+            if (search) params.append('search', search);
+            if (status) params.append('status', status);
+            if (priority) params.append('priority', priority);
+            if (technician) params.append('technician_id', technician);
+            if (dateFrom) params.append('date_from', dateFrom);
+            if (dateTo) params.append('date_to', dateTo);
+
+            try {
+                const response = await fetch(`/api/manager/tickets/all?${params}`);
+                const data = await response.json();
+                renderTickets(data);
+                populateTechnicianFilter(data.filters.technicians);
+            } catch (error) {
+                console.error('Error fetching tickets:', error);
+                document.getElementById('ticketsTableBody').innerHTML = `
+                    <tr>
+                        <td colspan="8">
+                            <div class="empty-state">
+                                <p>Error loading tickets. Please try again.</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        // Render tickets table
+        function renderTickets(data) {
+            const tbody = document.getElementById('ticketsTableBody');
+            const { tickets, pagination } = data;
+
+            document.getElementById('totalCount').textContent = `${pagination.total} tickets`;
+
+            if (tickets.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8">
+                            <div class="empty-state">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                <p>No tickets found</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                updatePagination(pagination);
+                return;
+            }
+
+            tbody.innerHTML = tickets.map(ticket => `
+                <tr>
+                    <td>
+                        <a href="/tickets/${ticket.id}" class="ticket-id">#${ticket.id}</a>
+                    </td>
+                    <td>
+                        <div class="ticket-subject" title="${escapeHtml(ticket.subject)}">
+                            ${escapeHtml(ticket.subject)}
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge priority-${ticket.priority}">
+                            ${ticket.priority.toUpperCase()}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge status-${ticket.status}">
+                            ${formatStatus(ticket.status)}
+                        </span>
+                    </td>
+                    <td>${ticket.technician_name || '<span class="text-muted">Unassigned</span>'}</td>
+                    <td>${formatDateShort(ticket.created_at)}</td>
+                    <td>${formatDateShort(ticket.closed_at)}</td>
+                    <td>${renderResolutionTime(ticket)}</td>
+                </tr>
+            `).join('');
+
+            updatePagination(pagination);
+        }
+
+        // Render resolution time with SLA badge
+        function renderResolutionTime(ticket) {
+            if (!ticket.resolution_time_display) {
+                return '<span class="text-muted">-</span>';
+            }
+
+            const slaClass = ticket.sla_status === 'on_time' ? 'sla-on_time' : 'sla-breached';
+            const slaIcon = ticket.sla_status === 'on_time'
+                ? '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/></svg>'
+                : '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 4.995z"/></svg>';
+
+            return `<span class="sla-badge ${slaClass}">${slaIcon} ${ticket.resolution_time_display}</span>`;
+        }
+
+        // Format status for display
+        function formatStatus(status) {
+            const statusMap = {
+                'new': 'New',
+                'assigned': 'Assigned',
+                'in_progress': 'In Progress',
+                'on_hold': 'On Hold',
+                'pending_signoff': 'Pending Sign-off',
+                'closed': 'Closed',
+                'canceled': 'Canceled'
+            };
+            return statusMap[status] || status;
+        }
+
+        // Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Update pagination
+        function updatePagination(pagination) {
+            const { page, total, total_pages } = pagination;
+            const start = (page - 1) * limit + 1;
+            const end = Math.min(page * limit, total);
+
+            document.getElementById('paginationInfo').textContent =
+                total > 0 ? `Showing ${start}-${end} of ${total} tickets` : 'No tickets found';
+
+            const nav = document.getElementById('paginationNav');
+            if (total_pages <= 1) {
+                nav.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+
+            // Previous
+            html += `<li class="page-item ${page === 1 ? 'disabled' : ''}">
+                <a class="page-link" href="#" data-page="${page - 1}">&laquo;</a>
+            </li>`;
+
+            // Page numbers
+            const maxPages = 5;
+            let startPage = Math.max(1, page - Math.floor(maxPages / 2));
+            let endPage = Math.min(total_pages, startPage + maxPages - 1);
+
+            if (endPage - startPage + 1 < maxPages) {
+                startPage = Math.max(1, endPage - maxPages + 1);
+            }
+
+            for (let i = startPage; i <= endPage; i++) {
+                html += `<li class="page-item ${i === page ? 'active' : ''}">
+                    <a class="page-link" href="#" data-page="${i}">${i}</a>
+                </li>`;
+            }
+
+            // Next
+            html += `<li class="page-item ${page === total_pages ? 'disabled' : ''}">
+                <a class="page-link" href="#" data-page="${page + 1}">&raquo;</a>
+            </li>`;
+
+            nav.innerHTML = html;
+        }
+
+        // Populate technician filter
+        function populateTechnicianFilter(technicians) {
+            const select = document.getElementById('technicianFilter');
+            const currentValue = select.value;
+
+            // Only populate if empty (first load)
+            if (select.options.length <= 1) {
+                technicians.forEach(tech => {
+                    const option = document.createElement('option');
+                    option.value = tech.id;
+                    option.textContent = tech.name;
+                    select.appendChild(option);
+                });
+            }
+
+            select.value = currentValue;
+        }
+
+        // Event listeners
+        document.getElementById('searchInput').addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                currentPage = 1;
+                fetchTickets();
+            }, 300);
+        });
+
+        ['statusFilter', 'priorityFilter', 'technicianFilter', 'dateFrom', 'dateTo'].forEach(id => {
+            document.getElementById(id).addEventListener('change', () => {
+                currentPage = 1;
+                fetchTickets();
+            });
+        });
+
+        document.getElementById('clearFilters').addEventListener('click', () => {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('priorityFilter').value = '';
+            document.getElementById('technicianFilter').value = '';
+            document.getElementById('dateFrom').value = '';
+            document.getElementById('dateTo').value = '';
+            currentPage = 1;
+            fetchTickets();
+        });
+
+        document.getElementById('paginationNav').addEventListener('click', (e) => {
+            e.preventDefault();
+            const page = e.target.dataset.page;
+            if (page && !e.target.closest('.disabled')) {
+                currentPage = parseInt(page);
+                fetchTickets();
+            }
+        });
+
+        // Initial load
+        fetchTickets();
+    </script>
+</body>
+
+</html>

@@ -36,6 +36,7 @@ class Company(db.Model):
     address: Mapped[str | None] = mapped_column(Text, nullable=True)
     contact_info: Mapped[str | None] = mapped_column(Text, nullable=True)
     service_type: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    is_active: Mapped[bool] = mapped_column(nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(
         nullable=False, default=datetime.utcnow
     )
@@ -59,6 +60,7 @@ class Company(db.Model):
             "address": self.address,
             "contact_info": self.contact_info,
             "service_type": self.service_type,
+            "is_active": self.is_active,
             "created_at": self.created_at.isoformat() + "Z" if self.created_at else None,
         }
 

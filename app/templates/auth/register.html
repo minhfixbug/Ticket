@@ -415,22 +415,15 @@
                     <div class="invalid-feedback">Please enter a valid email address</div>
                 </div>
 
-                <!-- Phone Numbers Section -->
+                <!-- Phone Number Field -->
                 <div class="mb-3">
-                    <label class="form-label">
-                        Phone Numbers <span class="required">*</span>
+                    <label for="phone" class="form-label">
+                        Phone Number <span class="required">*</span>
                     </label>
-                    <small class="text-muted d-block mb-2">Add at least 3 phone numbers (priority order)</small>
-                    <div id="phoneListContainer"></div>
-                    <button type="button" class="add-phone-btn" id="addPhoneBtn">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
-                            stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                        </svg>
-                        Add Phone Number
-                    </button>
-                    <div class="invalid-feedback" id="phoneError" style="display: none;">Please enter at least 3 valid
-                        phone numbers</div>
+                    <input type="tel" class="form-control" id="phone" name="phone" placeholder="+84 90 123 4567"
+                        required autocomplete="tel">
+                    <small class="text-muted">You can add more phone numbers in your profile settings later</small>
+                    <div class="invalid-feedback">Please enter a valid phone number (min. 10 digits)</div>
                 </div>
 
                 <!-- Location Field -->
@@ -553,69 +546,6 @@
 
 {% block extra_js %}
 <script>
-    // Phone Numbers Management
-    let phoneCount = 0;
-    const MIN_PHONES = 3;
-    const MAX_PHONES = 10;
-    const phoneListContainer = document.getElementById('phoneListContainer');
-    const addPhoneBtn = document.getElementById('addPhoneBtn');
-
-    function initPhoneFields() {
-        for (let i = 0; i < MIN_PHONES; i++) {
-            addPhoneField();
-        }
-    }
-
-    function addPhoneField() {
-        if (phoneCount >= MAX_PHONES) return;
-        phoneCount++;
-        const phoneId = `phone_${phoneCount}`;
-        const phoneGroup = document.createElement('div');
-        phoneGroup.className = 'phone-input-group';
-        phoneGroup.id = `phoneGroup_${phoneId}`;
-        phoneGroup.innerHTML = `
-            <span class="phone-priority-badge">${phoneCount}</span>
-            <div class="phone-input-wrapper">
-                <input type="tel" class="form-control phone-input" id="${phoneId}" 
-                       placeholder="+84 90 123 4567" autocomplete="tel" data-priority="${phoneCount}">
-            </div>
-            <button type="button" class="phone-remove-btn" onclick="removePhoneField('${phoneId}')" 
-                    ${phoneCount <= MIN_PHONES ? 'disabled' : ''}>
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-                </svg>
-            </button>
-        `;
-        phoneListContainer.appendChild(phoneGroup);
-        updateAddButtonState();
-    }
-
-    function removePhoneField(phoneId) {
-        const currentCount = phoneListContainer.querySelectorAll('.phone-input-group').length;
-        if (currentCount <= MIN_PHONES) return;
-        document.getElementById(`phoneGroup_${phoneId}`)?.remove();
-        updatePriorityBadges();
-        updateAddButtonState();
-    }
-
-    function updatePriorityBadges() {
-        const groups = phoneListContainer.querySelectorAll('.phone-input-group');
-        groups.forEach((group, i) => {
-            const badge = group.querySelector('.phone-priority-badge');
-            const btn = group.querySelector('.phone-remove-btn');
-            if (badge) badge.textContent = i + 1;
-            if (btn) btn.disabled = i < MIN_PHONES;
-        });
-    }
-
-    function updateAddButtonState() {
-        const currentCount = phoneListContainer.querySelectorAll('.phone-input-group').length;
-        addPhoneBtn.disabled = currentCount >= MAX_PHONES;
-    }
-
-    addPhoneBtn.addEventListener('click', addPhoneField);
-    initPhoneFields();
-
     // Password Toggle
     function setupPasswordToggle(toggleId, inputId, iconId) {
         const toggle = document.getElementById(toggleId);
@@ -687,7 +617,7 @@
 
         const fullName = document.getElementById('fullName').value.trim();
         const email = document.getElementById('email').value.trim().toLowerCase();
-        const phones = getPhones();
+        const phone = document.getElementById('phone').value.trim();
         const location = document.getElementById('location').value;
         const companyName = document.getElementById('companyName').value.trim();
         const serviceType = document.getElementById('serviceType').value;
@@ -712,11 +642,13 @@
             document.getElementById('email').classList.remove('is-invalid');
         }
 
-        if (phones.length < 3) {
-            document.getElementById('phoneError').style.display = 'block';
+        // Validate single phone (min 10 digits)
+        const cleanedPhone = phone.replace(/[^\d]/g, '');
+        if (!phone || cleanedPhone.length < 10) {
+            document.getElementById('phone').classList.add('is-invalid');
             valid = false;
         } else {
-            document.getElementById('phoneError').style.display = 'none';
+            document.getElementById('phone').classList.remove('is-invalid');
         }
 
         if (!location) {
@@ -773,7 +705,7 @@
                 body: JSON.stringify({
                     full_name: fullName,
                     email: email,
-                    phones: phones,
+                    phone: phone,
                     location: location,
                     company_name: companyName,
                     service_type: serviceType,

@@ -1129,6 +1129,27 @@
             outline: 2px solid var(--bs-primary);
             outline-offset: 2px;
         }
+
+        /* Powered By Footer */
+        .powered-by-footer {
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border-color);
+        }
+        .powered-by-footer img {
+            height: 28px;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+        .powered-by-footer img:hover {
+            opacity: 1;
+        }
+        .powered-by-text {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
     </style>
 </head>
 <body>
@@ -1141,7 +1162,7 @@
             <div class="d-flex justify-content-between align-items-center w-100">
                 <!-- Brand -->
                 <a class="navbar-brand" href="/">
-                    <img src="teampl.png" alt="TEAMPL Logo">
+                    <img src="Timpl.png" alt="Timpl Logo" height="36">
                 </a>
 
                 <!-- Right Side: Notification + User Menu + Mobile Toggle -->
@@ -1669,6 +1690,12 @@
                         <button class="btn btn-outline-custom" disabled>On Break</button>
                     </div>
                 </div>
+            </div>
+
+            <!-- Powered By Footer -->
+            <div class="powered-by-footer">
+                <div class="powered-by-text">Powered by</div>
+                <img src="Tempust.png" alt="Tempus E&T USA">
             </div>
         </div>
     </main>

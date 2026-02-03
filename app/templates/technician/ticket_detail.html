@@ -189,7 +189,7 @@
         padding: 0.75rem 1rem;
         border-radius: 12px;
         margin-bottom: 0.75rem;
-        max-width: 80%;
+        max-width: min(80%, 600px);
     }
 
     .message-sent {
@@ -307,7 +307,7 @@
         padding: 0.75rem 1rem;
         border-radius: 12px;
         margin-bottom: 0.75rem;
-        max-width: 80%;
+        max-width: min(80%, 600px);
     }
 
     .message-sent {
@@ -345,6 +345,191 @@
         text-align: center;
         color: var(--text-muted);
         padding: 2rem;
+    }
+
+    /* Message Attachments */
+    .message-attachments {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+    }
+
+    .message-attachment-img {
+        max-width: 200px;
+        max-height: 150px;
+        border-radius: 8px;
+        cursor: pointer;
+        object-fit: cover;
+        border: 1px solid var(--border-color);
+        transition: transform 0.2s ease;
+    }
+
+    .message-attachment-img:hover {
+        transform: scale(1.02);
+    }
+
+    .message-attachment-file {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0.75rem;
+        background: var(--bg-body);
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        color: var(--text-primary);
+        text-decoration: none;
+        font-size: 0.875rem;
+    }
+
+    .message-attachment-file:hover {
+        background: var(--border-color);
+    }
+
+    .message-sent .message-attachment-file {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: rgba(255, 255, 255, 0.3);
+        color: white;
+    }
+
+    .message-sent .message-attachment-file:hover {
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Chat Attachment Upload */
+    .message-input-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .attachment-preview-area {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 0.5rem;
+        background: var(--bg-body);
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+    }
+
+    .attachment-preview-item {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0.75rem;
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        font-size: 0.875rem;
+    }
+
+    .attachment-preview-item img {
+        width: 40px;
+        height: 40px;
+        object-fit: cover;
+        border-radius: 4px;
+    }
+
+    .attachment-remove-btn {
+        position: absolute;
+        top: -6px;
+        right: -6px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #dc3545;
+        color: white;
+        border: none;
+        font-size: 12px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-attach {
+        padding: 0.5rem;
+        border: 1px solid var(--border-color);
+        background: var(--bg-card);
+        color: var(--text-secondary);
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    .btn-attach:hover {
+        background: var(--border-color);
+    }
+
+    /* Attachments Gallery */
+    .attachments-gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 1rem;
+        padding: 0.5rem 0;
+    }
+
+    .attachment-thumb {
+        position: relative;
+        aspect-ratio: 1;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .attachment-thumb:hover {
+        transform: scale(1.02);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .attachment-thumb a {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    .attachment-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .attachment-file-thumb {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        background: var(--bg-body);
+        width: 100%;
+        height: 100%;
+        padding: 1rem;
+        text-decoration: none;
+        color: var(--text-secondary);
+    }
+
+    .attachment-file-thumb:hover {
+        color: var(--text-primary);
+    }
+
+    .attachment-file-thumb svg {
+        width: 32px;
+        height: 32px;
+    }
+
+    .attachment-file-thumb span {
+        font-size: 0.75rem;
+        text-align: center;
+        word-break: break-all;
+        max-height: 2.5rem;
+        overflow: hidden;
+    }
+
+    .no-attachments {
+        color: var(--text-muted);
+        font-style: italic;
     }
 
     /* Status Flow */
@@ -412,6 +597,23 @@
             <img src="{{ url_for('static', filename='images/teampl.png') }}" alt="TEAMPL Logo"
                 onerror="this.style.display='none'">
         </a>
+        <!-- BUG-012 FIX: Added user dropdown with avatar support -->
+        <div class="dropdown">
+            <div class="d-flex align-items-center gap-2" data-bs-toggle="dropdown" style="cursor: pointer;">
+                <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center"
+                    style="width: 36px; height: 36px; font-size: 0.875rem; font-weight: 600; overflow: hidden;">{% if
+                    current_user.avatar_url %}<img src="{{ current_user.avatar_url }}" alt="Avatar"
+                        style="width: 100%; height: 100%; object-fit: cover;">{% else %}{{ current_user.full_name[:2] |
+                    upper }}{% endif %}</div>
+            </div>
+            <ul class="dropdown-menu dropdown-menu-end shadow">
+                <li><a class="dropdown-item" href="/profile">My Profile</a></li>
+                <li>
+                    <hr class="dropdown-divider">
+                </li>
+                <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout_redirect') }}">Sign Out</a></li>
+            </ul>
+        </div>
     </div>
 </nav>
 
@@ -479,9 +681,8 @@
                     <label for="holdReason" class="form-label">Hold Reason</label>
                     <select class="form-select" id="holdReason">
                         <option value="WAITING_PARTS">Waiting for Parts</option>
-                        <option value="WAITING_CUSTOMER">Waiting for Customer</option>
-                        <option value="WAITING_APPROVAL">Waiting for Approval</option>
-                        <option value="SCHEDULED">Scheduled for Later</option>
+                        <option value="WAITING_CUSTOMER_REPLY">Waiting for Customer</option>
+                        <option value="SCHEDULING">Scheduled for Later</option>
                         <option value="OTHER">Other</option>
                     </select>
                 </div>
@@ -524,6 +725,9 @@
             }
             ticket = await response.json();
             renderTicket();
+            // BUG-013 FIX: Load messages and attachments after ticket is rendered
+            loadMessages();
+            loadAttachments();
         } catch (error) {
             document.getElementById('ticketContent').innerHTML = `
                 <div class="error-state">
@@ -542,8 +746,11 @@
         if (status === 'new' && !ticket.assigned_to) {
             buttons.push(`<button class="btn-action btn-claim" onclick="doAction('claim')">Claim Ticket</button>`);
         }
-        if (status === 'assigned' || status === 'on_hold') {
+        if (status === 'assigned') {
             buttons.push(`<button class="btn-action btn-start" onclick="doAction('start')">Start Work</button>`);
+        }
+        if (status === 'on_hold') {
+            buttons.push(`<button class="btn-action btn-start" onclick="doAction('start')">Continue Work</button>`);
         }
         if (status === 'in_progress') {
             buttons.push(`<button class="btn-action btn-hold" onclick="showHoldModal()">Put On Hold</button>`);
@@ -619,6 +826,14 @@
                 <div class="description-text">${escapeHtml(ticket.description)}</div>
             </div>
 
+            <!-- Attachments -->
+            <div class="section-card">
+                <h3 class="section-title">Attachments</h3>
+                <div id="attachmentsGallery" class="attachments-gallery">
+                    <div class="no-attachments">Loading attachments...</div>
+                </div>
+            </div>
+
             <!-- Messages Section -->
             <div class="section-card">
                 <h3 class="section-title">Conversation</h3>
@@ -626,9 +841,16 @@
                     <div class="no-messages">Loading messages...</div>
                 </div>
                 ${['closed', 'canceled'].includes(ticket.status) ? '' : `
-                <div class="message-input-area">
-                    <textarea id="messageInput" class="form-control" rows="2" placeholder="Type your message..."></textarea>
-                    <button class="btn btn-primary" onclick="sendMessage()">Send</button>
+                <div class="message-input-wrapper">
+                    <div id="attachmentPreviewArea" class="attachment-preview-area" style="display: none;"></div>
+                    <div class="message-input-area">
+                        <input type="file" id="fileInput" style="display: none;" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip" multiple onchange="handleFileSelect(event)">
+                        <button type="button" class="btn-attach" onclick="document.getElementById('fileInput').click()" title="Attach file">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                        </button>
+                        <textarea id="messageInput" class="form-control" rows="2" placeholder="Type your message..."></textarea>
+                        <button class="btn btn-primary" onclick="sendMessage()" id="sendBtn">Send</button>
+                    </div>
                 </div>
                 `}
             </div>
@@ -649,6 +871,7 @@
                 throw new Error(error.error || 'Action failed');
             }
 
+            // BUG-012/014 FIX: loadTicket() now calls loadMessages() and loadAttachments() internally
             loadTicket();
         } catch (error) {
             alert('Error: ' + error.message);
@@ -679,8 +902,8 @@
     });
 
     document.addEventListener('DOMContentLoaded', () => {
+        // BUG-012/014 FIX: loadTicket() now calls loadMessages() and loadAttachments() internally
         loadTicket();
-        loadMessages();
         initWebSocket();
     });
 
@@ -714,6 +937,26 @@
 
         container.innerHTML = messages.map(m => {
             const isSent = m.sender && m.sender.id === currentUserId;
+
+            // Render attachments if present
+            let attachmentsHtml = '';
+            if (m.attachments && m.attachments.length > 0) {
+                const attachmentItems = m.attachments.map(att => {
+                    const isImage = att.file_type && att.file_type.startsWith('image/');
+                    if (isImage) {
+                        return `<a href="${escapeHtml(att.file_url)}" target="_blank" title="${escapeHtml(att.file_name)}">
+                            <img src="${escapeHtml(att.file_url)}" alt="${escapeHtml(att.file_name)}" class="message-attachment-img" loading="lazy">
+                        </a>`;
+                    } else {
+                        return `<a href="${escapeHtml(att.download_url)}" target="_blank" class="message-attachment-file" title="${escapeHtml(att.file_name)}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+                            ${escapeHtml(att.file_name)}
+                        </a>`;
+                    }
+                }).join('');
+                attachmentsHtml = `<div class="message-attachments">${attachmentItems}</div>`;
+            }
+
             return `
                 <div class="message ${isSent ? 'message-sent' : 'message-received'}">
                     <div class="message-header">
@@ -721,6 +964,7 @@
                         <span> • ${formatDate(m.created_at)}</span>
                     </div>
                     <div class="message-body">${escapeHtml(m.content)}</div>
+                    ${attachmentsHtml}
                 </div>
             `;
         }).join('');
@@ -728,28 +972,180 @@
         container.scrollTop = container.scrollHeight;
     }
 
+    // Load ticket-level attachments
+    async function loadAttachments() {
+        const gallery = document.getElementById('attachmentsGallery');
+        try {
+            const response = await fetch(`/api/tickets/${ticketId}/attachments`, { credentials: 'include' });
+            if (!response.ok) {
+                // BUG-013 FIX: Clear loading state on error
+                if (gallery) gallery.innerHTML = '<div class="no-attachments">Failed to load attachments</div>';
+                return;
+            }
+            const data = await response.json();
+            renderAttachments(data.data || []);
+        } catch (error) {
+            console.error('Error loading attachments:', error);
+            // BUG-013 FIX: Clear loading state on error
+            if (gallery) gallery.innerHTML = '<div class="no-attachments">Failed to load attachments</div>';
+        }
+    }
+
+    function renderAttachments(attachments) {
+        const gallery = document.getElementById('attachmentsGallery');
+        if (!gallery) return;
+
+        if (attachments.length === 0) {
+            gallery.innerHTML = '<div class="no-attachments">No attachments yet</div>';
+            return;
+        }
+
+        gallery.innerHTML = attachments.map(att => {
+            const isImage = att.file_type && att.file_type.startsWith('image/');
+            if (isImage) {
+                return `
+                    <div class="attachment-thumb">
+                        <a href="${escapeHtml(att.file_url)}" target="_blank" title="${escapeHtml(att.file_name)}">
+                            <img src="${escapeHtml(att.file_url)}" alt="${escapeHtml(att.file_name)}" loading="lazy">
+                        </a>
+                    </div>
+                `;
+            } else {
+                return `
+                    <div class="attachment-thumb">
+                        <a href="${escapeHtml(att.download_url)}" target="_blank" class="attachment-file-thumb" title="${escapeHtml(att.file_name)}">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+                            <span>${escapeHtml(att.file_name)}</span>
+                        </a>
+                    </div>
+                `;
+            }
+        }).join('');
+    }
+
+    // Pending files for upload
+    let pendingFiles = [];
+
+    function handleFileSelect(event) {
+        const files = Array.from(event.target.files);
+        files.forEach(file => {
+            // Check file size (10MB max)
+            if (file.size > 10 * 1024 * 1024) {
+                alert(`File "${file.name}" is too large. Maximum size is 10MB.`);
+                return;
+            }
+            pendingFiles.push(file);
+        });
+        updatePreviewArea();
+        event.target.value = ''; // Reset input
+    }
+
+    function updatePreviewArea() {
+        const previewArea = document.getElementById('attachmentPreviewArea');
+        if (!previewArea) return;
+
+        if (pendingFiles.length === 0) {
+            previewArea.style.display = 'none';
+            previewArea.innerHTML = '';
+            return;
+        }
+
+        previewArea.style.display = 'flex';
+        previewArea.innerHTML = pendingFiles.map((file, index) => {
+            const isImage = file.type.startsWith('image/');
+            const preview = isImage
+                ? `<img src="${URL.createObjectURL(file)}" alt="${escapeHtml(file.name)}">`
+                : `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>`;
+            return `
+                <div class="attachment-preview-item">
+                    ${preview}
+                    <span>${escapeHtml(file.name.length > 20 ? file.name.substring(0, 17) + '...' : file.name)}</span>
+                    <button class="attachment-remove-btn" onclick="removeFile(${index})" title="Remove">×</button>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function removeFile(index) {
+        pendingFiles.splice(index, 1);
+        updatePreviewArea();
+    }
+
+    async function uploadAttachment(file, messageId = null) {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('ticket_id', ticketId);
+        if (messageId) {
+            formData.append('message_id', messageId);
+        }
+
+        const response = await fetch('/api/attachments', {
+            method: 'POST',
+            credentials: 'include',
+            body: formData
+        });
+
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error || 'Failed to upload file');
+        }
+
+        return await response.json();
+    }
+
     async function sendMessage() {
         const input = document.getElementById('messageInput');
         const content = input.value.trim();
-        if (!content) return;
+        const sendBtn = document.getElementById('sendBtn');
+
+        // Must have either content or files
+        if (!content && pendingFiles.length === 0) return;
 
         try {
-            const response = await fetch(`/api/tickets/${ticketId}/messages`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'include',
-                body: JSON.stringify({ content })
-            });
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'Sending...';
 
-            if (!response.ok) {
-                const error = await response.json();
-                throw new Error(error.error || 'Failed to send');
+            let messageId = null;
+
+            // BUG-016 FIX: If we have files but no content, create a placeholder message
+            // so attachments are linked to a message and appear in chat
+            const messageContent = content || (pendingFiles.length > 0 ? '[Attachment]' : '');
+
+            if (messageContent) {
+                const response = await fetch(`/api/tickets/${ticketId}/messages`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ content: messageContent })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to send');
+                }
+
+                const message = await response.json();
+                messageId = message.id;
+            }
+
+            // Upload attachments linked to the message
+            if (pendingFiles.length > 0) {
+                for (const file of pendingFiles) {
+                    await uploadAttachment(file, messageId);
+                }
+                pendingFiles = [];
+                updatePreviewArea();
             }
 
             input.value = '';
+            // BUG-016 FIX: Reload both messages and attachments to show new content immediately
             loadMessages();
+            loadAttachments();
         } catch (error) {
             alert('Error: ' + error.message);
+        } finally {
+            sendBtn.disabled = false;
+            sendBtn.textContent = 'Send';
         }
     }
 
@@ -773,6 +1169,7 @@
         socket.on('joined', (data) => {
             console.log('Joined room:', data.room);
             loadMessages();
+            loadAttachments();
         });
 
         socket.on('new_message', (message) => {
@@ -780,9 +1177,50 @@
             loadMessages();
         });
 
+        // Handle real-time notifications
+        socket.on('notification', (data) => {
+            console.log('Notification:', data);
+            showNotificationToast(data.title, data.message);
+            // Reload all ticket data if it's about this ticket
+            if (data.ticket_id === ticketId) {
+                loadTicket();
+                // BUG-013 FIX: Also reload messages and attachments on notification
+                loadMessages();
+                loadAttachments();
+            }
+        });
+
         socket.on('disconnect', () => {
             console.log('WebSocket disconnected');
         });
+    }
+
+    // Toast notification display
+    function showNotificationToast(title, message) {
+        let container = document.getElementById('toastContainer');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'toastContainer';
+            container.className = 'position-fixed bottom-0 end-0 p-3';
+            container.style.zIndex = '1050';
+            document.body.appendChild(container);
+        }
+
+        const toastHtml = `
+            <div class="toast show" role="alert">
+                <div class="toast-header">
+                    <strong class="me-auto">${title}</strong>
+                    <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+                </div>
+                <div class="toast-body">${message}</div>
+            </div>
+        `;
+        container.insertAdjacentHTML('beforeend', toastHtml);
+
+        setTimeout(() => {
+            const toast = container.querySelector('.toast');
+            if (toast) toast.remove();
+        }, 5000);
     }
 
     // Handle Enter key to send message

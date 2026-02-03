@@ -5,6 +5,7 @@ This module provides WebSocket functionality using Flask-SocketIO
 for instant message delivery, notifications, and live updates.
 """
 
+import sys
 from flask import request
 from flask_login import current_user
 from flask_socketio import emit, join_room, leave_room
@@ -23,21 +24,36 @@ def handle_connect():
     Rejects unauthenticated connections.
     """
     if not current_user.is_authenticated:
+        print(f"[SOCKET] Connection rejected - not authenticated", flush=True)
         return False  # Reject connection
+    
+    print(f"[SOCKET] User {current_user.id} ({current_user.email}) connected, role: {current_user.role}", flush=True)
     
     # Join personal room for direct notifications
     user_room = f"user_{current_user.id}"
     join_room(user_room)
+    print(f"[SOCKET] Joined room: {user_room}", flush=True)
     
     # Join company room for company-wide updates (technicians, managers)
     if current_user.company_id:
         company_room = f"company_{current_user.company_id}"
         join_room(company_room)
+        print(f"[SOCKET] Joined room: {company_room}", flush=True)
         
         # Technicians join technician-specific room for new ticket alerts
         if current_user.role in [UserRole.TECHNICIAN, UserRole.SERVICE_MANAGER]:
             tech_room = f"technicians_{current_user.company_id}"
             join_room(tech_room)
+            print(f"[SOCKET] Joined room: {tech_room}", flush=True)
+            # Managers also join manager room
+            if current_user.role == UserRole.SERVICE_MANAGER:
+                join_room("managers")
+                print(f"[SOCKET] Joined room: managers", flush=True)
+    
+    # System admins join admin room for admin dashboard updates
+    if current_user.role == UserRole.SYSTEM_ADMIN:
+        join_room("admins")
+        print(f"[SOCKET] Joined room: admins", flush=True)
     
     return True
 
@@ -176,6 +192,9 @@ def broadcast_ticket_update(company_id: int, ticket_data: dict, event_type: str 
     """
     room = f"technicians_{company_id}"
     socketio.emit(event_type, ticket_data, room=room)
+    # Also broadcast to admins room for admin dashboard updates
+    print(f"[BROADCAST] Emitting '{event_type}' to room 'admins'", flush=True)
+    socketio.emit(event_type, ticket_data, room="admins")
 
 
 def broadcast_to_customer(customer_id: int, event_type: str, data: dict):
@@ -205,3 +224,89 @@ def broadcast_dashboard_refresh(company_id: int = None, user_id: int = None):
     if user_id:
         room = f"user_{user_id}"
         socketio.emit("refresh_dashboard", {"timestamp": True}, room=room)
+
+
+# ============================================
+# ADMIN DASHBOARD BROADCASTS
+# ============================================
+
+def broadcast_company_updated(company_data: dict = None):
+    """
+    Broadcast company update to all system admins.
+    
+    Args:
+        company_data: Optional company data dict
+    """
+    print(f"[BROADCAST] Emitting 'company_updated' to room 'admins'", flush=True)
+    socketio.emit("company_updated", company_data or {}, room="admins")
+
+
+def broadcast_user_updated(user_data: dict = None):
+    """
+    Broadcast user update to all system admins.
+    
+    Args:
+        user_data: Optional user data dict
+    """
+    print(f"[BROADCAST] Emitting 'user_updated' to room 'admins'", flush=True)
+    socketio.emit("user_updated", user_data or {}, room="admins")
+
+
+def broadcast_category_updated(category_data: dict = None):
+    """
+    Broadcast category update to all system admins.
+    
+    Args:
+        category_data: Optional category data dict
+    """
+    print(f"[BROADCAST] Emitting 'category_updated' to room 'admins'", flush=True)
+    socketio.emit("category_updated", category_data or {}, room="admins")
+
+
+def broadcast_admin_stats_updated():
+    """
+    Signal admin dashboard to refresh stats.
+    """
+    print(f"[BROADCAST] Emitting 'admin_stats_updated' to room 'admins'", flush=True)
+    socketio.emit("admin_stats_updated", {}, room="admins")
+
+
+def broadcast_audit_log(audit_log_data: dict = None):
+    """
+    Broadcast new audit log entry to all system admins for real-time updates.
+    
+    Args:
+        audit_log_data: Serialized audit log data dict
+    """
+    print(f"[BROADCAST] Emitting 'audit_log_created' to room 'admins'", flush=True)
+    socketio.emit("audit_log_created", audit_log_data or {}, room="admins")
+
+
+# ============================================
+# MANAGER DASHBOARD BROADCASTS
+# ============================================
+
+def broadcast_manager_update(company_id: int, event_type: str = "dashboard_updated", data: dict = None):
+    """
+    Broadcast update to managers for real-time dashboard refresh.
+
+    Args:
+        company_id: Company ID to broadcast to
+        event_type: Event name (team_updated, tickets_updated, etc.)
+        data: Optional event payload
+    """
+    room = f"technicians_{company_id}"
+    socketio.emit(event_type, data or {}, room=room)
+    # Also emit to managers room
+    socketio.emit(event_type, data or {}, room="managers")
+
+
+def broadcast_ticket_activity(activity_data: dict = None):
+    """
+    BUG-020 FIX: Broadcast ticket activity for real-time Recent Activity updates.
+
+    Args:
+        activity_data: Optional activity payload with action, ticket_id, actor, etc.
+    """
+    print(f"[BROADCAST] Emitting 'ticket_activity' to room 'managers'", flush=True)
+    socketio.emit("ticket_activity", activity_data or {}, room="managers")

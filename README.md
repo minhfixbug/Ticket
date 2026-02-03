@@ -3,8 +3,8 @@
 ## Run
 - Python venv: .venv
 - Start: F5 (Run and Debug) or `python run.py`
-- Health: http://127.0.0.1:5000/health
-- DB Health: http://127.0.0.1:5000/db-health
+- Health: http://127.0.0.1:4444/health
+- DB Health: http://127.0.0.1:4444/db-health
 
 ## Docs
 - API spec: docs/api-specifications.md

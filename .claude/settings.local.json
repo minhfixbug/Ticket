@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(fi:*)",
+      "Bash(done)",
+      "Bash(while read file)",
+      "Bash(do wc:*)",
+      "Bash(repomix)",
+      "Bash(wc:*)",
+      "Bash(python:*)",
+      "Bash(curl:*)",
+      "Bash(dir:*)",
+      "Bash(timeout 5 bash:*)",
+      "Bash(timeout:*)",
+      "Bash(mysql -h 127.0.0.1 -P 3636 -u ticket_app -pteamp1.com ticket_system -e:*)",
+      "Bash(.venv\\\\Scripts\\\\python.exe:*)",
+      "Bash(findstr:*)",
+      "Bash(git add:*)"
+    ]
+  }
+}

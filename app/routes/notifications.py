@@ -101,3 +101,50 @@ def mark_read(notification_id: int):
     db.session.commit()
 
     return jsonify({"message": "Notification marked as read"}), 200
+
+
+@notifications_bp.get("/notifications/count")
+@login_required
+def get_notification_count():
+    """
+    Get unread notification count for current user.
+
+    This is a lightweight endpoint for badge updates.
+
+    Returns:
+        200: {"count": int}
+    """
+    count = Notification.query.filter_by(
+        user_id=current_user.id,
+        is_read=False
+    ).count()
+
+    return jsonify({"count": count}), 200
+
+
+@notifications_bp.delete("/notifications/<int:notification_id>")
+@login_required
+def delete_notification(notification_id: int):
+    """
+    Delete a notification.
+
+    Args:
+        notification_id: Notification ID
+
+    Returns:
+        200: Success
+        404: Not found
+    """
+    notification = Notification.query.filter_by(
+        id=notification_id,
+        user_id=current_user.id
+    ).first()
+
+    if not notification:
+        return jsonify({"error": "Notification not found"}), 404
+
+    db.session.delete(notification)
+    db.session.commit()
+
+    return jsonify({"message": "Notification deleted"}), 200
+

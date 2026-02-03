@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Technician Portal - Manage and respond to service tickets">
+    <title>Technician Portal - Service Ticket System</title>
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bs-primary: #0d6efd;
+            --bs-primary-hover: #0b5ed7;
+            --bs-primary-light: #cfe2ff;
+            --bs-success: #198754;
+            --bs-warning: #ffc107;
+            --bs-danger: #dc3545;
+            --bs-info: #0dcaf0;
+            --bs-dark: #212529;
+            --bs-gray-100: #f8f9fa;
+            --bs-gray-200: #e9ecef;
+            --bs-gray-300: #dee2e6;
+            --bs-gray-400: #ced4da;
+            --bs-gray-500: #adb5bd;
+            --bs-gray-600: #6c757d;
+            --bs-gray-700: #495057;
+            --bs-gray-800: #343a40;
+            --bs-gray-900: #212529;
+            --bg-body: #f8f9fa;
+            --bg-card: #ffffff;
+            --bg-nav: #ffffff;
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --text-muted: #adb5bd;
+            --border-color: #e9ecef;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0f1115;
+            --bg-card: #1a1d23;
+            --bg-nav: #1a1d23;
+            --text-primary: #f8f9fa;
+            --text-secondary: #adb5bd;
+            --text-muted: #6c757d;
+            --border-color: transparent;
+            --shadow-color: rgba(0, 0, 0, 0.4);
+            --bs-dropdown-divider-bg: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Remove ALL borders in dark mode - universal rule */
+        [data-theme="dark"] *,
+        [data-theme="dark"] *::before,
+        [data-theme="dark"] *::after {
+            border: none !important;
+            border-color: transparent !important;
+            border-width: 0 !important;
+            border-style: none !important;
+        }
+
+        /* Exception: dropdown-divider needs border in dark mode */
+        [data-theme="dark"] .dropdown-divider {
+            border-top: 1px solid var(--bs-dropdown-divider-bg) !important;
+        }
+
+        /* Add shadows back for visual hierarchy in dark mode */
+        [data-theme="dark"] .navbar {
+            box-shadow: 0 1px 3px var(--shadow-color);
+        }
+
+        [data-theme="dark"] .card,
+        [data-theme="dark"] .stat-card,
+        [data-theme="dark"] .ticket-card {
+            box-shadow: 0 2px 8px var(--shadow-color);
+        }
+
+        [data-theme="dark"] .notification-menu,
+        [data-theme="dark"] .dropdown-menu,
+        [data-theme="dark"] .modal-content {
+            box-shadow: 0 10px 40px var(--shadow-color);
+        }
+
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Skip Link */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--bs-primary);
+            color: white;
+            padding: 8px 16px;
+            z-index: 9999;
+            text-decoration: none;
+        }
+
+        .skip-link:focus {
+            top: 0;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.75rem 0;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .navbar-brand img {
+            height: 40px;
+            width: auto;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            font-weight: 500;
+            padding: 0.5rem 1rem !important;
+            transition: color 0.2s ease;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .nav-link:hover {
+            color: var(--bs-primary);
+        }
+
+        .nav-link.active {
+            color: var(--bs-primary);
+            background-color: var(--bs-primary-light);
+            border-radius: 6px;
+        }
+
+        /* User Dropdown */
+        .user-dropdown {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .user-dropdown:hover {
+            background-color: var(--bs-gray-100);
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--bs-success) 0%, #146c43 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .user-info {
+            text-align: left;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Notification Bell */
+        .notification-bell {
+            position: relative;
+            padding: 0.5rem;
+            margin-right: 0.25rem;
+            background: none;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            color: var(--text-secondary);
+        }
+
+        .notification-bell:hover {
+            background-color: var(--bs-gray-100);
+            color: var(--text-primary);
+        }
+
+        .notification-bell:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.25);
+        }
+
+        .notification-bell svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background-color: var(--bs-danger);
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 700;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+        }
+
+        /* Notification Dropdown */
+        .notification-dropdown {
+            position: relative;
+        }
+
+        .notification-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 380px;
+            max-width: 90vw;
+            background: var(--bg-card);
+            border: 1px solid var(--bs-gray-200);
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            margin-top: 0.5rem;
+            display: none;
+            z-index: 1050;
+        }
+
+        .notification-menu.show {
+            display: block;
+        }
+
+        .notification-menu-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            font-size: 0.9375rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notification-menu-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            padding: 0.875rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .notification-item:hover {
+            background-color: var(--bs-gray-100);
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        .notification-item.unread {
+            background-color: #f0f7ff;
+        }
+
+        .notification-item.unread:hover {
+            background-color: #e0efff;
+        }
+
+        .notification-title {
+            font-weight: 500;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .notification-message {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.375rem;
+        }
+
+        .notification-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .notification-empty {
+            padding: 2rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        /* Dark theme notification text colors - better readability */
+        [data-theme="dark"] .notification-title {
+            color: #e2e8f0 !important;
+        }
+
+        [data-theme="dark"] .notification-message {
+            color: #cbd5e1 !important;
+        }
+
+        [data-theme="dark"] .notification-time {
+            color: #94a3b8 !important;
+        }
+
+        /* Dark theme notification item background */
+        [data-theme="dark"] .notification-item {
+            background-color: #0f284b !important;
+        }
+
+        [data-theme="dark"] .notification-item:hover {
+            background-color: #1a3a5c !important;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding-top: 16px;
+            min-height: 100vh;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: var(--bg-card);
+            padding: 1.5rem 0;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .page-title {
+            font-weight: 700;
+            font-size: 1.75rem;
+            margin: 0;
+            color: var(--text-primary);
+        }
+
+        /* Section Header */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+        }
+
+        .section-title {
+            font-weight: 600;
+            font-size: 1.25rem;
+            margin: 0;
+        }
+
+        .section-count {
+            background: var(--bs-gray-200);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--bs-gray-700);
+        }
+
+        /* Dark theme section count background */
+        [data-theme="dark"] .section-count {
+            background-color: #20c377 !important;
+            color: #0f1115 !important;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--bs-gray-200);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-label {
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .filter-select {
+            padding: 0.5rem 2rem 0.5rem 0.75rem;
+            border: 1px solid var(--bs-gray-300);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            color: var(--bs-gray-700);
+            background-color: var(--bg-card);
+            cursor: pointer;
+            min-width: 120px;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236c757d' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.5rem center;
+            transition: all 0.2s ease;
+        }
+
+        .filter-select:hover {
+            border-color: var(--bs-gray-400);
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--bs-primary);
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+        }
+
+        .filter-divider {
+            width: 1px;
+            height: 24px;
+            background-color: var(--bs-gray-300);
+            margin: 0 0.5rem;
+        }
+
+        .active-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .filter-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.375rem 0.625rem;
+            background-color: var(--bs-primary-light);
+            color: var(--bs-primary);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .filter-tag button {
+            background: none;
+            border: none;
+            color: var(--bs-primary);
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            opacity: 0.7;
+            transition: opacity 0.2s ease;
+        }
+
+        .filter-tag button:hover {
+            opacity: 1;
+        }
+
+        .clear-filters {
+            font-size: 0.8125rem;
+            color: var(--bs-primary);
+            background: none;
+            border: none;
+            cursor: pointer;
+            text-decoration: underline;
+            padding: 0;
+        }
+
+        .clear-filters:hover {
+            color: var(--bs-primary-hover);
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--bs-gray-200);
+            border-radius: 12px;
+            padding: 1.25rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .stat-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .stat-icon.warning {
+            background-color: #fff3cd;
+            color: #b4890a;
+        }
+
+        .stat-icon.info {
+            background-color: #cff4fc;
+            color: var(--bs-info);
+        }
+
+        .stat-icon.success {
+            background-color: #d1e7dd;
+            color: var(--bs-success);
+        }
+
+        .stat-icon.primary {
+            background-color: var(--bs-primary-light);
+            color: var(--bs-primary);
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .stat-trend {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.25rem 0.625rem;
+            border-radius: 6px;
+            display: inline-block;
+            margin-top: 0.5rem;
+        }
+
+        .stat-trend.up {
+            color: var(--bs-success);
+            background-color: #d1e7dd;
+        }
+
+        .stat-trend.neutral {
+            color: #0b5ed7;
+            background-color: #cff4fc;
+        }
+
+        /* Tickets Grid */
+        .tickets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .ticket-card {
+            background: var(--bg-card);
+            border: 1px solid var(--bs-gray-200);
+            border-radius: 12px;
+            padding: 1.25rem;
+            transition: all 0.2s ease;
+        }
+
+        .ticket-card:hover {
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .ticket-card.unassigned {
+            border-left: 4px solid var(--bs-warning);
+        }
+
+        .ticket-card.assigned {
+            border-left: 4px solid var(--bs-info);
+        }
+
+        .ticket-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+
+        .ticket-id {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--bs-primary);
+            text-decoration: none;
+        }
+
+        .ticket-badges {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .ticket-subject {
+            font-size: 1.0625rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+            line-height: 1.4;
+        }
+
+        .ticket-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .ticket-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+        }
+
+        .ticket-meta-item svg {
+            width: 14px;
+            height: 14px;
+            opacity: 0.7;
+        }
+
+        .ticket-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 0.875rem;
+            border-top: 1px solid var(--bs-gray-200);
+        }
+
+        .ticket-date {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+        }
+
+        /* Buttons */
+        .btn-claim {
+            padding: 0.5rem 1rem;
+            background-color: var(--bs-primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-claim:hover {
+            background-color: var(--bs-primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(13, 110, 253, 0.25);
+        }
+
+        .btn-view {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.5rem 0.875rem;
+            background-color: var(--bs-gray-100);
+            color: var(--bs-gray-700);
+            border-radius: 6px;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-view:hover {
+            background-color: var(--bs-primary);
+            color: white;
+        }
+
+        /* Badge Styles */
+        .badge {
+            font-weight: 500;
+            font-size: 0.75rem;
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .badge-status-new {
+            background-color: #d1e7dd;
+            color: var(--bs-success);
+        }
+
+        .badge-status-assigned {
+            background-color: #cff4fc;
+            color: var(--bs-info);
+        }
+
+        .badge-status-in_progress {
+            background-color: #fff3cd;
+            color: #b4890a;
+        }
+
+        .badge-status-on_hold {
+            background-color: #f8d7da;
+            color: var(--bs-danger);
+        }
+
+        .badge-status-pending_signoff {
+            background-color: #e2d9f3;
+            color: #6f42c1;
+        }
+
+        .badge-status-closed {
+            background-color: var(--bs-gray-200);
+            color: var(--text-secondary);
+        }
+
+        .badge-priority-critical {
+            background-color: #f8d7da;
+            color: var(--bs-danger);
+        }
+
+        .badge-priority-high {
+            background-color: #ffe5d0;
+            color: #d97706;
+        }
+
+        .badge-priority-medium {
+            background-color: #fff3cd;
+            color: #b4890a;
+        }
+
+        .badge-priority-low {
+            background-color: #d1e7dd;
+            color: var(--bs-success);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            background: var(--bg-card);
+            border: 1px dashed var(--bs-gray-300);
+            border-radius: 12px;
+        }
+
+        .empty-state-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state-text {
+            color: var(--text-secondary);
+        }
+
+        /* Priority Indicator */
+        .priority-indicator {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            border-radius: 12px 0 0 12px;
+        }
+
+        .priority-indicator.critical {
+            background: linear-gradient(180deg, var(--bs-danger) 0%, #f8d7da 100%);
+        }
+
+        .priority-indicator.high {
+            background: linear-gradient(180deg, #d97706 0%, #ffe5d0 100%);
+        }
+
+        .priority-indicator.medium {
+            background: linear-gradient(180deg, #b4890a 0%, #fff3cd 100%);
+        }
+
+        .priority-indicator.low {
+            background: linear-gradient(180deg, var(--bs-success) 0%, #d1e7dd 100%);
+        }
+
+        /* Responsive */
+        @media (max-width: 991px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .user-info {
+                display: none;
+            }
+
+            .tickets-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-divider {
+                display: none;
+            }
+        }
+
+        @media (max-width: 575px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+
+            .filter-group {
+                flex: 1;
+            }
+
+            .filter-select {
+                flex: 1;
+                min-width: 0;
+            }
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Focus Visible */
+        :focus-visible {
+            outline: 2px solid var(--bs-primary);
+            outline-offset: 2px;
+        }
+
+        /* Powered By Footer */
+        .powered-by-footer {
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border-color);
+        }
+        .powered-by-footer img {
+            height: 28px;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+        .powered-by-footer img:hover {
+            opacity: 1;
+        }
+        .powered-by-text {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Skip Link -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg sticky-top" role="navigation" aria-label="Main navigation">
+        <div class="container-fluid px-4">
+            <div class="d-flex justify-content-between align-items-center w-100">
+                <!-- Brand -->
+                <a class="navbar-brand" href="/">
+                    <img src="Timpl.png" alt="Timpl Logo" height="36">
+                </a>
+
+                <!-- Right Side: Notification + User Menu + Mobile Toggle -->
+                <div class="d-flex align-items-center gap-2">
+                    <!-- Notification Bell -->
+                    <div class="notification-dropdown">
+                        <button class="notification-bell" id="notificationBell" aria-label="Notifications" aria-expanded="false" tabindex="0">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+                                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+                            </svg>
+                            <span class="notification-badge">5</span>
+                        </button>
+
+                        <!-- Notification Dropdown Menu -->
+                        <div class="notification-menu" id="notificationMenu">
+                            <div class="notification-menu-header">
+                                <span>Notifications</span>
+                                <span style="font-weight: 400; color: var(--bs-gray-500);">5 unread</span>
+                            </div>
+                            <div class="notification-menu-list">
+                                <div class="notification-item unread" onclick="window.location.href='/tickets/1004'">
+                                    <div class="notification-title">New Ticket Assigned</div>
+                                    <div class="notification-message">Critical ticket #1004 assigned to you</div>
+                                    <div class="notification-time">2 minutes ago</div>
+                                </div>
+                                <div class="notification-item unread" onclick="window.location.href='/tickets/1007'">
+                                    <div class="notification-title">Emergency Ticket</div>
+                                    <div class="notification-message">New emergency ticket #1007 available for claiming</div>
+                                    <div class="notification-time">15 minutes ago</div>
+                                </div>
+                                <div class="notification-item unread" onclick="window.location.href='/tickets/1005'">
+                                    <div class="notification-title">Ticket Available</div>
+                                    <div class="notification-message">High priority ticket #1005 is available in the pool</div>
+                                    <div class="notification-time">1 hour ago</div>
+                                </div>
+                                <div class="notification-item unread" onclick="window.location.href='/tickets/1001'">
+                                    <div class="notification-title">Customer Message</div>
+                                    <div class="notification-message">Customer sent a message on ticket #1001</div>
+                                    <div class="notification-time">2 hours ago</div>
+                                </div>
+                                <div class="notification-item unread" onclick="window.location.href='/tickets/1008'">
+                                    <div class="notification-title">SLA Warning</div>
+                                    <div class="notification-message">Ticket #1008 response deadline approaching</div>
+                                    <div class="notification-time">3 hours ago</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- User Menu -->
+                    <div class="dropdown">
+                        <div class="user-dropdown" data-bs-toggle="dropdown" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">
+                            <div class="user-avatar">MK</div>
+                            <div class="user-info">
+                                <div class="user-name">Mike Technician</div>
+                                <div class="user-role">Technician</div>
+                            </div>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
+                        </div>
+                        <ul class="dropdown-menu dropdown-menu-end shadow">
+                            <li><a class="dropdown-item" href="/profile">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                My Profile
+                            </a></li>
+                            <li><a class="dropdown-item" href="/settings">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                                Settings
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <button class="dropdown-item d-flex align-items-center gap-2" id="theme-toggle" type="button">
+                                    <svg id="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-2" style="display: none;">
+                                        <circle cx="12" cy="12" r="5"/>
+                                        <line x1="12" y1="1" x2="12" y2="3"/>
+                                        <line x1="12" y1="21" x2="12" y2="23"/>
+                                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                                        <line x1="1" y1="12" x2="3" y2="12"/>
+                                        <line x1="21" y1="12" x2="23" y2="12"/>
+                                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                                    </svg>
+                                    <svg id="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-2">
+                                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                                    </svg>
+                                    <span id="theme-text">Dark Mode</span>
+                                </button>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="/logout">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                                Sign Out
+                            </a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button class="navbar-toggler d-lg-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mobileMenu" aria-controls="mobileMenu" aria-expanded="false" aria-label="Toggle navigation">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div class="collapse navbar-collapse d-lg-none mt-3" id="mobileMenu">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/dashboard">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/my-tickets">My Tickets</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/history">History</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content" class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="container-fluid px-4">
+                <h1 class="page-title">Technician Dashboard</h1>
+            </div>
+        </div>
+
+        <div class="container-fluid px-4 pb-4">
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon warning">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+                        </svg>
+                    </div>
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">Unassigned Tickets</div>
+                    <div class="stat-trend neutral">Available now</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon info">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                        </svg>
+                    </div>
+                    <div class="stat-value">3</div>
+                    <div class="stat-label">My Active Tickets</div>
+                    <div class="stat-trend up">+2 today</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon success">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                        </svg>
+                    </div>
+                    <div class="stat-value">15</div>
+                    <div class="stat-label">Completed This Week</div>
+                    <div class="stat-trend up">+12% from last week</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                        </svg>
+                    </div>
+                    <div class="stat-value">2.5h</div>
+                    <div class="stat-label">Avg. Response Time</div>
+                    <div class="stat-trend neutral">Within target</div>
+                </div>
+            </div>
+
+            <!-- Unassigned Tickets Section -->
+            <div class="section-header">
+                <h2 class="section-title">
+                    Unassigned Tickets
+                    <span class="section-count">8</span>
+                </h2>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <span class="filter-label">Priority:</span>
+                    <select class="filter-select" id="filterPriorityUnassigned" aria-label="Filter by priority">
+                        <option value="">All</option>
+                        <option value="critical">Critical</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-label">Category:</span>
+                    <select class="filter-select" id="filterCategoryUnassigned" aria-label="Filter by category">
+                        <option value="">All</option>
+                        <option value="emergency">Emergency</option>
+                        <option value="equipment">Equipment Failure</option>
+                        <option value="maintenance">Maintenance</option>
+                        <option value="installation">Installation</option>
+                        <option value="inspection">Inspection</option>
+                    </select>
+                </div>
+                <div class="filter-divider"></div>
+                <div class="filter-group">
+                    <span class="filter-label">Sort by:</span>
+                    <select class="filter-select" id="sortUnassigned" aria-label="Sort tickets">
+                        <option value="priority-desc">Priority (High to Low)</option>
+                        <option value="priority-asc">Priority (Low to High)</option>
+                        <option value="date-desc">Newest First</option>
+                        <option value="date-asc">Oldest First</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="tickets-grid" id="unassignedTicketsGrid">
+                <!-- Unassigned Ticket 1 -->
+                <div class="ticket-card unassigned">
+                    <div class="ticket-header">
+                        <a class="ticket-id" href="technician-ticket-details.html">#1004</a>
+                        <div class="ticket-badges">
+                            <span class="badge badge-priority-critical">Critical</span>
+                            <span class="badge badge-status-new">New</span>
+                        </div>
+                    </div>
+                    <div class="ticket-subject">Quality Inspection Required</div>
+                    <div class="ticket-meta">
+                        <div class="ticket-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.413a1.95 1.95 0 0 0 0-3.466l-9.581-9.581Z" /></svg>
+                            Inspection
+                        </div>
+                        <div class="ticket-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" /></svg>
+                            123 Industrial Rd
+                        </div>
+                    </div>
+                    <div class="ticket-footer">
+                        <span class="ticket-date">2 hours ago</span>
+                        <button class="btn-claim" onclick="claimTicket(1004)">Claim Ticket</button>
+                    </div>
+                </div>
+
+                <!-- Unassigned Ticket 2 -->
+                <div class="ticket-card unassigned">
+                    <div class="ticket-header">
+                        <a class="ticket-id" href="technician-ticket-details.html">#1005</a>
+                        <div class="ticket-badges">
+                            <span class="badge badge-priority-high">High</span>
+                            <span class="badge badge-status-new">New</span>
+                        </div>
+                    </div>
+                    <div class="ticket-subject">Conveyor Belt Malfunction</div>
+                    <div class="ticket-meta">
+                        <div class="ticket-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.413a1.95 1.95 0 0 0 0-3.466l-9.581-9.581Z" /></svg>
+                            Equipment Failure
+                        </div>
+                        <div class="ticket-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" /></svg>
+                            Warehouse B
+                        </div>
+                    </div>
+                    <div class="ticket-footer">
+                        <span class="ticket-date">4 hours ago</span>
+                        <button class="btn-claim" onclick="claimTicket(1005)">Claim Ticket</button>
+                    </div>
+                </div>
+
+                <!-- Unassigned Ticket 3 -->
+                <div class="ticket-card unassigned">
+                    <div class="ticket-header">
+                        <a class="ticket-id" href="technician-ticket-details.html">#1006</a>
+                        <div class="ticket-badges">
+                            <span class="badge badge-priority-medium">Medium</span>
+                            <span class="badge badge-status-new">New</span>
+                        </div>
+                    </div>
+                    <div class="ticket-subject">Hydraulic System Maintenance</div>
+                    <div class="ticket-meta">
+                        <div class="ticket-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.413a1.95 1.95 0 0 0 0-3.466l-9.581-9.581Z" /></svg>
+                            Maintenance
+                        </div>
+                        <div class="ticket-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" /></svg>
+                            Production Line 3
+                        </div>
+                    </div>
+                    <div class="ticket-footer">
+                        <span class="ticket-date">5 hours ago</span>
+                        <button class="btn-claim" onclick="claimTicket(1006)">Claim Ticket</button>
+                    </div>
+                </div>
+
+                <!-- Unassigned Ticket 4 -->
+                <div class="ticket-card unassigned">
+                    <div class="ticket-header">
+                        <a class="ticket-id" href="technician-ticket-details.html">#1007</a>
+                        <div class="ticket-badges">
+                            <span class="badge badge-priority-high">High</span>
+                            <span class="badge badge-status-new">New</span>
+                        </div>
+                    </div>
+                    <div class="ticket-subject">Emergency: Power Supply Failure</div>
+                    <div class="ticket-meta">
+                        <div class="ticket-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.413a1.95 1.95 0 0 0 0-3.466l-9.581-9.581Z" /></svg>
+                            Emergency
+                        </div>
+                        <div class="ticket-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" /></svg>
+                            Main Building
+                        </div>
+                    </div>
+                    <div class="ticket-footer">
+                        <span class="ticket-date">30 mins ago</span>
+                        <button class="btn-claim" onclick="claimTicket(1007)">Claim Ticket</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- My Assigned Tickets Section -->
+            <div class="section-header">
+                <h2 class="section-title">
+                    My Assigned Tickets
+                    <span class="section-count">3</span>
+                </h2>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <span class="filter-label">Status:</span>
+                    <select class="filter-select" id="filterStatusAssigned" aria-label="Filter by status">
+                        <option value="">All</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="assigned">Assigned</option>
+                        <option value="pending_signoff">Pending Sign-off</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-label">Priority:</span>
+                    <select class="filter-select" id="filterPriorityAssigned" aria-label="Filter by priority">
+                        <option value="">All</option>
+                        <option value="critical">Critical</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+                <div class="filter-divider"></div>
+                <div class="filter-group">
+                    <span class="filter-label">Sort by:</span>
+                    <select class="filter-select" id="sortAssigned" aria-label="Sort tickets">
+                        <option value="date-desc">Newest First</option>
+                        <option value="date-asc">Oldest First</option>
+                        <option value="priority-desc">Priority (High to Low)</option>
+                        <option value="priority-asc">Priority (Low to High)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="tickets-grid" id="assignedTicketsGrid">
+                <!-- Assigned Ticket 1 -->
+                <div class="ticket-card assigned">
+                    <div class="ticket-header">
+                        <a class="ticket-id" href="technician-ticket-details.html">#1001</a>
+                        <div class="ticket-badges">
+                            <span class="badge badge-priority-high">High</span>
+                            <span class="badge badge-status-in_progress">In Progress</span>
+                        </div>
+                    </div>
+                    <div class="ticket-subject">CNC Machine Error E-501</div>
+                    <div class="ticket-meta">
+                        <div class="ticket-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.413a1.95 1.95 0 0 0 0-3.466l-9.581-9.581Z" /></svg>
+                            Equipment Failure
+                        </div>
+                        <div class="ticket-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+                            Started 2 days ago
+                        </div>
+                    </div>
+                    <div class="ticket-footer">
+                        <span class="ticket-date">Jan 20, 2026</span>
+                        <a class="btn-view" href="technician-ticket-details.html">
+                            Continue
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Assigned Ticket 2 -->
+                <div class="ticket-card assigned">
+                    <div class="ticket-header">
+                        <a class="ticket-id" href="technician-ticket-details.html">#1008</a>
+                        <div class="ticket-badges">
+                            <span class="badge badge-priority-medium">Medium</span>
+                            <span class="badge badge-status-assigned">Assigned</span>
+                        </div>
+                    </div>
+                    <div class="ticket-subject">Control Panel Upgrade</div>
+                    <div class="ticket-meta">
+                        <div class="ticket-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.413a1.95 1.95 0 0 0 0-3.466l-9.581-9.581Z" /></svg>
+                            Installation
+                        </div>
+                        <div class="ticket-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+                            Claimed 1 hour ago
+                        </div>
+                    </div>
+                    <div class="ticket-footer">
+                        <span class="ticket-date">Jan 21, 2026</span>
+                        <a class="btn-view" href="technician-ticket-details.html">
+                            Start Work
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Assigned Ticket 3 -->
+                <div class="ticket-card assigned">
+                    <div class="ticket-header">
+                        <a class="ticket-id" href="technician-ticket-details.html">#1003</a>
+                        <div class="ticket-badges">
+                            <span class="badge badge-priority-low">Low</span>
+                            <span class="badge badge-status-pending_signoff">Pending Sign-off</span>
+                        </div>
+                    </div>
+                    <div class="ticket-subject">System Installation - New Line</div>
+                    <div class="ticket-meta">
+                        <div class="ticket-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.413a1.95 1.95 0 0 0 0-3.466l-9.581-9.581Z" /></svg>
+                            Installation
+                        </div>
+                        <div class="ticket-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+                            Completed - Awaiting confirmation
+                        </div>
+                    </div>
+                    <div class="ticket-footer">
+                        <span class="ticket-date">Jan 18, 2026</span>
+                        <a class="btn-view" href="technician-ticket-details.html">
+                            View Details
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Powered By Footer -->
+            <div class="powered-by-footer">
+                <div class="powered-by-text">Powered by</div>
+                <img src="Tempust.png" alt="Tempus E&T USA">
+            </div>
+        </div>
+    </main>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Ticket data for filtering/sorting
+        const unassignedTickets = [
+            { id: '1004', priority: 'critical', category: 'inspection', subject: 'Quality Inspection Required', date: '2026-01-22', timeAgo: '2 hours ago' },
+            { id: '1005', priority: 'high', category: 'equipment', subject: 'Conveyor Belt Malfunction', date: '2026-01-22', timeAgo: '4 hours ago' },
+            { id: '1006', priority: 'medium', category: 'maintenance', subject: 'Hydraulic System Maintenance', date: '2026-01-22', timeAgo: '5 hours ago' },
+            { id: '1007', priority: 'high', category: 'emergency', subject: 'Emergency: Power Supply Failure', date: '2026-01-22', timeAgo: '30 mins ago' }
+        ];
+
+        const assignedTickets = [
+            { id: '1001', status: 'in_progress', priority: 'high', subject: 'CNC Machine Error E-501', date: '2026-01-20', dateDisplay: 'Jan 20, 2026' },
+            { id: '1008', status: 'assigned', priority: 'medium', subject: 'Control Panel Upgrade', date: '2026-01-21', dateDisplay: 'Jan 21, 2026' },
+            { id: '1003', status: 'pending_signoff', priority: 'low', subject: 'System Installation - New Line', date: '2026-01-18', dateDisplay: 'Jan 18, 2026' }
+        ];
+
+        const priorityOrder = { critical: 4, high: 3, medium: 2, low: 1 };
+
+        // Filter Unassigned Tickets
+        function filterUnassignedTickets() {
+            const priorityFilter = document.getElementById('filterPriorityUnassigned').value;
+            const categoryFilter = document.getElementById('filterCategoryUnassigned').value;
+            const sortValue = document.getElementById('sortUnassigned').value;
+
+            let filtered = unassignedTickets.filter(ticket => {
+                const matchPriority = !priorityFilter || ticket.priority === priorityFilter;
+                const matchCategory = !categoryFilter || ticket.category === categoryFilter;
+                return matchPriority && matchCategory;
+            });
+
+            filtered.sort((a, b) => {
+                switch (sortValue) {
+                    case 'priority-desc': return priorityOrder[b.priority] - priorityOrder[a.priority];
+                    case 'priority-asc': return priorityOrder[a.priority] - priorityOrder[b.priority];
+                    case 'date-desc': return new Date(b.date) - new Date(a.date);
+                    case 'date-asc': return new Date(a.date) - new Date(b.date);
+                    default: return 0;
+                }
+            });
+
+            const grid = document.getElementById('unassignedTicketsGrid');
+            const allCards = grid.querySelectorAll('.ticket-card');
+            allCards.forEach(card => card.style.display = 'none');
+
+            filtered.forEach(ticket => {
+                const card = grid.querySelector(`.ticket-card.unassigned a[href="technician-ticket-details.html"]`)?.closest('.ticket-card');
+                if (card) {
+                    card.style.display = '';
+                    grid.appendChild(card);
+                }
+            });
+        }
+
+        // Filter Assigned Tickets
+        function filterAssignedTickets() {
+            const statusFilter = document.getElementById('filterStatusAssigned').value;
+            const priorityFilter = document.getElementById('filterPriorityAssigned').value;
+            const sortValue = document.getElementById('sortAssigned').value;
+
+            let filtered = assignedTickets.filter(ticket => {
+                const matchStatus = !statusFilter || ticket.status === statusFilter;
+                const matchPriority = !priorityFilter || ticket.priority === priorityFilter;
+                return matchStatus && matchPriority;
+            });
+
+            filtered.sort((a, b) => {
+                switch (sortValue) {
+                    case 'date-desc': return new Date(b.date) - new Date(a.date);
+                    case 'date-asc': return new Date(a.date) - new Date(b.date);
+                    case 'priority-desc': return priorityOrder[b.priority] - priorityOrder[a.priority];
+                    case 'priority-asc': return priorityOrder[a.priority] - priorityOrder[b.priority];
+                    default: return 0;
+                }
+            });
+
+            const grid = document.getElementById('assignedTicketsGrid');
+            const allCards = grid.querySelectorAll('.ticket-card');
+            allCards.forEach(card => card.style.display = 'none');
+
+            filtered.forEach(ticket => {
+                const card = grid.querySelector(`.ticket-card.assigned a[href="technician-ticket-details.html"]`)?.closest('.ticket-card');
+                if (card) {
+                    card.style.display = '';
+                    grid.appendChild(card);
+                }
+            });
+        }
+
+        // Event Listeners for Unassigned
+        document.getElementById('filterPriorityUnassigned')?.addEventListener('change', filterUnassignedTickets);
+        document.getElementById('filterCategoryUnassigned')?.addEventListener('change', filterUnassignedTickets);
+        document.getElementById('sortUnassigned')?.addEventListener('change', filterUnassignedTickets);
+
+        // Event Listeners for Assigned
+        document.getElementById('filterStatusAssigned')?.addEventListener('change', filterAssignedTickets);
+        document.getElementById('filterPriorityAssigned')?.addEventListener('change', filterAssignedTickets);
+        document.getElementById('sortAssigned')?.addEventListener('change', filterAssignedTickets);
+
+        // Claim Ticket Function
+        function claimTicket(ticketId) {
+            const btn = event.target;
+            const originalText = btn.textContent;
+
+            btn.disabled = true;
+            btn.textContent = 'Claiming...';
+
+            setTimeout(() => {
+                alert('Ticket #' + ticketId + ' claimed successfully! (Demo only - backend integration required)');
+                btn.textContent = 'Claimed';
+                btn.style.backgroundColor = '#198754';
+            }, 1000);
+        }
+
+        // Keyboard navigation for claim buttons
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.btn-claim').forEach(btn => {
+                btn.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        this.click();
+                    }
+                });
+            });
+
+            // Notification Bell Toggle
+            const notificationBell = document.getElementById('notificationBell');
+            const notificationMenu = document.getElementById('notificationMenu');
+
+            if (notificationBell && notificationMenu) {
+                notificationBell.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const isOpen = notificationMenu.classList.contains('show');
+                    notificationMenu.classList.toggle('show');
+                    notificationBell.setAttribute('aria-expanded', !isOpen);
+                });
+
+                document.addEventListener('click', function(e) {
+                    if (!notificationBell.contains(e.target) && !notificationMenu.contains(e.target)) {
+                        notificationMenu.classList.remove('show');
+                        notificationBell.setAttribute('aria-expanded', 'false');
+                    }
+                });
+
+                notificationBell.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        this.click();
+                    }
+                });
+            }
+        });
+
+        // Theme Toggle Functionality
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIconSun = document.getElementById('theme-icon-sun');
+        const themeIconMoon = document.getElementById('theme-icon-moon');
+        const themeText = document.getElementById('theme-text');
+
+        // Check for saved theme preference or default to 'light'
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', currentTheme);
+
+        // Update UI based on current theme
+        function updateThemeUI(theme) {
+            if (theme === 'dark') {
+                themeIconSun.style.display = 'block';
+                themeIconMoon.style.display = 'none';
+                themeText.textContent = 'Light Mode';
+            } else {
+                themeIconSun.style.display = 'none';
+                themeIconMoon.style.display = 'block';
+                themeText.textContent = 'Dark Mode';
+            }
+        }
+
+        // Initialize theme UI
+        updateThemeUI(currentTheme);
+
+        // Toggle theme on button click
+        if (themeToggle) {
+            themeToggle.addEventListener('click', function() {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                updateThemeUI(newTheme);
+            });
+        }
+    </script>
+</body>
+</html>

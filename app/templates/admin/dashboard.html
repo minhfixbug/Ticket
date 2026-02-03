@@ -1,0 +1,4033 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="System Admin Portal - Platform administration and configuration">
+    <title>System Admin Portal - Service Ticket System</title>
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Chart.js for dashboard charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <style>
+        :root {
+            --bs-primary: #2563EB;
+            --bs-primary-hover: #1d4ed8;
+            --bs-primary-light: #dbeafe;
+            --bs-warning: #f59e0b;
+            --bs-info: #06b6d4;
+            --bs-success: #10b981;
+            --bs-danger: #ef4444;
+            --bs-purple: #8b5cf6;
+            --bs-orange: #f97316;
+            --bs-dark: #1e293b;
+            --bs-gray-100: #f8fafc;
+            --bs-gray-200: #e2e8f0;
+            --bs-gray-300: #cbd5e1;
+            --bs-gray-400: #94a3b8;
+            --bs-gray-500: #64748b;
+            --bs-gray-600: #475569;
+            --bs-gray-700: #334155;
+            --bs-gray-800: #1e293b;
+            --bs-gray-900: #0f172a;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-nav: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --border-color: #e2e8f0;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0f1115;
+            --bg-card: #1a1d23;
+            --bg-nav: #1a1d23;
+            --text-primary: #f8f9fa;
+            --text-secondary: #adb5bd;
+            --text-muted: #6c757d;
+            --border-color: transparent;
+            --shadow-color: rgba(0, 0, 0, 0.4);
+            --bs-dropdown-divider-bg: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Remove ALL borders in dark mode - universal rule */
+        [data-theme="dark"] *,
+        [data-theme="dark"] *::before,
+        [data-theme="dark"] *::after {
+            border: none !important;
+            border-color: transparent !important;
+            border-width: 0 !important;
+            border-style: none !important;
+        }
+
+        /* Exception: dropdown-divider needs border in dark mode */
+        [data-theme="dark"] .dropdown-divider {
+            border-top: 1px solid var(--bs-dropdown-divider-bg) !important;
+        }
+
+        /* Add shadows back for visual hierarchy in dark mode */
+        [data-theme="dark"] .navbar {
+            box-shadow: 0 1px 3px var(--shadow-color);
+        }
+
+        [data-theme="dark"] .card,
+        [data-theme="dark"] .stat-card,
+        [data-theme="dark"] .data-table-card {
+            box-shadow: 0 2px 8px var(--shadow-color);
+        }
+
+        /* Table background color in dark mode */
+        [data-theme="dark"] .table,
+        [data-theme="dark"] .table thead th,
+        [data-theme="dark"] .table tbody td {
+            background-color: #1a1d23 !important;
+        }
+
+        [data-theme="dark"] .table tbody tr:hover {
+            background-color: #252a33 !important;
+        }
+
+        [data-theme="dark"] .notification-menu,
+        [data-theme="dark"] .dropdown-menu,
+        [data-theme="dark"] .modal-content {
+            box-shadow: 0 10px 40px var(--shadow-color);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Skip Link */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--bs-primary);
+            color: white;
+            padding: 8px 16px;
+            z-index: 9999;
+            text-decoration: none;
+        }
+
+        .skip-link:focus {
+            top: 0;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: var(--bg-nav);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.75rem 0;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+        }
+
+        .navbar-brand-text {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--text-primary);
+        }
+
+        .navbar-brand-badge {
+            background: var(--bs-primary);
+            color: white;
+            font-size: 0.65rem;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            font-weight: 500;
+            padding: 0.5rem 1rem !important;
+            transition: color 0.2s ease;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .nav-link:hover {
+            color: var(--bs-primary);
+        }
+
+        .nav-link.active {
+            color: var(--bs-primary);
+            background-color: var(--bs-primary-light);
+            border-radius: 6px;
+        }
+
+        /* User Dropdown */
+        .user-dropdown {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .user-dropdown:hover {
+            background-color: var(--border-color);
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .user-info {
+            text-align: left;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 1.5rem;
+            min-height: calc(100vh - 60px);
+        }
+
+        .page-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .page-title {
+            font-weight: 700;
+            font-size: 1.75rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Stat Cards */
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 1.25rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow-color);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .stat-icon.primary {
+            background: linear-gradient(135deg, var(--bs-primary) 0%, #3b82f6 100%);
+            color: white;
+        }
+
+        .stat-icon.success {
+            background: linear-gradient(135deg, var(--bs-success) 0%, #10b981 100%);
+            color: white;
+        }
+
+        .stat-icon.warning {
+            background: linear-gradient(135deg, var(--bs-warning) 0%, #f59e0b 100%);
+            color: white;
+        }
+
+        .stat-icon.info {
+            background: linear-gradient(135deg, var(--bs-info) 0%, #06b6d4 100%);
+            color: white;
+        }
+
+        .stat-icon.danger {
+            background: linear-gradient(135deg, var(--bs-danger) 0%, #ef4444 100%);
+            color: white;
+        }
+
+        .stat-icon.purple {
+            background: linear-gradient(135deg, var(--bs-purple) 0%, #8b5cf6 100%);
+            color: white;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .stat-change {
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+        }
+
+        .stat-change.positive {
+            color: var(--bs-success);
+        }
+
+        .stat-change.negative {
+            color: var(--bs-danger);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px var(--shadow-color);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card-body {
+            padding: 1.25rem;
+        }
+
+        /* Data Tables */
+        .data-table-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px var(--shadow-color);
+            overflow: hidden;
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background: var(--bs-gray-100);
+            border-bottom: 2px solid var(--border-color);
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 0.875rem 1rem;
+        }
+
+        .table tbody tr {
+            transition: background-color 0.15s ease;
+        }
+
+        .table tbody tr:hover {
+            background-color: var(--bs-gray-100);
+        }
+
+        .table tbody td {
+            padding: 0.875rem 1rem;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            vertical-align: middle;
+        }
+
+        /* Badges */
+        .badge {
+            font-weight: 500;
+            padding: 0.35rem 0.65rem;
+            font-size: 0.7rem;
+        }
+
+        .badge-role-customer {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-role-technician {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-role-service_manager {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-role-system_admin {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .badge-active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-suspended {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        /* Service Type Badges */
+        .badge-software {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-hardware {
+            background: #fce7f3;
+            color: #9d174d;
+        }
+
+        /* Priority Badges */
+        .badge-priority-critical {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-priority-high {
+            background: #fed7aa;
+            color: #9a3412;
+        }
+
+        .badge-priority-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-priority-low {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        /* Status Badges */
+        .badge-status-new {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-status-assigned {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .badge-status-in_progress {
+            background: #fed7aa;
+            color: #9a3412;
+        }
+
+        .badge-status-on_hold {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-status-pending_signoff {
+            background: #e9d5ff;
+            color: #6b21a8;
+        }
+
+        .badge-status-closed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-status-canceled {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        /* Action Buttons */
+        .btn-action {
+            padding: 0.35rem 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .btn-view {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .btn-view:hover {
+            background: #bfdbfe;
+        }
+
+        .btn-edit {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .btn-edit:hover {
+            background: #fde68a;
+        }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .btn-delete:hover {
+            background: #fecaca;
+        }
+
+        .btn-suspend {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .btn-suspend:hover {
+            background: #fde68a;
+        }
+
+        .btn-activate {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .btn-activate:hover {
+            background: #a7f3d0;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .filter-select {
+            padding: 0.5rem 2rem 0.5rem 0.75rem;
+            font-size: 0.875rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.5rem center;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.5rem 0.75rem 0.5rem 2.25rem;
+            font-size: 0.875rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--bs-primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        /* Audit Log Timeline */
+        .audit-timeline {
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .audit-timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border-color);
+        }
+
+        .audit-item {
+            position: relative;
+            padding-bottom: 1.25rem;
+        }
+
+        .audit-item::before {
+            content: '';
+            position: absolute;
+            left: -1.5rem;
+            top: 0.25rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--bs-primary);
+            border: 2px solid var(--bg-card);
+        }
+
+        .audit-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .audit-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .audit-action {
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .audit-details {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Notification Bell */
+        .notification-bell {
+            position: relative;
+            padding: 0.5rem;
+            margin-right: 0.25rem;
+            background: none;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            color: var(--text-secondary);
+        }
+
+        .notification-bell:hover {
+            background-color: var(--border-color);
+        }
+
+        .notification-bell svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background-color: var(--bs-danger);
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 700;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+        }
+
+        /* Notification Dropdown */
+        .notification-dropdown {
+            position: relative;
+        }
+
+        .notification-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 380px;
+            max-width: 90vw;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 10px 40px var(--shadow-color);
+            margin-top: 0.5rem;
+            display: none;
+            z-index: 1050;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .notification-menu.show {
+            display: block;
+        }
+
+        .notification-menu-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            font-size: 0.9375rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notification-menu-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            padding: 0.875rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .notification-item:hover {
+            background-color: var(--bs-gray-100);
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        .notification-item.unread {
+            background-color: #f0f7ff;
+        }
+
+        .notification-item.unread:hover {
+            background-color: #e0efff;
+        }
+
+        .notification-title {
+            font-weight: 500;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .notification-message {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.375rem;
+        }
+
+        .notification-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Dark theme notification text colors - better readability */
+        [data-theme="dark"] .notification-title {
+            color: #e2e8f0 !important;
+        }
+
+        [data-theme="dark"] .notification-message {
+            color: #cbd5e1 !important;
+        }
+
+        [data-theme="dark"] .notification-time {
+            color: #94a3b8 !important;
+        }
+
+        /* Dark theme notification item background */
+        [data-theme="dark"] .notification-item {
+            background-color: #0f284b !important;
+        }
+
+        [data-theme="dark"] .notification-item:hover {
+            background-color: #1a3a5c !important;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1050;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-weight: 600;
+            font-size: 1.125rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .modal-body {
+            padding: 1.25rem;
+        }
+
+        .modal-footer {
+            padding: 1rem 1.25rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        /* Forms */
+        .form-label {
+            font-weight: 500;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control,
+        .form-select {
+            padding: 0.625rem 0.75rem;
+            font-size: 0.875rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--bs-primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn-primary {
+            background: var(--bs-primary);
+            color: white;
+            padding: 0.625rem 1.25rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--bs-primary-hover);
+        }
+
+        .btn-secondary {
+            background: var(--bs-gray-200);
+            color: var(--text-primary);
+            padding: 0.625rem 1.25rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background: var(--bs-gray-300);
+        }
+
+        /* Settings Section */
+        .settings-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .settings-title {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+        }
+
+        .settings-item-label {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .settings-item-name {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .settings-item-description {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--bs-gray-300);
+            transition: 0.3s;
+            border-radius: 26px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        .toggle-switch input:checked+.toggle-slider {
+            background-color: var(--bs-primary);
+        }
+
+        .toggle-switch input:checked+.toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1rem;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .stat-card {
+                margin-bottom: 1rem;
+            }
+
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-box {
+                min-width: 100%;
+            }
+        }
+
+        /* ============ Company Dashboard Modal ============ */
+        .modal-dashboard {
+            max-width: 900px;
+            width: 95%;
+        }
+
+        .modal-dashboard .modal-body {
+            padding: 0;
+            max-height: calc(90vh - 120px);
+            overflow-y: auto;
+        }
+
+        .company-header {
+            background: linear-gradient(135deg, var(--bs-primary) 0%, #3b82f6 100%);
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .company-header-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .company-logo {
+            width: 64px;
+            height: 64px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--bs-primary);
+        }
+
+        .company-name-section h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .company-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+
+        .company-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .company-status-badge {
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .company-status-badge.active {
+            background: rgba(16, 185, 129, 0.2);
+            color: #a7f3d0;
+        }
+
+        .company-status-badge.suspended {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fecaca;
+        }
+
+        .dashboard-content {
+            padding: 1.5rem;
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .dashboard-stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            cursor: pointer;
+        }
+
+        .dashboard-stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow-color);
+        }
+
+        .dashboard-stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .dashboard-stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .dashboard-stat-card.primary .dashboard-stat-value {
+            color: var(--bs-primary);
+        }
+
+        .dashboard-stat-card.success .dashboard-stat-value {
+            color: var(--bs-success);
+        }
+
+        .dashboard-stat-card.warning .dashboard-stat-value {
+            color: var(--bs-warning);
+        }
+
+        .dashboard-stat-card.info .dashboard-stat-value {
+            color: var(--bs-info);
+        }
+
+        .dashboard-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .dashboard-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .dashboard-section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dashboard-section-title svg {
+            color: var(--text-muted);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .dashboard-chart-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1rem;
+            height: 220px;
+        }
+
+        .dashboard-users-table {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .dashboard-users-table .table {
+            margin-bottom: 0;
+            font-size: 0.8125rem;
+        }
+
+        .dashboard-users-table .table thead th {
+            background: var(--bs-gray-100);
+            padding: 0.625rem 0.75rem;
+            font-size: 0.6875rem;
+        }
+
+        .dashboard-users-table .table tbody td {
+            padding: 0.625rem 0.75rem;
+        }
+
+        .user-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .user-mini-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.625rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .user-mini-avatar.customer {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        }
+
+        .user-mini-avatar.technician {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .user-mini-avatar.service_manager {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .activity-timeline {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1rem;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 0.75rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .activity-item:first-child {
+            padding-top: 0;
+        }
+
+        .activity-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .activity-icon.ticket {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .activity-icon.user {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .activity-icon.status {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .activity-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .activity-text {
+            font-size: 0.8125rem;
+            color: var(--text-primary);
+            margin-bottom: 0.125rem;
+        }
+
+        .activity-time {
+            font-size: 0.6875rem;
+            color: var(--text-muted);
+        }
+
+        .contact-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .contact-info-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: var(--bs-gray-100);
+            border-radius: 8px;
+        }
+
+        [data-theme="dark"] .contact-info-item {
+            background: #252a33;
+        }
+
+        .contact-info-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bs-primary);
+            color: white;
+        }
+
+        .contact-info-label {
+            font-size: 0.6875rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .contact-info-value {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .modal-dashboard-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .contact-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .company-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+
+        /* Powered By Footer */
+        .powered-by-footer {
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .powered-by-footer img {
+            height: 28px;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .powered-by-footer img:hover {
+            opacity: 1;
+        }
+
+        .powered-by-text {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container-fluid px-4">
+            <div class="d-flex align-items-center justify-content-between w-100">
+                <!-- Logo -->
+                <a class="navbar-brand" href="/admin">
+                    <img src="{{ url_for('static', filename='images/Timpl.png') }}" alt="Timpl Logo" height="36">
+                </a>
+
+                <!-- Nav Links & User -->
+                <div class="d-flex align-items-center gap-3">
+                    <!-- Notification Bell -->
+                    <div class="notification-dropdown">
+                        <button class="notification-bell" id="notificationBell" aria-label="Notifications">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                            </svg>
+                            <span class="notification-badge">5</span>
+                        </button>
+                        <div class="notification-menu" id="notificationMenu">
+                            <div class="notification-menu-header">
+                                <span>Notifications</span>
+                                <a href="#" class="text-primary" style="font-size: 0.8rem;">Mark all read</a>
+                            </div>
+                            <div class="notification-menu-list">
+                                <div class="notification-item unread">
+                                    <div class="notification-title">New Organization Registered</div>
+                                    <div class="notification-message">Acme Corp has joined the platform</div>
+                                    <div class="notification-time">5 minutes ago</div>
+                                </div>
+                                <div class="notification-item unread">
+                                    <div class="notification-title">System Alert</div>
+                                    <div class="notification-message">Database backup completed successfully</div>
+                                    <div class="notification-time">1 hour ago</div>
+                                </div>
+                                <div class="notification-item">
+                                    <div class="notification-title">User Created</div>
+                                    <div class="notification-message">New technician John Smith added</div>
+                                    <div class="notification-time">2 hours ago</div>
+                                </div>
+                                <div class="notification-item">
+                                    <div class="notification-title">Category Updated</div>
+                                    <div class="notification-message">Emergency category priority changed</div>
+                                    <div class="notification-time">Yesterday</div>
+                                </div>
+                                <div class="notification-item">
+                                    <div class="notification-title">Settings Changed</div>
+                                    <div class="notification-message">Polling interval updated to 30s</div>
+                                    <div class="notification-time">Yesterday</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- User Menu -->
+                    <div class="dropdown">
+                        <div class="user-dropdown" data-bs-toggle="dropdown" tabindex="0" role="button"
+                            aria-haspopup="true" aria-expanded="false">
+                            <div class="user-avatar">{{ current_user.full_name[:2].upper() if current_user.full_name
+                                else 'SA' }}</div>
+                            <div class="user-info d-none d-md-block">
+                                <div class="user-name">{{ current_user.full_name }}</div>
+                                <div class="user-role">Administrator</div>
+                            </div>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
+                        </div>
+                        <ul class="dropdown-menu dropdown-menu-end shadow">
+                            <li><a class="dropdown-item" href="/profile">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" class="me-2">
+                                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                                        <circle cx="12" cy="7" r="4" />
+                                    </svg>
+                                    My Profile
+                                </a></li>
+                            <li><a class="dropdown-item" href="/settings">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" class="me-2">
+                                        <path
+                                            d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+                                        <circle cx="12" cy="12" r="3" />
+                                    </svg>
+                                    Settings
+                                </a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li>
+                                <button class="dropdown-item d-flex align-items-center gap-2" id="theme-toggle"
+                                    type="button">
+                                    <svg id="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                        class="me-2" style="display: none;">
+                                        <circle cx="12" cy="12" r="5" />
+                                        <line x1="12" y1="1" x2="12" y2="3" />
+                                        <line x1="12" y1="21" x2="12" y2="23" />
+                                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                                        <line x1="1" y1="12" x2="3" y2="12" />
+                                        <line x1="21" y1="12" x2="23" y2="12" />
+                                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                                    </svg>
+                                    <svg id="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                        class="me-2">
+                                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                                    </svg>
+                                    <span id="theme-text">Dark Mode</span>
+                                </button>
+                            </li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" class="me-2">
+                                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                        <polyline points="16 17 21 12 16 7" />
+                                        <line x1="21" x2="9" y1="12" y2="12" />
+                                    </svg>
+                                    Sign Out
+                                </a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button class="navbar-toggler d-lg-none border-0" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#mobileMenu" aria-controls="mobileMenu" aria-expanded="false"
+                        aria-label="Toggle navigation">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div class="collapse navbar-collapse d-lg-none mt-3" id="mobileMenu">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" data-page="dashboard">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="companies">Companies</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="users">Users</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="categories">Categories</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/manager/tickets">All Tickets</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="settings">Settings</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="audit">Audit Log</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
+
+        <!-- DASHBOARD PAGE -->
+        <div id="page-dashboard" class="page-section">
+            <div class="page-header">
+                <h1 class="page-title">Dashboard</h1>
+                <p class="page-subtitle">System-wide overview and metrics</p>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="row g-4 mb-4">
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="stat-card">
+                        <div class="stat-icon primary">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                <circle cx="9" cy="7" r="4" />
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                            </svg>
+                        </div>
+                        <div class="stat-value">24</div>
+                        <div class="stat-label">Companies</div>
+                        <div class="stat-change positive">+3 this month</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="stat-card">
+                        <div class="stat-icon success">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                <circle cx="8.5" cy="7" r="4" />
+                                <line x1="20" y1="8" x2="20" y2="14" />
+                                <line x1="23" y1="11" x2="17" y2="11" />
+                            </svg>
+                        </div>
+                        <div class="stat-value">156</div>
+                        <div class="stat-label">Total Users</div>
+                        <div class="stat-change positive">+12 this week</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="stat-card">
+                        <div class="stat-icon warning">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+                                <polyline points="14 2 14 8 20 8" />
+                            </svg>
+                        </div>
+                        <div class="stat-value">47</div>
+                        <div class="stat-label">Active Tickets</div>
+                        <div class="stat-change negative">-5 from yesterday</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="stat-card">
+                        <div class="stat-icon info">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                                <line x1="16" y1="2" x2="16" y2="6" />
+                                <line x1="8" y1="2" x2="8" y2="6" />
+                                <line x1="3" y1="10" x2="21" y2="10" />
+                            </svg>
+                        </div>
+                        <div class="stat-value">8</div>
+                        <div class="stat-label">Tickets Today</div>
+                        <div class="stat-change positive">+2 vs avg</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="stat-card">
+                        <div class="stat-icon danger">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path
+                                    d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                                <line x1="12" y1="9" x2="12" y2="13" />
+                                <line x1="12" y1="17" x2="12.01" y2="17" />
+                            </svg>
+                        </div>
+                        <div class="stat-value">3</div>
+                        <div class="stat-label">Critical</div>
+                        <div class="stat-change">Needs attention</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="stat-card">
+                        <div class="stat-icon purple">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                                <polyline points="22 4 12 14.01 9 11.01" />
+                            </svg>
+                        </div>
+                        <div class="stat-value">1,234</div>
+                        <div class="stat-label">Total Closed</div>
+                        <div class="stat-change positive">98% SLA met</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-8">
+                    <div class="card" style="height: 300.59px;">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span>Tickets by Status</span>
+                            <select class="filter-select"
+                                style="padding: 0.25rem 2rem 0.25rem 0.5rem; font-size: 0.8rem;">
+                                <option>Last 7 days</option>
+                                <option>Last 30 days</option>
+                                <option>Last 90 days</option>
+                            </select>
+                        </div>
+                        <div class="card-body" style="height: calc(100% - 57px);">
+                            <canvas id="statusChart" height="120"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header">Tickets by Priority</div>
+                        <div class="card-body">
+                            <canvas id="priorityChart" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Audit Activity -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span>Recent Audit Activity</span>
+                            <a href="#" data-page="audit" class="text-primary" style="font-size: 0.875rem;">View All</a>
+                        </div>
+                        <div class="card-body">
+                            <div class="audit-timeline" id="auditTimeline">
+                                <!-- Populated by loadAuditLogs() -->
+                                <div class="p-3 text-center text-muted">Loading audit activity...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ORGANIZATIONS PAGE -->
+        <div id="page-companies" class="page-section" style="display: none;">
+            <div class="page-header d-flex justify-content-between align-items-start">
+                <div>
+                    <h1 class="page-title">Companies</h1>
+                    <p class="page-subtitle">Manage all companies on the platform</p>
+                </div>
+                <button class="btn-primary" onclick="showCreateOrgModal()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" class="me-1">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    New Organization
+                </button>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <label class="filter-label">Status:</label>
+                    <select class="filter-select" id="orgStatusFilter">
+                        <option value="">All</option>
+                        <option value="active">Active</option>
+                        <option value="suspended">Suspended</option>
+                    </select>
+                </div>
+                <div class="search-box">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.35-4.35" />
+                    </svg>
+                    <input type="text" placeholder="Search companies..." id="orgSearch">
+                </div>
+            </div>
+
+            <!-- Companies Table -->
+            <div class="data-table-card">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Service Type</th>
+                                <th>Contact</th>
+                                <th>Users</th>
+                                <th>Tickets</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="companiesTableBody">
+                            <tr>
+                                <td>#1</td>
+                                <td><strong>Acme Corporation</strong></td>
+                                <td><span class="badge badge-software">Software</span></td>
+                                <td>contact@acme.com</td>
+                                <td>12</td>
+                                <td>45</td>
+                                <td><span class="badge badge-active">Active</span></td>
+                                <td>Jan 15, 2026</td>
+                                <td>
+                                    <button class="btn-action btn-view" title="View"
+                                        onclick="showCompanyDashboard(1)"><svg xmlns="http://www.w3.org/2000/svg"
+                                            width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2">
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                            <circle cx="12" cy="12" r="3" />
+                                        </svg></button>
+                                    <button class="btn-action btn-edit" title="Edit"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                        </svg></button>
+                                    <button class="btn-action btn-suspend" title="Suspend"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <circle cx="12" cy="12" r="10" />
+                                            <line x1="10" x2="14" y1="15" y2="15" />
+                                        </svg></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#2</td>
+                                <td><strong>Tech Solutions Inc</strong></td>
+                                <td><span class="badge badge-hardware">Hardware</span></td>
+                                <td>info@techsol.com</td>
+                                <td>8</td>
+                                <td>32</td>
+                                <td><span class="badge badge-active">Active</span></td>
+                                <td>Jan 10, 2026</td>
+                                <td>
+                                    <button class="btn-action btn-view" title="View"
+                                        onclick="showCompanyDashboard(2)"><svg xmlns="http://www.w3.org/2000/svg"
+                                            width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2">
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                            <circle cx="12" cy="12" r="3" />
+                                        </svg></button>
+                                    <button class="btn-action btn-edit" title="Edit"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                        </svg></button>
+                                    <button class="btn-action btn-suspend" title="Suspend"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <circle cx="12" cy="12" r="10" />
+                                            <line x1="10" x2="14" y1="15" y2="15" />
+                                        </svg></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#3</td>
+                                <td><strong>Global Services Ltd</strong></td>
+                                <td><span class="badge badge-software">Software</span></td>
+                                <td>admin@globalsvc.com</td>
+                                <td>15</td>
+                                <td>67</td>
+                                <td><span class="badge badge-suspended">Suspended</span></td>
+                                <td>Jan 5, 2026</td>
+                                <td>
+                                    <button class="btn-action btn-view" title="View"
+                                        onclick="showCompanyDashboard(3)"><svg xmlns="http://www.w3.org/2000/svg"
+                                            width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2">
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                            <circle cx="12" cy="12" r="3" />
+                                        </svg></button>
+                                    <button class="btn-action btn-edit" title="Edit"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                        </svg></button>
+                                    <button class="btn-action btn-activate" title="Activate"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                                            <polyline points="22 4 12 14.01 9 11.01" />
+                                        </svg></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- USERS PAGE -->
+        <div id="page-users" class="page-section" style="display: none;">
+            <div class="page-header d-flex justify-content-between align-items-start">
+                <div>
+                    <h1 class="page-title">Users</h1>
+                    <p class="page-subtitle">Manage all users across companies</p>
+                </div>
+                <button class="btn-primary" onclick="showCreateUserModal()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" class="me-1">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    New User
+                </button>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <label class="filter-label">Organization:</label>
+                    <select class="filter-select" id="userOrgFilter">
+                        <option value="">All Companies</option>
+                        <option value="1">Acme Corporation</option>
+                        <option value="2">Tech Solutions Inc</option>
+                        <option value="3">Global Services Ltd</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Role:</label>
+                    <select class="filter-select" id="userRoleFilter">
+                        <option value="">All Roles</option>
+                        <option value="customer">Customer</option>
+                        <option value="technician">Technician</option>
+                        <option value="service_manager">Service Manager</option>
+                        <option value="system_admin">System Admin</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Status:</label>
+                    <select class="filter-select" id="userStatusFilter">
+                        <option value="">All</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+                <div class="search-box">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.35-4.35" />
+                    </svg>
+                    <input type="text" placeholder="Search users..." id="userSearch">
+                </div>
+            </div>
+
+            <!-- Users Table -->
+            <div class="data-table-card">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Company</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <tr>
+                                <td>#1</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="user-avatar" style="width: 28px; height: 28px; font-size: 0.7rem;">
+                                            JD</div>
+                                        <strong>John Doe</strong>
+                                    </div>
+                                </td>
+                                <td>john.doe@acme.com</td>
+                                <td>Acme Corporation</td>
+                                <td><span class="badge badge-role-service_manager">Service Manager</span></td>
+                                <td><span class="badge badge-active">Active</span></td>
+                                <td>Jan 15, 2026</td>
+                                <td>
+                                    <button class="btn-action btn-view" title="View"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                            <circle cx="12" cy="12" r="3" />
+                                        </svg></button>
+                                    <button class="btn-action btn-edit" title="Edit"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                        </svg></button>
+                                    <button class="btn-action btn-delete" title="Delete"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M3 6h18" />
+                                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                        </svg></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#2</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="user-avatar" style="width: 28px; height: 28px; font-size: 0.7rem;">
+                                            JS</div>
+                                        <strong>Jane Smith</strong>
+                                    </div>
+                                </td>
+                                <td>jane.smith@techsol.com</td>
+                                <td>Tech Solutions Inc</td>
+                                <td><span class="badge badge-role-technician">Technician</span></td>
+                                <td><span class="badge badge-active">Active</span></td>
+                                <td>Jan 12, 2026</td>
+                                <td>
+                                    <button class="btn-action btn-view" title="View"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                            <circle cx="12" cy="12" r="3" />
+                                        </svg></button>
+                                    <button class="btn-action btn-edit" title="Edit"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                        </svg></button>
+                                    <button class="btn-action btn-delete" title="Delete"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M3 6h18" />
+                                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                        </svg></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#3</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="user-avatar" style="width: 28px; height: 28px; font-size: 0.7rem;">
+                                            SA</div>
+                                        <strong>System Admin</strong>
+                                    </div>
+                                </td>
+                                <td>admin@ticketsystem.com</td>
+                                <td>—</td>
+                                <td><span class="badge badge-role-system_admin">System Admin</span></td>
+                                <td><span class="badge badge-active">Active</span></td>
+                                <td>Jan 1, 2026</td>
+                                <td>
+                                    <button class="btn-action btn-view" title="View"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                            <circle cx="12" cy="12" r="3" />
+                                        </svg></button>
+                                    <button class="btn-action btn-edit" title="Edit"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                        </svg></button>
+                                    <button class="btn-action btn-delete disabled" title="Cannot delete"
+                                        style="opacity: 0.5; cursor: not-allowed;"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M3 6h18" />
+                                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                        </svg></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- CATEGORIES PAGE -->
+        <div id="page-categories" class="page-section" style="display: none;">
+            <div class="page-header d-flex justify-content-between align-items-start">
+                <div>
+                    <h1 class="page-title">Categories</h1>
+                    <p class="page-subtitle">Manage ticket categories and default priorities</p>
+                </div>
+                <button class="btn-primary" onclick="showCreateCategoryModal()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" class="me-1">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    New Category
+                </button>
+            </div>
+
+            <!-- Categories Table -->
+            <div class="data-table-card">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Sort</th>
+                                <th>Name</th>
+                                <th>Description</th>
+                                <th>Default Priority</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td><strong>Emergency</strong></td>
+                                <td>Critical system failure requiring immediate attention</td>
+                                <td><span class="badge badge-priority-critical">Critical</span></td>
+                                <td><span class="badge badge-active">Active</span></td>
+                                <td>
+                                    <button class="btn-action btn-edit" title="Edit"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                        </svg></button>
+                                    <button class="btn-action btn-delete" title="Delete"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M3 6h18" />
+                                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                        </svg></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td><strong>Equipment Failure</strong></td>
+                                <td>Non-critical equipment malfunction</td>
+                                <td><span class="badge badge-priority-high">High</span></td>
+                                <td><span class="badge badge-active">Active</span></td>
+                                <td>
+                                    <button class="btn-action btn-edit" title="Edit"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                        </svg></button>
+                                    <button class="btn-action btn-delete" title="Delete"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M3 6h18" />
+                                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                        </svg></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td><strong>Maintenance</strong></td>
+                                <td>Scheduled or preventive maintenance</td>
+                                <td><span class="badge badge-priority-medium">Medium</span></td>
+                                <td><span class="badge badge-active">Active</span></td>
+                                <td>
+                                    <button class="btn-action btn-edit" title="Edit"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                        </svg></button>
+                                    <button class="btn-action btn-delete" title="Delete"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M3 6h18" />
+                                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                        </svg></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>4</td>
+                                <td><strong>Installation</strong></td>
+                                <td>New equipment or system installation</td>
+                                <td><span class="badge badge-priority-medium">Medium</span></td>
+                                <td><span class="badge badge-active">Active</span></td>
+                                <td>
+                                    <button class="btn-action btn-edit" title="Edit"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                        </svg></button>
+                                    <button class="btn-action btn-delete" title="Delete"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M3 6h18" />
+                                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                        </svg></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>5</td>
+                                <td><strong>Inspection</strong></td>
+                                <td>Routine inspection or audit</td>
+                                <td><span class="badge badge-priority-low">Low</span></td>
+                                <td><span class="badge badge-active">Active</span></td>
+                                <td>
+                                    <button class="btn-action btn-edit" title="Edit"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                        </svg></button>
+                                    <button class="btn-action btn-delete" title="Delete"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M3 6h18" />
+                                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                        </svg></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>6</td>
+                                <td><strong>Consultation</strong></td>
+                                <td>Technical advice or consultation</td>
+                                <td><span class="badge badge-priority-low">Low</span></td>
+                                <td><span class="badge badge-active">Active</span></td>
+                                <td>
+                                    <button class="btn-action btn-edit" title="Edit"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                        </svg></button>
+                                    <button class="btn-action btn-delete" title="Delete"><svg
+                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M3 6h18" />
+                                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                        </svg></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SETTINGS PAGE -->
+        <div id="page-settings" class="page-section" style="display: none;">
+            <div class="page-header">
+                <h1 class="page-title">Settings</h1>
+                <p class="page-subtitle">Configure system-wide settings</p>
+            </div>
+
+            <!-- Notification Settings -->
+            <div class="settings-section">
+                <div class="settings-title">Notification Settings</div>
+
+                <div class="settings-item">
+                    <div class="settings-item-label">
+                        <span class="settings-item-name">Polling Interval</span>
+                        <span class="settings-item-description">How often (in seconds) the dashboard checks for new
+                            notifications</span>
+                    </div>
+                    <select class="filter-select" id="pollingInterval">
+                        <option value="15">15 seconds</option>
+                        <option value="30" selected>30 seconds</option>
+                        <option value="60">1 minute</option>
+                        <option value="120">2 minutes</option>
+                    </select>
+                </div>
+
+                <div class="settings-item">
+                    <div class="settings-item-label">
+                        <span class="settings-item-name">Email Notifications</span>
+                        <span class="settings-item-description">Send email notifications for ticket updates (Phase
+                            2)</span>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="emailEnabled">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="settings-item">
+                    <div class="settings-item-label">
+                        <span class="settings-item-name">Email From Address</span>
+                        <span class="settings-item-description">Sender email for notification emails</span>
+                    </div>
+                    <input type="email" class="form-control" style="width: 250px;"
+                        placeholder="noreply@ticketsystem.com" id="emailFrom">
+                </div>
+            </div>
+
+            <!-- SLA Settings -->
+            <div class="settings-section">
+                <div class="settings-title">SLA Thresholds</div>
+
+                <div class="settings-item">
+                    <div class="settings-item-label">
+                        <span class="settings-item-name">SLA Warning Hours</span>
+                        <span class="settings-item-description">Hours before SLA breach to send warning
+                            notification</span>
+                    </div>
+                    <select class="filter-select" id="slaWarning">
+                        <option value="1">1 hour</option>
+                        <option value="2" selected>2 hours</option>
+                        <option value="4">4 hours</option>
+                        <option value="8">8 hours</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- System Settings -->
+            <div class="settings-section">
+                <div class="settings-title">System Settings</div>
+
+                <div class="settings-item">
+                    <div class="settings-item-label">
+                        <span class="settings-item-name">Maintenance Mode</span>
+                        <span class="settings-item-description">Temporarily disable access for all users except
+                            admins</span>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="maintenanceMode">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4">
+                <button class="btn-secondary">Cancel</button>
+                <button class="btn-primary" onclick="saveSettings()">Save Settings</button>
+            </div>
+        </div>
+
+        <!-- AUDIT LOG PAGE -->
+        <div id="page-audit" class="page-section" style="display: none;">
+            <div class="page-header">
+                <h1 class="page-title">Audit Log</h1>
+                <p class="page-subtitle">Track all system administration activities</p>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <label class="filter-label">Action:</label>
+                    <select class="filter-select" id="auditActionFilter">
+                        <option value="">All Actions</option>
+                        <option value="user.created">User Created</option>
+                        <option value="user.updated">User Updated</option>
+                        <option value="user.deleted">User Deleted</option>
+                        <option value="org.created">Organization Created</option>
+                        <option value="org.updated">Organization Updated</option>
+                        <option value="org.suspended">Organization Suspended</option>
+                        <option value="category.created">Category Created</option>
+                        <option value="category.updated">Category Updated</option>
+                        <option value="settings.updated">Settings Modified</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Date Range:</label>
+                    <select class="filter-select" id="auditDateFilter">
+                        <option value="">All Time</option>
+                        <option value="today">Today</option>
+                        <option value="week">Last 7 Days</option>
+                        <option value="month" selected>Last 30 Days</option>
+                        <option value="quarter">Last 90 Days</option>
+                    </select>
+                </div>
+                <div class="search-box">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.35-4.35" />
+                    </svg>
+                    <input type="text" placeholder="Search audit log..." id="auditSearch">
+                </div>
+            </div>
+
+            <!-- Audit Timeline -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="audit-timeline" id="auditTimeline">
+                        <!-- BUG-014 FIX: Dynamically loaded from API -->
+                        <div class="text-center py-4">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading audit logs...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Load More -->
+            <div class="text-center mt-4">
+                <button class="btn-secondary" onclick="loadMoreAuditLogs()">Load More</button>
+            </div>
+
+            <!-- Powered By Footer -->
+            <div class="powered-by-footer">
+                <div class="powered-by-text">Powered by</div>
+                <img src="{{ url_for('static', filename='images/Tempust.png') }}" alt="Tempus E&T USA" height="40">
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Create Company Modal -->
+    <div class="modal" id="createOrgModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">New Company</h5>
+                <button class="modal-close" onclick="closeModal('createOrgModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="createOrgForm">
+                    <div class="mb-3">
+                        <label class="form-label">Company Name *</label>
+                        <input type="text" class="form-control" name="name" required placeholder="Acme Corporation">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Service Type *</label>
+                        <select class="form-select" name="service_type" required>
+                            <option value="">Select Service Type</option>
+                            <option value="software">Software Service</option>
+                            <option value="hardware">Hardware Service</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Address</label>
+                        <textarea class="form-control" name="address" rows="2"
+                            placeholder="123 Business St, City, State, ZIP"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Contact Info</label>
+                        <input type="text" class="form-control" name="contact_info"
+                            placeholder="Phone: +1-234-567-8900, Email: contact@example.com">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('createOrgModal')">Cancel</button>
+                <button class="btn-primary" onclick="createOrganization()">Create Company</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create User Modal -->
+    <div class="modal" id="createUserModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">New User</h5>
+                <button class="modal-close" onclick="closeModal('createUserModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="createUserForm">
+                    <div class="mb-3">
+                        <label class="form-label">Full Name *</label>
+                        <input type="text" class="form-control" name="full_name" required placeholder="John Doe">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email *</label>
+                        <input type="email" class="form-control" name="email" required
+                            placeholder="john.doe@example.com">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password *</label>
+                        <input type="password" class="form-control" name="password" required
+                            placeholder="Minimum 8 characters">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Company *</label>
+                        <select class="form-select" name="company_id" required>
+                            <option value="">Select Company</option>
+                            <option value="1">Acme Corporation</option>
+                            <option value="2">Tech Solutions Inc</option>
+                            <option value="3">Global Services Ltd</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Role *</label>
+                        <select class="form-select" name="role" required>
+                            <option value="">Select Role</option>
+                            <option value="customer">Customer</option>
+                            <option value="technician">Technician</option>
+                            <option value="service_manager">Service Manager</option>
+                            <option value="system_admin">System Admin</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+                        <input type="tel" class="form-control" name="phone" placeholder="+1-234-567-8900">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('createUserModal')">Cancel</button>
+                <button class="btn-primary" onclick="createUser()">Create User</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Category Modal -->
+    <div class="modal" id="createCategoryModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">New Category</h5>
+                <button class="modal-close" onclick="closeModal('createCategoryModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="createCategoryForm">
+                    <div class="mb-3">
+                        <label class="form-label">Category Name *</label>
+                        <input type="text" class="form-control" name="name" required placeholder="Emergency">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" name="description" rows="2"
+                            placeholder="Brief description of this category"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Default Priority *</label>
+                        <select class="form-select" name="priority_default" required>
+                            <option value="">Select Priority</option>
+                            <option value="critical">Critical</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Sort Order</label>
+                        <input type="number" class="form-control" name="sort_order" value="0" min="0">
+                        <small class="text-muted">Lower numbers appear first in lists</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('createCategoryModal')">Cancel</button>
+                <button class="btn-primary" onclick="createCategory()">Create Category</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Company Dashboard Modal -->
+    <div class="modal" id="companyDashboardModal">
+        <div class="modal-content modal-dashboard">
+            <!-- Company Header -->
+            <div class="company-header">
+                <div class="company-header-info">
+                    <div class="company-logo" id="companyLogo">AC</div>
+                    <div class="company-name-section">
+                        <h2 id="companyNameTitle">Acme Corporation</h2>
+                        <div class="company-meta">
+                            <span class="company-meta-item">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect width="20" height="14" x="2" y="5" rx="2" />
+                                    <line x1="2" x2="22" y1="10" y2="10" />
+                                </svg>
+                                <span id="companyServiceType">Software</span>
+                            </span>
+                            <span class="company-meta-item">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M8 2v4" />
+                                    <path d="M16 2v4" />
+                                    <rect width="18" height="18" x="3" y="4" rx="2" />
+                                    <path d="M3 10h18" />
+                                </svg>
+                                <span id="companyCreatedDate">Member since Jan 2026</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <span class="company-status-badge active" id="companyStatusBadge">Active</span>
+                </div>
+            </div>
+
+            <div class="modal-body">
+                <div class="dashboard-content">
+                    <!-- Stats Row -->
+                    <div class="dashboard-stats">
+                        <div class="dashboard-stat-card primary">
+                            <div class="dashboard-stat-value" id="statTotalUsers">12</div>
+                            <div class="dashboard-stat-label">Total Users</div>
+                        </div>
+                        <div class="dashboard-stat-card info">
+                            <div class="dashboard-stat-value" id="statTotalTickets">45</div>
+                            <div class="dashboard-stat-label">Total Tickets</div>
+                        </div>
+                        <div class="dashboard-stat-card warning">
+                            <div class="dashboard-stat-value" id="statOpenTickets">8</div>
+                            <div class="dashboard-stat-label">Open Tickets</div>
+                        </div>
+                        <div class="dashboard-stat-card success">
+                            <div class="dashboard-stat-value" id="statResolutionRate">92%</div>
+                            <div class="dashboard-stat-label">Resolution Rate</div>
+                        </div>
+                    </div>
+
+                    <!-- Contact Information -->
+                    <div class="dashboard-section">
+                        <div class="dashboard-section-header">
+                            <h3 class="dashboard-section-title">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M17 18a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2" />
+                                    <rect width="18" height="18" x="3" y="4" rx="2" />
+                                    <circle cx="12" cy="10" r="2" />
+                                    <line x1="8" x2="8" y1="2" y2="4" />
+                                    <line x1="16" x2="16" y1="2" y2="4" />
+                                </svg>
+                                Contact Information
+                            </h3>
+                        </div>
+                        <div class="contact-info-grid">
+                            <div class="contact-info-item">
+                                <div class="contact-info-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect width="20" height="16" x="2" y="4" rx="2" />
+                                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="contact-info-label">Email</div>
+                                    <div class="contact-info-value" id="companyEmail">contact@acme.com</div>
+                                </div>
+                            </div>
+                            <div class="contact-info-item">
+                                <div class="contact-info-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2">
+                                        <path
+                                            d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="contact-info-label">Phone</div>
+                                    <div class="contact-info-value" id="companyPhone">+1 (555) 123-4567</div>
+                                </div>
+                            </div>
+                            <div class="contact-info-item">
+                                <div class="contact-info-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                                        <circle cx="12" cy="10" r="3" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="contact-info-label">Address</div>
+                                    <div class="contact-info-value" id="companyAddress">123 Business Ave, Suite 100
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="contact-info-item">
+                                <div class="contact-info-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10" />
+                                        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+                                        <path d="M2 12h20" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="contact-info-label">Website</div>
+                                    <div class="contact-info-value" id="companyWebsite">www.acme.com</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grid: Chart + Users -->
+                    <div class="dashboard-grid">
+                        <!-- Tickets Chart -->
+                        <div class="dashboard-section" style="margin-bottom: 0;">
+                            <div class="dashboard-section-header">
+                                <h3 class="dashboard-section-title">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M3 3v18h18" />
+                                        <path d="m19 9-5 5-4-4-3 3" />
+                                    </svg>
+                                    Tickets Overview (Last 6 Months)
+                                </h3>
+                            </div>
+                            <div class="dashboard-chart-container">
+                                <canvas id="companyTicketsChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Users Table -->
+                        <div class="dashboard-section" style="margin-bottom: 0;">
+                            <div class="dashboard-section-header">
+                                <h3 class="dashboard-section-title">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                                        <circle cx="9" cy="7" r="4" />
+                                        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                                    </svg>
+                                    Team Members
+                                </h3>
+                                <a href="#" class="text-primary" style="font-size: 0.75rem;">View All</a>
+                            </div>
+                            <div class="dashboard-users-table">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>User</th>
+                                            <th>Role</th>
+                                            <th>Tickets</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="companyUsersTable">
+                                        <tr>
+                                            <td>
+                                                <div class="user-cell">
+                                                    <div class="user-mini-avatar customer">JD</div>
+                                                    <span>John Doe</span>
+                                                </div>
+                                            </td>
+                                            <td><span class="badge badge-role-customer">Customer</span></td>
+                                            <td>12</td>
+                                            <td><span class="badge badge-active">Active</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="user-cell">
+                                                    <div class="user-mini-avatar customer">JS</div>
+                                                    <span>Jane Smith</span>
+                                                </div>
+                                            </td>
+                                            <td><span class="badge badge-role-customer">Customer</span></td>
+                                            <td>8</td>
+                                            <td><span class="badge badge-active">Active</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="user-cell">
+                                                    <div class="user-mini-avatar technician">MT</div>
+                                                    <span>Mike Tech</span>
+                                                </div>
+                                            </td>
+                                            <td><span class="badge badge-role-technician">Technician</span></td>
+                                            <td>25</td>
+                                            <td><span class="badge badge-active">Active</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="user-cell">
+                                                    <div class="user-mini-avatar service_manager">SM</div>
+                                                    <span>Sarah Manager</span>
+                                                </div>
+                                            </td>
+                                            <td><span class="badge badge-role-service_manager">Manager</span></td>
+                                            <td>-</td>
+                                            <td><span class="badge badge-active">Active</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="dashboard-section" style="margin-bottom: 0;">
+                        <div class="dashboard-section-header">
+                            <h3 class="dashboard-section-title">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 20h9" />
+                                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                                </svg>
+                                Recent Activity
+                            </h3>
+                        </div>
+                        <div class="activity-timeline" id="companyActivityTimeline">
+                            <div class="activity-item">
+                                <div class="activity-icon ticket">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M15 5v2" />
+                                        <path d="M15 11v2" />
+                                        <path d="M15 17v2" />
+                                        <path
+                                            d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" />
+                                    </svg>
+                                </div>
+                                <div class="activity-content">
+                                    <div class="activity-text"><strong>John Doe</strong> created ticket
+                                        <strong>#TKT-0045</strong>
+                                    </div>
+                                    <div class="activity-time">2 hours ago</div>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon status">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                                        <polyline points="22 4 12 14.01 9 11.01" />
+                                    </svg>
+                                </div>
+                                <div class="activity-content">
+                                    <div class="activity-text">Ticket <strong>#TKT-0043</strong> marked as
+                                        <strong>Resolved</strong>
+                                    </div>
+                                    <div class="activity-time">5 hours ago</div>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon user">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                                        <circle cx="9" cy="7" r="4" />
+                                        <line x1="19" x2="19" y1="8" y2="14" />
+                                        <line x1="22" x2="16" y1="11" y2="11" />
+                                    </svg>
+                                </div>
+                                <div class="activity-content">
+                                    <div class="activity-text"><strong>Jane Smith</strong> was added to the company
+                                    </div>
+                                    <div class="activity-time">Yesterday</div>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon ticket">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M15 5v2" />
+                                        <path d="M15 11v2" />
+                                        <path d="M15 17v2" />
+                                        <path
+                                            d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" />
+                                    </svg>
+                                </div>
+                                <div class="activity-content">
+                                    <div class="activity-text"><strong>Mike Tech</strong> assigned to ticket
+                                        <strong>#TKT-0042</strong>
+                                    </div>
+                                    <div class="activity-time">2 days ago</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="modal-dashboard-footer">
+                <div class="footer-actions">
+                    <button class="btn-action btn-edit" onclick="editCompany()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                        </svg>
+                        Edit Company
+                    </button>
+                    <button class="btn-action btn-suspend" id="btnToggleStatus" onclick="toggleCompanyStatus()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="10" x2="14" y1="15" y2="15" />
+                        </svg>
+                        Suspend
+                    </button>
+                </div>
+                <button class="btn-secondary" onclick="closeModal('companyDashboardModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Socket.IO for real-time updates -->
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+    <script>
+        // ============ API INTEGRATION ============
+        let socket = null;
+        let statusChartInstance = null;
+        let priorityChartInstance = null;
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            loadStats();
+            loadCompanies();
+            loadUsers();
+            loadCategories();
+            loadAuditLogs();
+            loadNotifications();
+            initWebSocket();
+        });
+
+        // ============ LOAD DASHBOARD STATS ============
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/admin/stats');
+                if (!response.ok) throw new Error('Failed to load stats');
+                const data = await response.json();
+
+                // Update stat cards - find by traversing stat-card elements
+                const statCards = document.querySelectorAll('#page-dashboard .stat-card');
+                if (statCards.length >= 6) {
+                    // Total Companies
+                    statCards[0].querySelector('.stat-value').textContent = data.companies?.total || 0;
+                    // Active Users
+                    statCards[1].querySelector('.stat-value').textContent = data.users?.total || 0;
+                    // Total Tickets
+                    statCards[2].querySelector('.stat-value').textContent = data.tickets?.total || 0;
+                    // Active Tickets
+                    statCards[3].querySelector('.stat-value').textContent = data.tickets?.active || 0;
+                    // Critical Tickets
+                    statCards[4].querySelector('.stat-value').textContent = data.by_priority?.critical || 0;
+                    // Total Closed
+                    statCards[5].querySelector('.stat-value').textContent = data.tickets?.closed || 0;
+                }
+
+                // Update charts with real data
+                updateStatusChart(data.by_status || {});
+                updatePriorityChart(data.by_priority || {});
+
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        function updateStatusChart(statusData) {
+            const ctx = document.getElementById('statusChart');
+            if (!ctx) return;
+
+            // Destroy existing chart
+            if (statusChartInstance) {
+                statusChartInstance.destroy();
+            }
+
+            const labels = ['New', 'Assigned', 'In Progress', 'On Hold', 'Pending Signoff', 'Closed'];
+            const data = [
+                statusData.new || 0,
+                statusData.assigned || 0,
+                statusData.in_progress || 0,
+                statusData.on_hold || 0,
+                statusData.pending_signoff || 0,
+                statusData.closed || 0
+            ];
+
+            statusChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Tickets',
+                        data: data,
+                        backgroundColor: ['#3b82f6', '#8b5cf6', '#f59e0b', '#fef3c7', '#a855f7', '#10b981'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function updatePriorityChart(priorityData) {
+            const ctx = document.getElementById('priorityChart');
+            if (!ctx) return;
+
+            // Destroy existing chart
+            if (priorityChartInstance) {
+                priorityChartInstance.destroy();
+            }
+
+            priorityChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Critical', 'High', 'Medium', 'Low'],
+                    datasets: [{
+                        data: [
+                            priorityData.critical || 0,
+                            priorityData.high || 0,
+                            priorityData.medium || 0,
+                            priorityData.low || 0
+                        ],
+                        backgroundColor: ['#ef4444', '#f97316', '#f59e0b', '#10b981'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { padding: 15, usePointStyle: true } }
+                    },
+                    cutout: '65%'
+                }
+            });
+        }
+
+        // ============ LOAD AUDIT LOGS (BUG-014 FIX) ============
+        async function loadAuditLogs() {
+            try {
+                const response = await fetch('/api/admin/audit-logs?limit=20');
+                if (!response.ok) throw new Error('Failed to load audit logs');
+                const result = await response.json();
+
+                const timeline = document.getElementById('auditTimeline');
+                if (!timeline) return;
+
+                if (!result.data || result.data.length === 0) {
+                    timeline.innerHTML = '<div class="text-center text-muted py-4">No audit logs found</div>';
+                    return;
+                }
+
+                timeline.innerHTML = result.data.map(log => {
+                    const date = new Date(log.created_at);
+                    const timeStr = date.toLocaleDateString('en-US', {
+                        month: 'short', day: 'numeric', year: 'numeric',
+                        hour: 'numeric', minute: '2-digit'
+                    });
+
+                    // Format action nicely
+                    const actionParts = log.action.split('.');
+                    const actionLabel = actionParts.map(p => p.charAt(0).toUpperCase() + p.slice(1).replace('_', ' ')).join(' - ');
+
+                    // Build details from old/new values
+                    let details = '';
+                    if (log.new_values) {
+                        const changes = Object.entries(log.new_values)
+                            .map(([k, v]) => `${k}: ${v}`)
+                            .join(', ');
+                        details = changes;
+                    }
+                    if (log.note) {
+                        details = log.note + (details ? '<br>' + details : '');
+                    }
+
+                    return `
+                        <div class="audit-item">
+                            <div class="audit-time">${escapeHtml(timeStr)}</div>
+                            <div class="audit-action">${escapeHtml(actionLabel)}</div>
+                            <div class="audit-details">
+                                <strong>${escapeHtml(log.actor_name || 'System')}</strong> 
+                                ${log.target_type ? `on ${escapeHtml(log.target_type)} #${log.target_id}` : ''}
+                                ${details ? '<br>' + escapeHtml(details) : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Error loading audit logs:', error);
+                const timeline = document.getElementById('auditTimeline');
+                if (timeline) {
+                    timeline.innerHTML = '<div class="text-center text-danger py-4">Failed to load audit logs</div>';
+                }
+            }
+        }
+
+        // ============ LOAD COMPANIES ============
+        async function loadCompanies() {
+            try {
+                const response = await fetch('/api/admin/companies');
+                if (!response.ok) throw new Error('Failed to load companies');
+                const result = await response.json();
+
+                const tbody = document.getElementById('companiesTableBody');
+                if (!tbody) return;
+
+                tbody.innerHTML = result.data.map(company => `
+                    <tr>
+                        <td>#${company.id}</td>
+                        <td><strong>${escapeHtml(company.name)}</strong></td>
+                        <td><span class="badge badge-${company.service_type}">${capitalize(company.service_type)}</span></td>
+                        <td>${escapeHtml(company.contact_info || '-')}</td>
+                        <td>${company.users_count || 0}</td>
+                        <td>${company.tickets_count || 0}</td>
+                        <td><span class="badge badge-${company.is_active ? 'active' : 'suspended'}">${company.is_active ? 'Active' : 'Suspended'}</span></td>
+                        <td>${formatDate(company.created_at)}</td>
+                        <td>
+                            <button class="btn-action btn-view" title="View" onclick="viewCompany(${company.id})">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </button>
+                            <button class="btn-action btn-edit" title="Edit" onclick="editCompanyModal(${company.id})">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                                </svg>
+                            </button>
+                            <button class="btn-action btn-${company.is_active ? 'suspend' : 'activate'}" title="${company.is_active ? 'Suspend' : 'Activate'}" onclick="toggleCompanyStatusApi(${company.id}, ${company.is_active})">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    ${company.is_active ? '<circle cx="12" cy="12" r="10"/><line x1="10" x2="14" y1="15" y2="15"/>' : '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>'}
+                                </svg>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+
+            } catch (error) {
+                console.error('Error loading companies:', error);
+            }
+        }
+
+        // ============ LOAD USERS ============
+        async function loadUsers() {
+            try {
+                const response = await fetch('/api/admin/users');
+                if (!response.ok) throw new Error('Failed to load users');
+                const result = await response.json();
+
+                const tbody = document.getElementById('usersTableBody');
+                if (!tbody) return;
+
+                tbody.innerHTML = result.data.map(user => `
+                    <tr>
+                        <td>#${user.id}</td>
+                        <td>
+                            <strong>${escapeHtml(user.full_name)}</strong>
+                        </td>
+                        <td>${escapeHtml(user.email)}</td>
+                        <td><span class="badge badge-role-${user.role}">${formatRole(user.role)}</span></td>
+                        <td>${escapeHtml(user.company_name || '-')}</td>
+                        <td><span class="badge badge-${user.is_active ? 'active' : 'inactive'}">${user.is_active ? 'Active' : 'Inactive'}</span></td>
+                        <td>${formatDate(user.created_at)}</td>
+                        <td>
+                            <button class="btn-action btn-view" title="View" onclick="viewUser(${user.id})">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </button>
+                            <button class="btn-action btn-edit" title="Edit" onclick="editUserModal(${user.id})">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                                </svg>
+                            </button>
+                            ${user.is_active ? `
+                            <button class="btn-action btn-delete" title="Deactivate" onclick="deactivateUserApi(${user.id})">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/>
+                                </svg>
+                            </button>` : ''}
+                        </td>
+                    </tr>
+                `).join('');
+
+            } catch (error) {
+                console.error('Error loading users:', error);
+            }
+        }
+
+        // ============ LOAD CATEGORIES ============
+        async function loadCategories() {
+            try {
+                const response = await fetch('/api/admin/categories');
+                if (!response.ok) throw new Error('Failed to load categories');
+                const result = await response.json();
+
+                const tbody = document.getElementById('categoriesTableBody');
+                if (!tbody) return;
+
+                tbody.innerHTML = result.data.map(cat => `
+                    <tr>
+                        <td>#${cat.id}</td>
+                        <td><strong>${escapeHtml(cat.name)}</strong></td>
+                        <td>${escapeHtml(cat.description || '-')}</td>
+                        <td><span class="badge badge-priority-${cat.priority_default}">${capitalize(cat.priority_default)}</span></td>
+                        <td>${cat.sort_order}</td>
+                        <td><span class="badge badge-${cat.is_active ? 'active' : 'inactive'}">${cat.is_active ? 'Active' : 'Inactive'}</span></td>
+                        <td>
+                            <button class="btn-action btn-edit" title="Edit" onclick="editCategoryModal(${cat.id})">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                                </svg>
+                            </button>
+                            <button class="btn-action btn-delete" title="Delete" onclick="deleteCategoryApi(${cat.id})">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                </svg>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+
+            } catch (error) {
+                console.error('Error loading categories:', error);
+            }
+        }
+
+        // ============ AUDIT LOG HELPERS ============
+        function formatAuditAction(action) {
+            // Format action string like "ticket.created" -> "Ticket Created"
+            if (!action) return 'Unknown Action';
+            return action
+                .split('.')
+                .map(part => part.charAt(0).toUpperCase() + part.slice(1).replace(/_/g, ' '))
+                .join(' ');
+        }
+
+        function formatAuditDetails(log) {
+            // Format the details based on target type and action
+            let details = '';
+            const targetType = log.target_type || '';
+            const targetId = log.target_id || '';
+
+            if (targetType === 'ticket') {
+                details = `on Ticket #${targetId}`;
+            } else if (targetType === 'user') {
+                details = `on User #${targetId}`;
+            } else if (targetType === 'company') {
+                details = `on Company #${targetId}`;
+            } else if (targetType === 'category') {
+                details = `on Category #${targetId}`;
+            } else if (targetType) {
+                details = `on ${targetType} #${targetId}`;
+            }
+
+            // Add note if available
+            if (log.note) {
+                details += ` - ${log.note}`;
+            }
+
+            return details;
+        }
+
+        // ============ LOAD AUDIT LOGS ============
+        async function loadAuditLogs() {
+            console.log('[loadAuditLogs] Starting...');
+            try {
+                const response = await fetch('/api/admin/audit-logs?limit=10');
+                if (!response.ok) throw new Error('Failed to load audit logs');
+                const result = await response.json();
+                console.log('[loadAuditLogs] API returned:', result.data.length, 'logs');
+
+                // Use #auditTimeline which is the actual ID in HTML (line 2427)
+                const timeline = document.getElementById('auditTimeline');
+                console.log('[loadAuditLogs] Timeline element found:', !!timeline);
+                if (!timeline) {
+                    console.log('[loadAuditLogs] ERROR: #auditTimeline element not found');
+                    return;
+                }
+
+                if (result.data.length === 0) {
+                    timeline.innerHTML = '<div class="p-3 text-center text-muted">No recent activity</div>';
+                    console.log('[loadAuditLogs] No logs - showing empty state');
+                    return;
+                }
+
+                timeline.innerHTML = result.data.map(log => `
+                    <div class="audit-item">
+                        <div class="audit-time">${formatTimeAgo(log.created_at)}</div>
+                        <div class="audit-action">${formatAuditAction(log.action)}</div>
+                        <div class="audit-details">${escapeHtml(log.actor_name || 'System')} ${formatAuditDetails(log)}</div>
+                    </div>
+                `).join('');
+                console.log('[loadAuditLogs] Updated timeline with', result.data.length, 'items');
+
+            } catch (error) {
+                console.error('[loadAuditLogs] Error:', error);
+            }
+        }
+
+        // ============ LOAD NOTIFICATIONS ============
+        async function loadNotifications() {
+            try {
+                const response = await fetch('/api/notifications');
+                if (!response.ok) throw new Error('Failed to load notifications');
+                const result = await response.json();
+
+                const badge = document.querySelector('.notification-badge');
+                const list = document.querySelector('.notification-menu-list');
+
+                if (badge) {
+                    const unreadCount = result.data.filter(n => !n.is_read).length;
+                    badge.textContent = unreadCount;
+                    badge.style.display = unreadCount > 0 ? 'flex' : 'none';
+                }
+
+                if (list) {
+                    if (result.data.length === 0) {
+                        list.innerHTML = '<div class="p-3 text-center text-muted">No notifications</div>';
+                    } else {
+                        list.innerHTML = result.data.slice(0, 10).map(notif => `
+                            <div class="notification-item ${notif.is_read ? '' : 'unread'}" onclick="markNotificationRead(${notif.id})">
+                                <div class="notification-title">${escapeHtml(notif.title)}</div>
+                                <div class="notification-message">${escapeHtml(notif.message)}</div>
+                                <div class="notification-time">${formatTimeAgo(notif.created_at)}</div>
+                            </div>
+                        `).join('');
+                    }
+                }
+
+            } catch (error) {
+                console.error('Error loading notifications:', error);
+            }
+        }
+
+        async function markNotificationRead(id) {
+            try {
+                await fetch(`/api/notifications/${id}/read`, { method: 'PUT' });
+                loadNotifications();
+            } catch (error) {
+                console.error('Error marking notification read:', error);
+            }
+        }
+
+        async function markAllNotificationsRead() {
+            try {
+                await fetch('/api/notifications/read-all', { method: 'PUT' });
+                loadNotifications();
+            } catch (error) {
+                console.error('Error marking all notifications read:', error);
+            }
+        }
+
+        // ============ WEBSOCKET INITIALIZATION (BUG-014 FIX) ============
+        function initWebSocket() {
+            try {
+                socket = io();
+
+                socket.on('connect', () => {
+                    console.log('[WebSocket] Connected to server');
+                });
+
+                socket.on('connect_error', (error) => {
+                    console.error('[WebSocket] Connection error:', error);
+                });
+
+                // Listen for real-time audit log updates
+                socket.on('audit_log_created', (data) => {
+                    console.log('[WebSocket] New audit log received:', data);
+                    loadAuditLogs(); // Refresh audit logs
+                });
+
+                // Listen for company updates
+                socket.on('company_updated', () => {
+                    console.log('[WebSocket] Company updated');
+                    loadCompanies();
+                    loadStats();
+                });
+
+                // Listen for user updates
+                socket.on('user_updated', () => {
+                    console.log('[WebSocket] User updated');
+                    loadUsers();
+                    loadStats();
+                });
+
+                // Listen for category updates
+                socket.on('category_updated', () => {
+                    console.log('[WebSocket] Category updated');
+                    loadCategories();
+                });
+
+                // Listen for admin stats updates
+                socket.on('admin_stats_updated', () => {
+                    console.log('[WebSocket] Admin stats updated');
+                    loadStats();
+                });
+
+            } catch (error) {
+                console.error('[WebSocket] Init error:', error);
+            }
+        }
+
+        // ============ API ACTIONS ============
+        async function toggleCompanyStatusApi(companyId, isActive) {
+            const action = isActive ? 'suspend' : 'activate';
+            if (!confirm(`Are you sure you want to ${action} this company?`)) return;
+
+            try {
+                const response = await fetch(`/api/admin/companies/${companyId}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ is_active: !isActive, reason: `${action}d by admin` })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to update company status');
+                }
+
+                alert(`Company ${action}d successfully!`);
+                loadCompanies();
+                loadStats();
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        async function deactivateUserApi(userId) {
+            if (!confirm('Are you sure you want to deactivate this user?')) return;
+
+            try {
+                const response = await fetch(`/api/admin/users/${userId}`, { method: 'DELETE' });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to deactivate user');
+                }
+
+                alert('User deactivated successfully!');
+                loadUsers();
+                loadStats();
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        async function deleteCategoryApi(categoryId) {
+            if (!confirm('Are you sure you want to delete this category?')) return;
+
+            try {
+                const response = await fetch(`/api/admin/categories/${categoryId}`, { method: 'DELETE' });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to delete category');
+                }
+
+                alert('Category deleted successfully!');
+                loadCategories();
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // ============ HELPER FUNCTIONS ============
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function capitalize(str) {
+            if (!str) return '';
+            return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+        }
+
+        function getInitials(name) {
+            if (!name) return '??';
+            return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+        }
+
+        function formatRole(role) {
+            if (!role) return '';
+            return role.split('_').map(w => capitalize(w)).join(' ');
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function formatTimeAgo(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins} minute${diffMins > 1 ? 's' : ''} ago`;
+            if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+            if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+            return formatDate(dateStr);
+        }
+
+        function formatAuditAction(action) {
+            if (!action) return '';
+            return action.split('.').map(w => capitalize(w)).join(' ');
+        }
+
+        function formatAuditDetails(log) {
+            if (log.target_type === 'company') return `modified company #${log.target_id}`;
+            if (log.target_type === 'user') return `updated user #${log.target_id}`;
+            if (log.target_type === 'category') return `changed category #${log.target_id}`;
+            if (log.target_type === 'ticket') return `action on ticket #${log.target_id}`;
+            return log.note || '';
+        }
+
+        function viewCompany(companyId) {
+            showCompanyDashboard(companyId);
+        }
+
+        function viewUser(userId) {
+            alert('View user #' + userId + ' - Feature coming soon');
+        }
+
+        function editCompanyModal(companyId) {
+            alert('Edit company #' + companyId + ' - Feature coming soon');
+        }
+
+        function editUserModal(userId) {
+            alert('Edit user #' + userId + ' - Feature coming soon');
+        }
+
+        function editCategoryModal(categoryId) {
+            alert('Edit category #' + categoryId + ' - Feature coming soon');
+        }
+
+        // ============ WEBSOCKET INITIALIZATION ============
+        function initWebSocket() {
+            // Connect to Socket.IO server
+            socket = io();
+
+            socket.on('connect', function () {
+                console.log('[Admin Dashboard] WebSocket connected');
+                // Join admin room for admin-specific updates
+                socket.emit('join_admin_room');
+            });
+
+            socket.on('disconnect', function () {
+                console.log('[Admin Dashboard] WebSocket disconnected');
+            });
+
+            // Listen for admin stats updates - refresh dashboard stats
+            socket.on('admin_stats_updated', function (data) {
+                console.log('[Admin Dashboard] Stats update received:', data);
+                loadStats();
+                loadAuditLogs();
+            });
+
+            // Listen for company updates - refresh companies table
+            socket.on('company_updated', function (data) {
+                console.log('[Admin Dashboard] Company update received:', data);
+                loadCompanies();
+                loadStats();
+                loadAuditLogs();
+            });
+
+            // Listen for user updates - refresh users table
+            socket.on('user_updated', function (data) {
+                console.log('[Admin Dashboard] User update received:', data);
+                loadUsers();
+                loadStats();
+                loadAuditLogs();
+            });
+
+            // Listen for category updates - refresh categories table
+            socket.on('category_updated', function (data) {
+                console.log('[Admin Dashboard] Category update received:', data);
+                loadCategories();
+                loadAuditLogs();
+            });
+
+            // Listen for ticket updates - refresh stats (ticket counts)
+            socket.on('ticket_updated', function (data) {
+                console.log('[Admin Dashboard] Ticket update received:', data);
+                loadStats();
+                loadAuditLogs();
+            });
+
+            // Listen for new ticket - refresh stats
+            socket.on('new_ticket', function (data) {
+                console.log('[Admin Dashboard] New ticket received:', data);
+                loadStats();
+                loadAuditLogs();
+            });
+
+            // Listen for dashboard refresh signal
+            socket.on('dashboard_refresh', function (data) {
+                console.log('[Admin Dashboard] Refresh signal received');
+                loadStats();
+                loadCompanies();
+                loadUsers();
+                loadAuditLogs();
+            });
+
+            // Listen for notification
+            socket.on('notification', function (data) {
+                console.log('[Admin Dashboard] Notification received:', data);
+                loadNotifications();
+            });
+        }
+    </script>
+
+    <script>
+        // ============ PAGE NAVIGATION ============
+        function showPage(pageName) {
+            // Hide all pages
+            document.querySelectorAll('.page-section').forEach(page => {
+                page.style.display = 'none';
+            });
+
+            // Show selected page
+            document.getElementById('page-' + pageName).style.display = 'block';
+
+            // Update nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.querySelectorAll(`[data-page="${pageName}"]`).forEach(link => {
+                link.classList.add('active');
+            });
+        }
+
+        // Navigation click handlers
+        document.querySelectorAll('[data-page]').forEach(link => {
+            link.addEventListener('click', function (e) {
+                e.preventDefault();
+                const page = this.getAttribute('data-page');
+                showPage(page);
+            });
+        });
+
+        // ============ NOTIFICATION DROPDOWN ============
+        const notificationBell = document.getElementById('notificationBell');
+        const notificationMenu = document.getElementById('notificationMenu');
+
+        if (notificationBell) {
+            notificationBell.addEventListener('click', function (e) {
+                e.stopPropagation();
+                notificationMenu.classList.toggle('show');
+                const expanded = notificationMenu.classList.contains('show');
+                notificationBell.setAttribute('aria-expanded', expanded);
+            });
+
+            // Close on outside click
+            document.addEventListener('click', function (e) {
+                if (!notificationBell.contains(e.target) && !notificationMenu.contains(e.target)) {
+                    notificationMenu.classList.remove('show');
+                    notificationBell.setAttribute('aria-expanded', 'false');
+                }
+            });
+
+            // Keyboard support
+            notificationBell.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    this.click();
+                }
+            });
+        }
+
+        // ============ THEME TOGGLE ============
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIconSun = document.getElementById('theme-icon-sun');
+        const themeIconMoon = document.getElementById('theme-icon-moon');
+        const themeText = document.getElementById('theme-text');
+
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', currentTheme);
+
+        function updateThemeUI(theme) {
+            if (theme === 'dark') {
+                themeIconSun.style.display = 'block';
+                themeIconMoon.style.display = 'none';
+                themeText.textContent = 'Light Mode';
+            } else {
+                themeIconSun.style.display = 'none';
+                themeIconMoon.style.display = 'block';
+                themeText.textContent = 'Dark Mode';
+            }
+        }
+
+        updateThemeUI(currentTheme);
+
+        if (themeToggle) {
+            themeToggle.addEventListener('click', function () {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                updateThemeUI(newTheme);
+            });
+        }
+
+        // ============ MODAL FUNCTIONS ============
+        function showCreateOrgModal() {
+            document.getElementById('createOrgModal').classList.add('show');
+        }
+
+        function showCreateUserModal() {
+            document.getElementById('createUserModal').classList.add('show');
+        }
+
+        function showCreateCategoryModal() {
+            document.getElementById('createCategoryModal').classList.add('show');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        function createOrganization() {
+            // In production, submit form data to API
+            alert('Organization created successfully!');
+            closeModal('createOrgModal');
+        }
+
+        function createUser() {
+            // In production, submit form data to API
+            alert('User created successfully!');
+            closeModal('createUserModal');
+        }
+
+        function createCategory() {
+            // In production, submit form data to API
+            alert('Category created successfully!');
+            closeModal('createCategoryModal');
+        }
+
+        function saveSettings() {
+            // In production, submit settings to API
+            alert('Settings saved successfully!');
+        }
+
+        function loadMoreAuditLogs() {
+            // In production, fetch more audit logs
+            alert('Loading more audit logs...');
+        }
+
+        // ============ COMPANY DASHBOARD MODAL ============
+        let currentCompanyData = null;
+        let companyDashboardChart = null;
+
+        // Mock company data
+        const companiesData = {
+            1: {
+                id: 1,
+                name: 'Acme Corporation',
+                logo: 'AC',
+                serviceType: 'Software',
+                status: 'active',
+                createdDate: 'Jan 15, 2026',
+                email: 'contact@acme.com',
+                phone: '+1 (555) 123-4567',
+                address: '123 Business Ave, Suite 100, New York, NY',
+                website: 'www.acme.com',
+                stats: { users: 12, totalTickets: 45, openTickets: 8, resolutionRate: 92 },
+                ticketHistory: [5, 8, 12, 7, 6, 7],
+                users: [
+                    { name: 'John Doe', initials: 'JD', role: 'customer', tickets: 12, status: 'active' },
+                    { name: 'Jane Smith', initials: 'JS', role: 'customer', tickets: 8, status: 'active' },
+                    { name: 'Mike Tech', initials: 'MT', role: 'technician', tickets: 25, status: 'active' },
+                    { name: 'Sarah Manager', initials: 'SM', role: 'service_manager', tickets: '-', status: 'active' }
+                ],
+                activities: [
+                    { type: 'ticket', text: '<strong>John Doe</strong> created ticket <strong>#TKT-0045</strong>', time: '2 hours ago' },
+                    { type: 'status', text: 'Ticket <strong>#TKT-0043</strong> marked as <strong>Resolved</strong>', time: '5 hours ago' },
+                    { type: 'user', text: '<strong>Jane Smith</strong> was added to the company', time: 'Yesterday' },
+                    { type: 'ticket', text: '<strong>Mike Tech</strong> assigned to ticket <strong>#TKT-0042</strong>', time: '2 days ago' }
+                ]
+            },
+            2: {
+                id: 2,
+                name: 'Tech Solutions Inc',
+                logo: 'TS',
+                serviceType: 'Hardware',
+                status: 'active',
+                createdDate: 'Jan 10, 2026',
+                email: 'info@techsol.com',
+                phone: '+1 (555) 987-6543',
+                address: '456 Tech Park, Building B, San Francisco, CA',
+                website: 'www.techsolutions.com',
+                stats: { users: 8, totalTickets: 32, openTickets: 5, resolutionRate: 88 },
+                ticketHistory: [3, 5, 8, 6, 4, 6],
+                users: [
+                    { name: 'Bob Wilson', initials: 'BW', role: 'customer', tickets: 15, status: 'active' },
+                    { name: 'Alice Brown', initials: 'AB', role: 'customer', tickets: 10, status: 'active' },
+                    { name: 'Tom Engineer', initials: 'TE', role: 'technician', tickets: 30, status: 'active' }
+                ],
+                activities: [
+                    { type: 'ticket', text: '<strong>Bob Wilson</strong> created ticket <strong>#TKT-0032</strong>', time: '1 hour ago' },
+                    { type: 'status', text: 'Ticket <strong>#TKT-0030</strong> marked as <strong>In Progress</strong>', time: '3 hours ago' },
+                    { type: 'ticket', text: '<strong>Alice Brown</strong> updated ticket <strong>#TKT-0028</strong>', time: 'Yesterday' }
+                ]
+            },
+            3: {
+                id: 3,
+                name: 'Global Services Ltd',
+                logo: 'GS',
+                serviceType: 'Software',
+                status: 'suspended',
+                createdDate: 'Jan 5, 2026',
+                email: 'admin@globalsvc.com',
+                phone: '+1 (555) 456-7890',
+                address: '789 Global Plaza, Floor 10, Chicago, IL',
+                website: 'www.globalservices.com',
+                stats: { users: 15, totalTickets: 67, openTickets: 0, resolutionRate: 85 },
+                ticketHistory: [10, 15, 18, 12, 8, 4],
+                users: [
+                    { name: 'Chris Davis', initials: 'CD', role: 'customer', tickets: 20, status: 'inactive' },
+                    { name: 'Emma White', initials: 'EW', role: 'customer', tickets: 18, status: 'inactive' },
+                    { name: 'David Lee', initials: 'DL', role: 'service_manager', tickets: '-', status: 'inactive' }
+                ],
+                activities: [
+                    { type: 'status', text: 'Company <strong>suspended</strong> due to payment issues', time: '1 week ago' },
+                    { type: 'ticket', text: 'All open tickets transferred to admin', time: '1 week ago' }
+                ]
+            }
+        };
+
+        function showCompanyDashboard(companyId) {
+            currentCompanyData = companiesData[companyId];
+            if (!currentCompanyData) {
+                alert('Company not found');
+                return;
+            }
+
+            // Update header
+            document.getElementById('companyLogo').textContent = currentCompanyData.logo;
+            document.getElementById('companyNameTitle').textContent = currentCompanyData.name;
+            document.getElementById('companyServiceType').textContent = currentCompanyData.serviceType;
+            document.getElementById('companyCreatedDate').textContent = 'Member since ' + currentCompanyData.createdDate;
+
+            // Update status badge
+            const statusBadge = document.getElementById('companyStatusBadge');
+            statusBadge.textContent = currentCompanyData.status.charAt(0).toUpperCase() + currentCompanyData.status.slice(1);
+            statusBadge.className = 'company-status-badge ' + currentCompanyData.status;
+
+            // Update stats
+            document.getElementById('statTotalUsers').textContent = currentCompanyData.stats.users;
+            document.getElementById('statTotalTickets').textContent = currentCompanyData.stats.totalTickets;
+            document.getElementById('statOpenTickets').textContent = currentCompanyData.stats.openTickets;
+            document.getElementById('statResolutionRate').textContent = currentCompanyData.stats.resolutionRate + '%';
+
+            // Update contact info
+            document.getElementById('companyEmail').textContent = currentCompanyData.email;
+            document.getElementById('companyPhone').textContent = currentCompanyData.phone;
+            document.getElementById('companyAddress').textContent = currentCompanyData.address;
+            document.getElementById('companyWebsite').textContent = currentCompanyData.website;
+
+            // Update toggle button
+            const toggleBtn = document.getElementById('btnToggleStatus');
+            if (currentCompanyData.status === 'active') {
+                toggleBtn.className = 'btn-action btn-suspend';
+                toggleBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="10" x2="14" y1="15" y2="15"/></svg> Suspend';
+            } else {
+                toggleBtn.className = 'btn-action btn-activate';
+                toggleBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Activate';
+            }
+
+            // Update users table
+            const usersTable = document.getElementById('companyUsersTable');
+            usersTable.innerHTML = currentCompanyData.users.map(user => `
+                <tr>
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-mini-avatar ${user.role}">${user.initials}</div>
+                            <span>${user.name}</span>
+                        </div>
+                    </td>
+                    <td><span class="badge badge-role-${user.role}">${user.role.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}</span></td>
+                    <td>${user.tickets}</td>
+                    <td><span class="badge badge-${user.status}">${user.status.charAt(0).toUpperCase() + user.status.slice(1)}</span></td>
+                </tr>
+            `).join('');
+
+            // Update activity timeline
+            const activityTimeline = document.getElementById('companyActivityTimeline');
+            const activityIcons = {
+                ticket: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5v2"/><path d="M15 11v2"/><path d="M15 17v2"/><path d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>',
+                status: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+                user: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>'
+            };
+            activityTimeline.innerHTML = currentCompanyData.activities.map(activity => `
+                <div class="activity-item">
+                    <div class="activity-icon ${activity.type}">
+                        ${activityIcons[activity.type]}
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-text">${activity.text}</div>
+                        <div class="activity-time">${activity.time}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Initialize/update chart
+            initCompanyChart(currentCompanyData.ticketHistory);
+
+            // Show modal
+            document.getElementById('companyDashboardModal').classList.add('show');
+        }
+
+        function initCompanyChart(data) {
+            const ctx = document.getElementById('companyTicketsChart');
+            if (!ctx) return;
+
+            // Destroy existing chart if exists
+            if (companyDashboardChart) {
+                companyDashboardChart.destroy();
+            }
+
+            const months = ['Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan'];
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+            companyDashboardChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Tickets',
+                        data: data,
+                        borderColor: '#2563EB',
+                        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#2563EB'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'
+                            },
+                            ticks: {
+                                color: isDark ? '#94a3b8' : '#64748b'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: isDark ? '#94a3b8' : '#64748b'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function editCompany() {
+            if (currentCompanyData) {
+                alert('Edit company: ' + currentCompanyData.name);
+                // In production, open edit modal or navigate to edit page
+            }
+        }
+
+        function toggleCompanyStatus() {
+            if (currentCompanyData) {
+                const newStatus = currentCompanyData.status === 'active' ? 'suspended' : 'active';
+                const action = newStatus === 'suspended' ? 'suspend' : 'activate';
+                if (confirm(`Are you sure you want to ${action} ${currentCompanyData.name}?`)) {
+                    // In production, call API to update status
+                    alert(`Company ${currentCompanyData.name} has been ${newStatus === 'suspended' ? 'suspended' : 'activated'}`);
+                    closeModal('companyDashboardModal');
+                }
+            }
+        }
+
+        // Charts are now initialized dynamically via loadStats() -> updateStatusChart() and updatePriorityChart()
+        // The hardcoded chart code was removed to prevent overriding API data
+
+        // Close modals on outside click
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function (e) {
+                if (e.target === this) {
+                    this.classList.remove('show');
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

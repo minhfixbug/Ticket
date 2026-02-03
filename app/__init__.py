@@ -66,12 +66,18 @@ def create_app(config_class=Config) -> Flask:
     from app.routes.categories import categories_bp
     from app.routes.tickets import tickets_bp
     from app.routes.notifications import notifications_bp
+    from app.routes.attachments import attachments_bp
+    from app.routes.admin import admin_bp
+    from app.routes.manager import manager_bp
 
     app.register_blueprint(auth_bp, url_prefix="/auth")
     app.register_blueprint(pages_bp)
     app.register_blueprint(categories_bp, url_prefix="/api")
     app.register_blueprint(tickets_bp, url_prefix="/api")
     app.register_blueprint(notifications_bp, url_prefix="/api")
+    app.register_blueprint(attachments_bp, url_prefix="/api")
+    app.register_blueprint(admin_bp, url_prefix="/api/admin")
+    app.register_blueprint(manager_bp, url_prefix="/api/manager")
 
     # Health check endpoints (keep backward compatible)
     @app.get("/health")
