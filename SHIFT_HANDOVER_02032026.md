@@ -1,10 +1,27 @@
 # SHIFT HANDOVER REPORT
 **Date:** 02/03/2026
-**Topic:** All Tickets Feature Implementation + Demo Readiness Verification
+**Topic:** All Tickets Feature Implementation + Demo Readiness Verification + Timeline & Docker
 
 ---
 
 ## 1. Completed Features
+
+### Activity Timeline in Technician Portal ✅ (NEW)
+- **Request:** Add visual timeline showing ticket history and status changes
+- **Location:** `/technician/ticket/<id>` (Ticket Detail page)
+- **Implementation:**
+  1. **CSS:** Timeline styles with color-coded icons (status=green, assign=cyan, comment=purple, attachment=orange, create=purple)
+  2. **HTML:** New "Activity Timeline" section in ticket detail
+  3. **JavaScript:** `getTimelineIcon()`, `formatTimelineAction()`, `renderTimeline()` functions
+  4. **Data:** Uses existing `timeline` field from `GET /api/tickets/<id>` API
+
+### Docker Deployment Configuration ✅ (NEW)
+- **Files Created:**
+  - `Dockerfile` - Flask app with gunicorn + eventlet
+  - `docker-compose.yml` - Development environment
+  - `docker-compose.prod.yml` - Production environment
+  - `nginx/` - Nginx config with SSL, rate limiting, security headers
+  - `env.example` - Environment variable template
 
 ### All Tickets Page for Manager/Admin Portal ✅
 - **Request:** Boss requested this feature last week
