@@ -15,7 +15,13 @@
       "Bash(mysql -h 127.0.0.1 -P 3636 -u ticket_app -pteamp1.com ticket_system -e:*)",
       "Bash(.venv\\\\Scripts\\\\python.exe:*)",
       "Bash(findstr:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit -m \"$\\(cat <<''EOF''\nfeat: add All Tickets page with Resolution Time & SLA indicators\n\n- Add closed_at column to tickets table \\(migration 007\\)\n- New endpoint GET /api/manager/tickets/all with filters, pagination\n- New All Tickets page at /manager/tickets for Manager/Admin\n- Resolution Time displays duration with SLA status \\(on_time/breached\\)\n- Filters: status, priority, technician, date range, search\n- Add navigation links to manager and admin dashboards\n- Update shift handover report for 02/03/2026\nEOF\n\\)\")",
+      "Bash(git push:*)",
+      "WebSearch",
+      "Bash(pip install:*)",
+      "Bash(git reset:*)",
+      "Bash(git commit:*)"
     ]
   }
 }

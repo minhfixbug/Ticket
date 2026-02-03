@@ -1,0 +1,88 @@
+ID,Title,Severity,Status,Found Date,Module,Description,Steps to Reproduce,Expected Result,Actual Result,Root Cause,Solution,Priority
+BUG-001,Email validation accepts invalid format,HIGH,Close,2026-01-26,Authentication,"Registration allows invalid email formats with double @@, missing domain name, or invalid TLD","1. Go to registration page
+2. Enter email: example@@abc.com
+3. Submit form
+OR
+1. Enter email: example@.abc.com
+2. Submit form
+OR
+1. Enter email: example@abc.comm
+2. Submit form",System should reject invalid emails and show error message,System accepts invalid emails and creates account,Email validation regex is too permissive or missing,"Add proper email validation regex:
+- Only one @ symbol
+- Domain name required before .
+- Valid TLD (2-6 letters)
+- No special chars in wrong places
+
+Recommended regex:
+^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$",P0 - Must fix before production
+BUG-002,Duplicate phone numbers allowed,CRITICAL,Close,2026-01-26,Authentication,System allows 3+ accounts to register with identical phone numbers,"1. Register account with phone: 0901234567
+2. Register second account with same phone: 0901234567
+3. Register third account with same phone: 0901234567","System should reject duplicate phone numbers with error: ""Phone number already registered""",System allows unlimited accounts with same phone,Missing UNIQUE constraint on phone column in database,"1. Add UNIQUE constraint to phone column
+2. Add validation check before INSERT
+3. Return 409 Conflict if duplicate exists",P0 - Critical data integrity issue
+BUG-003,Attachment not loading after technician claims ticket,HIGH,Close,2026-01-30,Customer Portal,Cannot load attachment in Customer Portal when technician claims ticket,"1. Customer creates ticket with attachment
+2. Technician claims ticket
+3. Customer views ticket details",Attachment should still be visible and loadable,Attachment fails to load or shows error,Unknown - needs investigation,Debug attachment loading logic when ticket ownership changes,P1 - Blocks customer workflow
+BUG-004,Cannot upload attachment in conversation chat,HIGH,Close,2026-01-30,Conversation,File upload in conversation chat fails,"1. Open ticket details
+2. Click attachment button in chat
+3. Select file to upload
+4. Click send",File should upload and appear in conversation,Upload fails or file not attached,Unknown - needs investigation,Debug file upload handler in conversation component,P1 - Core feature broken
+BUG-005,Conversation history disappears on status change,CRITICAL,Close,2026-01-30,Technician Portal,Attachment and conversation history disappears when technician presses Put On Hold or Continue work,"1. View ticket with attachments and conversation
+2. Click Put On Hold or Continue Work
+3. Observe conversation area",All attachments and conversation history should persist,Attachments and messages disappear from view,State not preserved on status update,Preserve conversation state during status transitions,P0 - Data loss risk
+BUG-006,Wrong on-hold reason displayed in customer portal,MEDIUM,Close,2026-01-30,Customer Portal,Put On Hold with Waiting Approval reason shows as Other in customer portal,"1. Technician puts ticket on hold with reason: Waiting Approval
+2. Customer views ticket in portal",Should show: Waiting Approval,Shows: Other,Reason mapping mismatch between systems,Fix reason value mapping between technician and customer views,P2 - Display issue
+BUG-007,Notification read state inconsistent on back navigation,MEDIUM,Open,2026-01-30,Notifications,Click notification → navigate → go back → notification shows unread → reload → notification shows read,"1. Click unread notification
+2. Navigate to ticket
+3. Press browser back button
+4. Observe notification badge
+5. Reload page",Notification should stay marked as read after clicking,Notification appears unread until page reload,Read state not synced with UI cache,Sync notification read state immediately on click before navigation,P2 - UX inconsistency
+BUG-008,"Phone number validation accepts invalid format ""1""",HIGH,Close,2026-02-02,Validation,Customer can submit ticket with invalid phone number '1' only,"1. Create new ticket
+2. Enter phone: 1
+3. Submit form",System should reject invalid phone numbers (min 10 digits),System accepts single digit phone number,Phone validation regex missing or too permissive,"Add proper phone validation:
+- Minimum 10 digits
+- Allow optional + prefix
+- Allow spaces, dashes, parentheses
+- Example regex: ^[+]?[(]?[0-9]{1,4}[)]?[-\s.]?[(]?[0-9]{1,4}[)]?[-\s.]?[0-9]{1,9}$",P1 - Data quality issue
+BUG-009,New ticket not appearing in customer dashboard,HIGH,Close,2026-02-02,Customer Portal,Ticket just created doesn't appear in dashboard until page reload,"1. Create new ticket
+2. Observe dashboard
+3. Reload page",New ticket should appear immediately in dashboard,Ticket only appears after page reload,Dashboard state not refreshed after ticket creation,Add immediate state refresh or WebSocket update after ticket creation,P1 - UX issue
+BUG-010,Attachment in conversation chat doesn't appear until reload,HIGH,Close,2026-02-02,Conversation,Attachment sent in conversation chat doesn't appear until page reload,"1. Open ticket conversation
+2. Send attachment
+3. Observe conversation
+4. Reload page",Attachment should appear immediately,Attachment only appears after page reload,Chat state not updated after file upload,Add immediate state update after attachment upload,P1 - Core feature broken
+BUG-011,New ticket not appearing in Service Manager Dashboard,HIGH,Close,2026-02-02,Service Manager,New ticket doesn't appear in Service Manager Dashboard until reload,"1. Customer creates new ticket
+2. Service Manager views dashboard
+3. Reload page",New ticket should appear immediately,Ticket only appears after page reload,Dashboard state not refreshed or WebSocket missing,Add real-time update or refresh mechanism,P1 - Manager cannot see new tickets
+BUG-012,Manager dashboard 'Back to Dashboard' button wrong route,MEDIUM,Close,2026-02-02,Service Manager,Manager dashboard -> Setting -> Back to Dashboard -> redirects to Technician dashboard,"1. Go to Manager dashboard (/manager)
+2. Click Setting
+3. Click Back to Dashboard button
+4. Observe URL",Should redirect to /manager,Redirects to /technician,Hardcoded route or wrong route variable,Fix route to use /manager instead of /technician,P2 - Navigation bug
+BUG-013,Cannot assign ticket to technician,CRITICAL,Close,2026-02-02,Service Manager,Service Manager unable to assign ticket to technician,"1. Open Service Manager dashboard
+2. Try to assign ticket to technician
+3. Submit assignment",Ticket should be assigned to selected technician,Assignment fails or not working,Assignment API or UI broken,Debug ticket assignment flow in Service Manager dashboard,P0 - Core feature broken
+BUG-014,Audit Log uses mock data,MEDIUM,Close,2026-02-02,System Admin,Audit Log still showing mock data instead of real data,"1. Open System Admin portal
+2. View Audit Log",Should show real audit events,Shows mock/hardcoded data,Audit Log API not connected or data fetch not implemented,Connect Audit Log to real database events,P1 - Missing functionality
+BUG-015,No notification when customer sends an attachment,MEDIUM,Open,2026-02-03,Notifications,Customer sends attachment in conversation but technician does not receive notification,"1. Customer opens ticket conversation
+2. Customer sends attachment
+3. Technician checks notifications",Technician should receive notification about new attachment,No notification received for attachment,Notification trigger missing for attachment events,Add notification trigger when attachment is uploaded in conversation,P2 - Notification gap
+BUG-016,Attachment in conversation chat not appearing after send,HIGH,Open,2026-02-03,Conversation,"After clicking send for an attachment in conversation chat, attachment does not appear until page reload","1. Open ticket conversation
+2. Click attach and select file
+3. Click send
+4. Observe conversation",Attachment should appear immediately in conversation,Attachment only appears after page reload,UI state not updated after attachment upload,Add immediate state refresh after attachment upload completes,P1 - Core feature broken
+BUG-017,Already assigned ticket can be re-assigned by Service Manager,MEDIUM,Open,2026-02-03,Service Manager,Ticket that is already assigned to a technician can be re-assigned again by Service Manager,"1. Assign ticket to Technician A
+2. Open ticket in Service Manager dashboard
+3. Try to assign same ticket again",Should show already assigned status or confirmation dialog,Can re-assign without warning,Missing validation for already assigned tickets,Add check for existing assignment and show confirmation dialog if re-assigning,P2 - Business logic issue
+BUG-018,Active technician count shows 0 when 1 technician is active,HIGH,Open,2026-02-03,Service Manager,Status card in Service Manager dashboard displays 0 active technicians when there is 1 technician active,"1. Ensure 1 technician is online/active
+2. Open Service Manager dashboard
+3. Check Active Technicians stat card",Should display 1 active technician,Displays 0 active technicians,Query or count logic for active technicians incorrect,Fix active technician count query in dashboard API,P1 - Incorrect data display
+BUG-019,Column chart vertical axis not fixed to total tickets,LOW,Open,2026-02-03,Service Manager,The vertical axis of column chart in Service Manager dashboard should be fixed with total tickets in system for consistency,"1. Open Service Manager dashboard
+2. View column chart
+3. Observe Y-axis scale",Y-axis should be fixed based on total tickets in system,Y-axis scale changes dynamically,Chart config not using fixed max value,Set chart Y-axis max value to total ticket count,P3 - UI improvement
+BUG-020,Audit log in Service Manager dashboard not working,HIGH,Open,2026-02-03,Service Manager,Audit log feature in Service Manager dashboard is not functioning,"1. Open Service Manager dashboard
+2. Navigate to Audit Log section
+3. Try to view logs",Should display audit log entries,Audit log not working or empty,Audit log API not connected or not implemented for Service Manager,Implement audit log API endpoint and connect to Service Manager dashboard,P1 - Missing functionality
+BUG-021,Attachment does not appear after send until reload,HIGH,Open,2026-02-03,Conversation,"After clicking send attachment in conversation, attachment does not appear until page reload","1. Open ticket conversation
+2. Click attachment button
+3. Select file
+4. Click send",Attachment should appear immediately,Attachment only appears after reload,UI state not updated after upload,Fix UI to append attachment after upload completes,P1 - UI issue
