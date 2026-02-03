@@ -1,0 +1,106 @@
+# ============================================
+# Docker Compose - Service Ticket System
+# Development Configuration
+# ============================================
+version: '3.8'
+
+services:
+  # ==========================================
+  # Flask Application
+  # ==========================================
+  flask-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ticket-flask-app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      # Database
+      - DATABASE_URL=mysql+pymysql://${MYSQL_USER:-ticket_user}:${MYSQL_PASSWORD:-ticket_pass}@mysql-db:3306/${MYSQL_DATABASE:-ticket_db}
+      # Redis for SocketIO
+      - REDIS_URL=redis://redis:6379/0
+      # Flask
+      - FLASK_ENV=${FLASK_ENV:-development}
+      - SECRET_KEY=${SECRET_KEY:-dev-secret-key-change-in-production}
+    volumes:
+      - uploads_data:/app/app/static/uploads
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - ticket-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # ==========================================
+  # MySQL Database
+  # ==========================================
+  mysql-db:
+    image: mysql:8.0
+    container_name: ticket-mysql
+    restart: unless-stopped
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-root_password}
+      - MYSQL_DATABASE=${MYSQL_DATABASE:-ticket_db}
+      - MYSQL_USER=${MYSQL_USER:-ticket_user}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD:-ticket_pass}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./migrations:/docker-entrypoint-initdb.d:ro
+    networks:
+      - ticket-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-root_password}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+  # ==========================================
+  # Redis (SocketIO Message Queue)
+  # ==========================================
+  redis:
+    image: redis:7-alpine
+    container_name: ticket-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - ticket-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    command: redis-server --appendonly yes
+
+# ==========================================
+# Networks
+# ==========================================
+networks:
+  ticket-network:
+    driver: bridge
+
+# ==========================================
+# Volumes
+# ==========================================
+volumes:
+  mysql_data:
+    driver: local
+  redis_data:
+    driver: local
+  uploads_data:
+    driver: local
