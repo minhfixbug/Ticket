@@ -5,6 +5,8 @@
 
 {% block extra_css %}
 <style>
+    @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap');
+
     :root {
         --bg-body: #f8f9fa;
         --bg-card: #ffffff;
@@ -14,6 +16,8 @@
         --text-muted: #adb5bd;
         --border-color: #e9ecef;
         --shadow-color: rgba(0, 0, 0, 0.1);
+        --rating-star-inactive: #CBD5E1;
+        --rating-star-active: #FBBF24;
     }
 
     [data-theme="dark"] {
@@ -93,8 +97,8 @@
     }
 
     .badge-status-assigned {
-        background-color: #cff4fc;
-        color: #0dcaf0;
+        background-color: #cfe2ff;
+        color: #0d6efd;
     }
 
     .badge-status-in_progress {
@@ -103,8 +107,8 @@
     }
 
     .badge-status-on_hold {
-        background-color: #f8d7da;
-        color: #dc3545;
+        background-color: #ffe5d0;
+        color: #fd7e14;
     }
 
     .badge-status-pending_signoff {
@@ -118,8 +122,8 @@
     }
 
     .badge-status-canceled {
-        background-color: #e9ecef;
-        color: #6c757d;
+        background-color: #f8d7da;
+        color: #dc3545;
     }
 
     .badge-priority-critical {
@@ -520,6 +524,1094 @@
         color: var(--text-muted);
         font-style: italic;
     }
+
+    /* ============================================
+       REQUEST MORE WORK MODAL
+       ============================================ */
+    .request-work-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background-color: rgba(15, 23, 42, 0.75);
+        backdrop-filter: blur(4px);
+        z-index: 1050;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+    }
+
+    .request-work-backdrop.show {
+        display: flex;
+        opacity: 1;
+    }
+
+    .request-work-modal {
+        position: relative;
+        width: 100%;
+        max-width: 520px;
+        background-color: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        display: flex;
+        flex-direction: column;
+        transform: scale(0.95) translateY(10px);
+        transition: transform 0.25s ease;
+        overflow: hidden;
+        max-height: 90vh;
+    }
+
+    .request-work-backdrop.show .request-work-modal {
+        transform: scale(1) translateY(0);
+    }
+
+    .request-work-header {
+        flex-shrink: 0;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+        color: white;
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .request-work-icon-wrapper {
+        flex-shrink: 0;
+        width: 48px;
+        height: 48px;
+        background-color: rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .request-work-icon-wrapper svg {
+        width: 24px;
+        height: 24px;
+        color: white;
+    }
+
+    .request-work-header-content {
+        flex: 1;
+    }
+
+    .request-work-title {
+        font-family: 'Lexend', sans-serif;
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+        color: white;
+    }
+
+    .request-work-subtitle {
+        font-size: 0.875rem;
+        opacity: 0.9;
+    }
+
+    .request-work-close {
+        flex-shrink: 0;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .request-work-close:hover {
+        background-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .request-work-close:focus {
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5);
+    }
+
+    .request-work-close svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .request-work-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1.5rem;
+    }
+
+    .request-work-modal .ticket-info-card {
+        background-color: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 1rem;
+        margin-bottom: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.875rem;
+    }
+
+    .request-work-modal .ticket-status-badge {
+        flex-shrink: 0;
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .request-work-modal .ticket-status-badge svg {
+        width: 20px;
+        height: 20px;
+        color: white;
+    }
+
+    .request-work-modal .ticket-info-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .request-work-modal .ticket-id {
+        font-family: 'Lexend', sans-serif;
+        font-weight: 600;
+        font-size: 0.9375rem;
+        color: #020617;
+    }
+
+    .request-work-modal .ticket-status {
+        font-size: 0.8125rem;
+        color: #10B981;
+        font-weight: 500;
+    }
+
+    .request-work-label {
+        font-weight: 500;
+        color: #020617;
+        margin-bottom: 0.5rem;
+        font-size: 0.9375rem;
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+    }
+
+    .request-work-label .required {
+        color: #EF4444;
+    }
+
+    .reason-options {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .reason-option {
+        position: relative;
+    }
+
+    .reason-option-input {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .reason-option-label {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.875rem 1rem;
+        border: 1.5px solid #E2E8F0;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background-color: white;
+    }
+
+    .reason-option-label:hover {
+        border-color: #F59E0B;
+        background-color: #FFFBEB;
+    }
+
+    .reason-option-input:checked+.reason-option-label {
+        border-color: #F59E0B;
+        background-color: #FFFBEB;
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+    }
+
+    .reason-option-radio {
+        width: 18px;
+        height: 18px;
+        border: 2px solid #CBD5E1;
+        border-radius: 50%;
+        position: relative;
+        flex-shrink: 0;
+        transition: all 0.2s ease;
+    }
+
+    .reason-option-input:checked+.reason-option-label .reason-option-radio {
+        border-color: #F59E0B;
+        background-color: #F59E0B;
+    }
+
+    .reason-option-input:checked+.reason-option-label .reason-option-radio::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 8px;
+        height: 8px;
+        background-color: white;
+        border-radius: 50%;
+    }
+
+    .reason-option-text {
+        font-size: 0.9375rem;
+        color: #020617;
+    }
+
+    .reason-option-icon {
+        margin-left: auto;
+        width: 20px;
+        height: 20px;
+        color: #F59E0B;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+    }
+
+    .reason-option-input:checked+.reason-option-label .reason-option-icon {
+        opacity: 1;
+    }
+
+    .request-work-textarea-wrapper {
+        position: relative;
+        margin-bottom: 1rem;
+    }
+
+    .request-work-textarea {
+        width: 100%;
+        min-height: 120px;
+        padding: 0.875rem 1rem;
+        border: 1.5px solid #E2E8F0;
+        border-radius: 10px;
+        font-size: 0.9375rem;
+        font-family: 'Source Sans 3', sans-serif;
+        color: #020617;
+        resize: vertical;
+        transition: all 0.2s ease;
+        background-color: white;
+    }
+
+    .request-work-textarea:focus {
+        outline: none;
+        border-color: #F59E0B;
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+    }
+
+    .request-work-textarea::placeholder {
+        color: #94A3B8;
+    }
+
+    .request-work-textarea.is-invalid {
+        border-color: #EF4444;
+    }
+
+    .request-work-textarea.is-invalid:focus {
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+    }
+
+    .request-char-counter {
+        position: absolute;
+        bottom: 0.75rem;
+        right: 1rem;
+        font-size: 0.75rem;
+        color: #64748B;
+        background-color: white;
+        padding: 0.125rem 0.5rem;
+        border-radius: 4px;
+    }
+
+    .request-char-counter.warning {
+        color: #F59E0B;
+    }
+
+    .request-char-counter.danger {
+        color: #EF4444;
+    }
+
+    .request-work-error {
+        display: none;
+        color: #EF4444;
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+    }
+
+    .request-work-error.show {
+        display: block;
+    }
+
+    .request-work-footer {
+        flex-shrink: 0;
+        padding: 1rem 1.5rem;
+        border-top: 1px solid #E2E8F0;
+        background-color: #F8FAFC;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.75rem;
+    }
+
+    .request-btn-cancel {
+        padding: 0.625rem 1.25rem;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        background-color: white;
+        border: 1.5px solid #E2E8F0;
+        border-radius: 8px;
+        color: #64748B;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .request-btn-cancel:hover {
+        background-color: #F1F5F9;
+        color: #020617;
+    }
+
+    .request-btn-cancel:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.1);
+    }
+
+    .request-btn-submit {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.625rem 1.5rem;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+        border: none;
+        border-radius: 8px;
+        color: white;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .request-btn-submit:hover {
+        background: linear-gradient(135deg, #D97706 0%, #B45309 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
+
+    .request-btn-submit:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3);
+    }
+
+    .request-btn-submit:disabled {
+        background: #E2E8F0;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+    .request-btn-submit svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .request-btn-loading {
+        position: relative;
+        color: transparent !important;
+    }
+
+    .request-btn-loading::after {
+        content: '';
+        position: absolute;
+        width: 1rem;
+        height: 1rem;
+        top: 50%;
+        left: 50%;
+        margin-left: -0.5rem;
+        margin-top: -0.5rem;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: signoff-spin 0.6s linear infinite;
+    }
+
+    .request-work-success {
+        display: none;
+        text-align: center;
+        padding: 2rem;
+    }
+
+    .request-work-success.show {
+        display: block;
+    }
+
+    .request-success-icon-wrapper {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+    }
+
+    .request-success-icon-wrapper svg {
+        width: 32px;
+        height: 32px;
+        color: white;
+    }
+
+    .request-success-title {
+        font-family: 'Lexend', sans-serif;
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #020617;
+        margin-bottom: 0.5rem;
+    }
+
+    .request-success-message {
+        font-size: 0.9375rem;
+        color: #64748B;
+        margin-bottom: 1.5rem;
+    }
+
+    .request-btn-close-success {
+        padding: 0.75rem 2rem;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        background-color: #10B981;
+        border: none;
+        border-radius: 8px;
+        color: white;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .request-btn-close-success:hover {
+        background-color: #059669;
+    }
+
+    .request-work-form-content.hide {
+        display: none;
+    }
+
+    .request-work-body::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .request-work-body::-webkit-scrollbar-track {
+        background: #F1F5F9;
+        border-radius: 3px;
+    }
+
+    .request-work-body::-webkit-scrollbar-thumb {
+        background: #CBD5E1;
+        border-radius: 3px;
+    }
+
+    .request-work-body::-webkit-scrollbar-thumb:hover {
+        background: #94A3B8;
+    }
+
+    /* ============================================
+       SERVICE RATING MODAL
+       ============================================ */
+    .rating-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background-color: rgba(15, 23, 42, 0.75);
+        backdrop-filter: blur(4px);
+        z-index: 1050;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+    }
+
+    .rating-backdrop.show {
+        display: flex;
+        opacity: 1;
+    }
+
+    .rating-modal {
+        position: relative;
+        width: 100%;
+        max-width: 400px;
+        background-color: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        display: flex;
+        flex-direction: column;
+        transform: scale(0.95) translateY(10px);
+        transition: transform 0.25s ease;
+        overflow: hidden;
+    }
+
+    .rating-backdrop.show .rating-modal {
+        transform: scale(1) translateY(0);
+    }
+
+    .rating-header {
+        flex-shrink: 0;
+        padding: 1rem 1.5rem;
+        background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+        color: white;
+        text-align: center;
+        position: relative;
+    }
+
+    .rating-close {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .rating-close:hover {
+        background-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .rating-close:focus {
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5);
+    }
+
+    .rating-close svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .rating-icon-wrapper {
+        width: 52px;
+        height: 52px;
+        background-color: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 0.75rem;
+    }
+
+    .rating-icon-wrapper svg {
+        width: 26px;
+        height: 26px;
+        color: white;
+    }
+
+    .rating-title {
+        font-family: 'Lexend', sans-serif;
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0.375rem;
+        color: white;
+    }
+
+    .rating-subtitle {
+        font-size: 0.875rem;
+        opacity: 0.9;
+    }
+
+    .rating-body {
+        flex: 1;
+        padding: 1.25rem 1.5rem;
+    }
+
+    .technician-card {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.75rem 1rem;
+        background-color: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+    }
+
+    .technician-avatar {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #0369A1 0%, #0284C7 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-family: 'Lexend', sans-serif;
+        font-weight: 600;
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+
+    .technician-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .technician-name {
+        font-family: 'Lexend', sans-serif;
+        font-weight: 600;
+        font-size: 0.9375rem;
+        color: #020617;
+    }
+
+    .technician-role {
+        font-size: 0.8125rem;
+        color: #64748B;
+    }
+
+    .rating-section {
+        text-align: center;
+        margin-bottom: 1rem;
+    }
+
+    .rating-label {
+        font-weight: 500;
+        color: #020617;
+        margin-bottom: 0.75rem;
+        font-size: 1rem;
+    }
+
+    .stars-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.375rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .stars-container.shake {
+        animation: signoff-shake 0.5s ease;
+    }
+
+    .star-wrapper {
+        position: relative;
+    }
+
+    .star-input {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .star-label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        cursor: pointer;
+        transition: transform 0.15s ease;
+    }
+
+    .star-label:hover {
+        transform: scale(1.1);
+    }
+
+    .star-label:focus-visible {
+        outline: 2px solid #0369A1;
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+
+    .star-icon {
+        width: 30px;
+        height: 30px;
+        color: var(--rating-star-inactive);
+        transition: all 0.2s ease;
+    }
+
+    .rating-description {
+        font-size: 0.875rem;
+        color: #64748B;
+        min-height: 1.25rem;
+        transition: all 0.2s ease;
+    }
+
+    .rating-description.active {
+        color: #F59E0B;
+        font-weight: 500;
+    }
+
+    .feedback-categories {
+        margin-bottom: 1rem;
+    }
+
+    .feedback-label {
+        font-weight: 500;
+        color: #020617;
+        margin-bottom: 0.5rem;
+        font-size: 0.9375rem;
+    }
+
+    .feedback-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .feedback-tag {
+        position: relative;
+    }
+
+    .feedback-tag-input {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .feedback-tag-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.375rem 0.75rem;
+        border: 1.5px solid #E2E8F0;
+        border-radius: 20px;
+        font-size: 0.8125rem;
+        color: #64748B;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background-color: white;
+    }
+
+    .feedback-tag-label:hover {
+        border-color: #0369A1;
+        background-color: #F0F9FF;
+        color: #0369A1;
+    }
+
+    .feedback-tag-input:checked+.feedback-tag-label {
+        border-color: #0369A1;
+        background-color: #E0F2FE;
+        color: #0369A1;
+    }
+
+    .feedback-tag-icon {
+        width: 14px;
+        height: 14px;
+    }
+
+    .comment-section {
+        margin-bottom: 0.25rem;
+    }
+
+    .comment-label {
+        font-weight: 500;
+        color: #020617;
+        margin-bottom: 0.375rem;
+        font-size: 0.9375rem;
+        display: block;
+    }
+
+    .comment-textarea {
+        width: 100%;
+        min-height: 60px;
+        padding: 0.625rem 0.875rem;
+        border: 1.5px solid #E2E8F0;
+        border-radius: 10px;
+        font-size: 0.9375rem;
+        font-family: 'Source Sans 3', sans-serif;
+        color: #020617;
+        resize: vertical;
+        transition: all 0.2s ease;
+        background-color: white;
+    }
+
+    .comment-textarea:focus {
+        outline: none;
+        border-color: #0369A1;
+        box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.15);
+    }
+
+    .comment-textarea::placeholder {
+        color: #94A3B8;
+    }
+
+    .rating-char-counter {
+        text-align: right;
+        font-size: 0.75rem;
+        color: #64748B;
+        margin-top: 0.375rem;
+    }
+
+    .rating-footer {
+        flex-shrink: 0;
+        padding: 0.75rem 1.5rem;
+        border-top: 1px solid #E2E8F0;
+        background-color: #F8FAFC;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.75rem;
+    }
+
+    .rating-btn-cancel {
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        background-color: white;
+        border: 1.5px solid #E2E8F0;
+        border-radius: 8px;
+        color: #64748B;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .rating-btn-cancel:hover {
+        background-color: #F1F5F9;
+        color: #020617;
+    }
+
+    .rating-btn-cancel:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.1);
+    }
+
+    .rating-btn-submit {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1.25rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+        border: none;
+        border-radius: 8px;
+        color: white;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .rating-btn-submit:hover {
+        background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .rating-btn-submit:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.3);
+    }
+
+    .rating-btn-submit:disabled {
+        background: #E2E8F0;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+    .rating-btn-submit svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .rating-btn-loading {
+        position: relative;
+        color: transparent !important;
+    }
+
+    .rating-btn-loading::after {
+        content: '';
+        position: absolute;
+        width: 1rem;
+        height: 1rem;
+        top: 50%;
+        left: 50%;
+        margin-left: -0.5rem;
+        margin-top: -0.5rem;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: signoff-spin 0.6s linear infinite;
+    }
+
+    .rating-success {
+        display: none;
+        text-align: center;
+        padding: 2rem;
+    }
+
+    .rating-success.show {
+        display: block;
+    }
+
+    .rating-success-icon-wrapper {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+    }
+
+    .rating-success-icon-wrapper svg {
+        width: 32px;
+        height: 32px;
+        color: white;
+    }
+
+    .rating-success-title {
+        font-family: 'Lexend', sans-serif;
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #020617;
+        margin-bottom: 0.5rem;
+    }
+
+    .rating-success-message {
+        font-size: 0.9375rem;
+        color: #64748B;
+        margin-bottom: 1.5rem;
+    }
+
+    .rating-success-rating {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .rating-success-rating .star-icon {
+        width: 24px;
+        height: 24px;
+    }
+
+    .rating-btn-close-success {
+        padding: 0.75rem 2rem;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        background-color: #F59E0B;
+        border: none;
+        border-radius: 8px;
+        color: white;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .rating-btn-close-success:hover {
+        background-color: #D97706;
+    }
+
+    .rating-form-content.hide {
+        display: none;
+    }
+
+    @keyframes signoff-spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @keyframes signoff-shake {
+
+        0%,
+        100% {
+            transform: translateX(0);
+        }
+
+        25% {
+            transform: translateX(-5px);
+        }
+
+        75% {
+            transform: translateX(5px);
+        }
+    }
+
+    @media (max-width: 575px) {
+        .request-work-modal {
+            max-height: 95vh;
+            border-radius: 12px;
+        }
+
+        .request-work-header {
+            padding: 1.25rem;
+        }
+
+        .request-work-body {
+            padding: 1.25rem;
+        }
+
+        .request-work-footer,
+        .rating-footer {
+            flex-direction: column;
+        }
+
+        .request-btn-cancel,
+        .request-btn-submit,
+        .rating-btn-cancel,
+        .rating-btn-submit {
+            width: 100%;
+        }
+
+        .rating-modal {
+            border-radius: 12px;
+        }
+
+        .rating-header {
+            padding: 1.25rem;
+        }
+
+        .rating-body {
+            padding: 1.5rem 1.25rem;
+        }
+
+        .stars-container {
+            gap: 0.25rem;
+        }
+
+        .star-label {
+            width: 40px;
+            height: 40px;
+        }
+
+        .star-icon {
+            width: 32px;
+            height: 32px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
 </style>
 {% endblock %}
 
@@ -529,6 +1621,8 @@
     <div class="container-fluid px-4">
         <a class="navbar-brand" href="{{ url_for('pages.customer_dashboard') }}">
             <img src="{{ url_for('static', filename='images/teampl.png') }}" alt="TEAMPL Logo"
+                onerror="this.style.display='none'">
+            <img src="{{ url_for('static', filename='images/Tempust.png') }}" alt="Tempust Logo"
                 onerror="this.style.display='none'">
         </a>
         <div class="dropdown">
@@ -570,12 +1664,377 @@
         </div>
     </div>
 </main>
+
+<!-- Request More Work Modal -->
+<div class="request-work-backdrop" id="requestWorkModal" aria-hidden="true" role="dialog" aria-modal="true"
+    aria-labelledby="requestWorkTitle">
+    <div class="request-work-modal" role="document">
+        <div class="request-work-header">
+            <div class="request-work-icon-wrapper">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                    stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.183a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394a2.25 2.25 0 0 0-1.423 1.423Z" />
+                </svg>
+            </div>
+            <div class="request-work-header-content">
+                <h2 class="request-work-title" id="requestWorkTitle">Request More Work</h2>
+                <p class="request-work-subtitle">Technician has marked this ticket as completed</p>
+            </div>
+            <button type="button" class="request-work-close" id="closeRequestWorkHeader" aria-label="Close">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
+                    stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="request-work-body">
+            <div class="request-work-form-content" id="requestWorkFormContent">
+                <div class="ticket-info-card">
+                    <div class="ticket-status-badge">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                            stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                        </svg>
+                    </div>
+                    <div class="ticket-info-content">
+                        <div class="ticket-id" id="requestWorkTicketId">Ticket #N/A</div>
+                        <div class="ticket-status">Completed by technician</div>
+                    </div>
+                </div>
+
+                <label class="request-work-label">
+                    Why do you need more work?
+                    <span class="required">*</span>
+                </label>
+
+                <div class="reason-options">
+                    <div class="reason-option">
+                        <input type="radio" name="requestWorkReason" value="incomplete" class="reason-option-input"
+                            id="reasonIncomplete">
+                        <label for="reasonIncomplete" class="reason-option-label">
+                            <span class="reason-option-radio"></span>
+                            <span class="reason-option-text">Issue not fully resolved</span>
+                            <svg class="reason-option-icon" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                            </svg>
+                        </label>
+                    </div>
+
+                    <div class="reason-option">
+                        <input type="radio" name="requestWorkReason" value="additional" class="reason-option-input"
+                            id="reasonAdditional">
+                        <label for="reasonAdditional" class="reason-option-label">
+                            <span class="reason-option-radio"></span>
+                            <span class="reason-option-text">Additional work needed</span>
+                            <svg class="reason-option-icon" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                            </svg>
+                        </label>
+                    </div>
+
+                    <div class="reason-option">
+                        <input type="radio" name="requestWorkReason" value="quality" class="reason-option-input"
+                            id="reasonQuality">
+                        <label for="reasonQuality" class="reason-option-label">
+                            <span class="reason-option-radio"></span>
+                            <span class="reason-option-text">Quality concerns</span>
+                            <svg class="reason-option-icon" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                            </svg>
+                        </label>
+                    </div>
+
+                    <div class="reason-option">
+                        <input type="radio" name="requestWorkReason" value="other" class="reason-option-input"
+                            id="reasonOther">
+                        <label for="reasonOther" class="reason-option-label">
+                            <span class="reason-option-radio"></span>
+                            <span class="reason-option-text">Other reason</span>
+                            <svg class="reason-option-icon" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                            </svg>
+                        </label>
+                    </div>
+                </div>
+
+                <label class="request-work-label" for="requestDetails">
+                    Please provide more details
+                    <span class="required">*</span>
+                </label>
+
+                <div class="request-work-textarea-wrapper">
+                    <textarea class="request-work-textarea" id="requestDetails" name="requestDetails"
+                        placeholder="Describe why you need additional work. Include specific details about what still needs to be done..."
+                        maxlength="500" aria-describedby="requestDetailsError"></textarea>
+                    <span class="request-char-counter" id="requestCharCounter">0 / 500</span>
+                </div>
+
+                <div class="request-work-error" id="requestDetailsError" role="alert">
+                    Please select a reason and provide details
+                </div>
+            </div>
+
+            <div class="request-work-success" id="requestWorkSuccess">
+                <div class="request-success-icon-wrapper">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                        stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                    </svg>
+                </div>
+                <h3 class="request-success-title">Request Submitted</h3>
+                <p class="request-success-message">
+                    Your request for more work has been submitted. A technician will review your request and get back
+                    to you shortly.
+                </p>
+                <button type="button" class="request-btn-close-success" id="closeRequestSuccessBtn">Close</button>
+            </div>
+        </div>
+
+        <div class="request-work-footer" id="requestWorkFooter">
+            <button type="button" class="request-btn-cancel" id="cancelRequestBtn">Cancel</button>
+            <button type="button" class="request-btn-submit" id="submitRequestBtn">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                    stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" />
+                </svg>
+                Submit Request
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Service Rating Modal -->
+<div class="rating-backdrop" id="ratingModal" aria-hidden="true" role="dialog" aria-modal="true"
+    aria-labelledby="ratingTitle">
+    <div class="rating-modal" role="document">
+        <div class="rating-header">
+            <button type="button" class="rating-close" id="closeRatingHeader" aria-label="Close">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
+                    stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                </svg>
+            </button>
+            <div class="rating-icon-wrapper">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                    stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z" />
+                </svg>
+            </div>
+            <h2 class="rating-title" id="ratingTitle">Rate Your Experience</h2>
+            <p class="rating-subtitle">How was the service you received?</p>
+        </div>
+
+        <div class="rating-body">
+            <div class="rating-form-content" id="ratingFormContent">
+                <div class="technician-card">
+                    <div class="technician-avatar" id="technicianAvatar">NA</div>
+                    <div class="technician-info">
+                        <div class="technician-name" id="technicianName">Technician</div>
+                        <div class="technician-role">Technician</div>
+                    </div>
+                </div>
+
+                <div class="rating-section">
+                    <div class="rating-label">Overall Rating</div>
+                    <div class="stars-container" id="starsContainer">
+                        <div class="star-wrapper">
+                            <input type="radio" name="rating" value="1" class="star-input" id="star1">
+                            <label for="star1" class="star-label" title="Poor">
+                                <svg class="star-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                                    fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd"
+                                        d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z"
+                                        clip-rule="evenodd" />
+                                </svg>
+                            </label>
+                        </div>
+                        <div class="star-wrapper">
+                            <input type="radio" name="rating" value="2" class="star-input" id="star2">
+                            <label for="star2" class="star-label" title="Fair">
+                                <svg class="star-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                                    fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd"
+                                        d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z"
+                                        clip-rule="evenodd" />
+                                </svg>
+                            </label>
+                        </div>
+                        <div class="star-wrapper">
+                            <input type="radio" name="rating" value="3" class="star-input" id="star3">
+                            <label for="star3" class="star-label" title="Good">
+                                <svg class="star-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                                    fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd"
+                                        d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z"
+                                        clip-rule="evenodd" />
+                                </svg>
+                            </label>
+                        </div>
+                        <div class="star-wrapper">
+                            <input type="radio" name="rating" value="4" class="star-input" id="star4">
+                            <label for="star4" class="star-label" title="Very Good">
+                                <svg class="star-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                                    fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd"
+                                        d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z"
+                                        clip-rule="evenodd" />
+                                </svg>
+                            </label>
+                        </div>
+                        <div class="star-wrapper">
+                            <input type="radio" name="rating" value="5" class="star-input" id="star5">
+                            <label for="star5" class="star-label" title="Excellent">
+                                <svg class="star-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                                    fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd"
+                                        d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z"
+                                        clip-rule="evenodd" />
+                                </svg>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="rating-description" id="ratingDescription">Select a rating</div>
+                </div>
+
+                <div class="feedback-categories">
+                    <div class="feedback-label">What did you like? (Optional)</div>
+                    <div class="feedback-tags">
+                        <div class="feedback-tag">
+                            <input type="checkbox" class="feedback-tag-input" id="tagProfessional" value="professional">
+                            <label for="tagProfessional" class="feedback-tag-label">
+                                <svg class="feedback-tag-icon" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
+                                </svg>
+                                Professional
+                            </label>
+                        </div>
+
+                        <div class="feedback-tag">
+                            <input type="checkbox" class="feedback-tag-input" id="tagPunctual" value="punctual">
+                            <label for="tagPunctual" class="feedback-tag-label">
+                                <svg class="feedback-tag-icon" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                </svg>
+                                On Time
+                            </label>
+                        </div>
+
+                        <div class="feedback-tag">
+                            <input type="checkbox" class="feedback-tag-input" id="tagHelpful" value="helpful">
+                            <label for="tagHelpful" class="feedback-tag-label">
+                                <svg class="feedback-tag-icon" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M15.182 15.182a4.5 4.5 0 0 1-6.364 0M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Z" />
+                                </svg>
+                                Friendly
+                            </label>
+                        </div>
+
+                        <div class="feedback-tag">
+                            <input type="checkbox" class="feedback-tag-input" id="tagSkilled" value="skilled">
+                            <label for="tagSkilled" class="feedback-tag-label">
+                                <svg class="feedback-tag-icon" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M11.42 15.17 17.25 21A2.652 2.652 0 0 1 21 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 1 1-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 0 0 4.486-6.336l-3.276 3.277a3.004 3.004 0 0 1-2.25-2.25l3.276-3.276a4.5 4.5 0 0 0-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26m-1.745 1.437 1.745-1.437m6.615 8.206L15.75 15.75M4.867 19.125h.008v.008h-.008v-.008Z" />
+                                </svg>
+                                Skilled
+                            </label>
+                        </div>
+
+                        <div class="feedback-tag">
+                            <input type="checkbox" class="feedback-tag-input" id="tagClean" value="clean">
+                            <label for="tagClean" class="feedback-tag-label">
+                                <svg class="feedback-tag-icon" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.183a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394a2.25 2.25 0 0 0-1.423 1.423Z" />
+                                </svg>
+                                Clean Work
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comment-section">
+                    <label class="comment-label" for="ratingComment">Additional Comments (Optional)</label>
+                    <textarea class="comment-textarea" id="ratingComment" name="ratingComment"
+                        placeholder="Share more about your experience..." maxlength="300" rows="3"></textarea>
+                    <div class="rating-char-counter" id="ratingCharCounter">0 / 300</div>
+                </div>
+            </div>
+
+            <div class="rating-success" id="ratingSuccess">
+                <div class="rating-success-icon-wrapper">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                        stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
+                    </svg>
+                </div>
+                <h3 class="rating-success-title">Thank You!</h3>
+                <p class="rating-success-message">Your feedback helps us improve our service.</p>
+                <div class="rating-success-rating" id="successRating"></div>
+                <button type="button" class="rating-btn-close-success" id="closeRatingSuccessBtn">Done</button>
+            </div>
+        </div>
+
+        <div class="rating-footer" id="ratingFooter">
+            <button type="button" class="rating-btn-cancel" id="cancelRatingBtn">Skip</button>
+            <button type="button" class="rating-btn-submit" id="submitRatingBtn">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                    stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" />
+                </svg>
+                Submit Rating
+            </button>
+        </div>
+    </div>
+</div>
 {% endblock %}
 
 {% block extra_js %}
 <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
 <script>
     const ticketId = parseInt("{{ ticket_id }}");
+    const REQUEST_MIN_CHARS = 20;
+    const REQUEST_MAX_CHARS = 500;
+    const RATING_MAX_COMMENT_CHARS = 300;
+    let maxAttachmentSizeMb = 10;
+
+    const requestReasonLabels = {
+        incomplete: 'Issue not fully resolved',
+        additional: 'Additional work needed',
+        quality: 'Quality concerns',
+        other: 'Other reason'
+    };
+
+    const ratingTexts = {
+        1: 'Poor - Needs significant improvement',
+        2: 'Fair - Below expectations',
+        3: 'Good - Met expectations',
+        4: 'Very Good - Exceeded expectations',
+        5: 'Excellent - Outstanding service!'
+    };
+
+    let currentTicketData = null;
+    let shouldReloadAfterRequestModalClose = false;
+    let shouldReloadAfterRatingModalClose = false;
 
     function formatDate(dateStr) {
         if (!dateStr) return 'N/A';
@@ -599,6 +2058,27 @@
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;
+    }
+
+    function getMaxAttachmentSizeBytes() {
+        return maxAttachmentSizeMb * 1024 * 1024;
+    }
+
+    async function loadSystemUploadSettings() {
+        try {
+            const response = await fetch('/api/settings/system', { credentials: 'include' });
+            if (!response.ok) {
+                throw new Error('Failed to load system settings');
+            }
+            const payload = await response.json();
+            const value = parseInt(payload?.settings?.max_attachment_size_mb, 10);
+            if (!Number.isNaN(value) && value >= 1 && value <= 100) {
+                maxAttachmentSizeMb = value;
+            }
+        } catch (error) {
+            console.warn('Using default upload limit (10MB):', error);
+            maxAttachmentSizeMb = 10;
+        }
     }
 
     async function loadTicket() {
@@ -630,7 +2110,29 @@
         }
     }
 
+    function formatTimelineAction(action) {
+        const actionMap = {
+            'ticket.created': 'Ticket created',
+            'ticket.claimed': 'Ticket claimed',
+            'ticket.assigned': 'Ticket assigned',
+            'ticket.started': 'Work started',
+            'ticket.on_hold': 'Put on hold',
+            'ticket.completed': 'Work completed',
+            'ticket.closed': 'Ticket closed',
+            'ticket.signoff_confirmed': 'Sign-off confirmed',
+            'ticket.signoff_rejected': 'Sign-off rejected',
+            'ticket.canceled': 'Ticket canceled',
+            'ticket.updated': 'Ticket updated',
+            'ticket.released': 'Ticket released',
+            'message.created': 'Message sent',
+            'message.sent': 'Message sent',
+            'attachment.uploaded': 'Attachment added'
+        };
+        return actionMap[action] || action.replace('.', ' ').replace(/_/g, ' ');
+    }
+
     function renderTicket(ticket) {
+        currentTicketData = ticket;
         const statusClass = `badge-status-${escapeHtml(ticket.status)}`;
         const priorityClass = `badge-priority-${escapeHtml(ticket.priority)}`;
         const canCancel = ticket.status === 'new';
@@ -638,14 +2140,14 @@
 
         // Filter out message.created entries from timeline
         const timelineHtml = (ticket.timeline || [])
-            .filter(item => item.action !== 'message.created')
+            .filter(item => !['message.created', 'message.sent'].includes(item.action))
             .map(item => `
             <li class="timeline-item">
                 <div class="timeline-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
                 </div>
                 <div class="timeline-content">
-                    <div class="timeline-title">${escapeHtml(item.action).replace('.', ' → ')}</div>
+                    <div class="timeline-title">${escapeHtml(formatTimelineAction(item.action))}</div>
                     <div class="timeline-time">${formatDate(item.created_at)} by ${escapeHtml(item.actor_name)}</div>
                     ${item.note ? `<div class="text-muted small mt-1">${escapeHtml(item.note)}</div>` : ''}
                 </div>
@@ -657,7 +2159,7 @@
             <div class="ticket-header-card">
                 <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
                     <div>
-                        <div class="ticket-id-label">Ticket #${ticket.id}</div>
+                        <div class="ticket-id-label">Ticket ${ticket.ticket_id || '#' + ticket.id}</div>
                         <h1 class="ticket-title">${escapeHtml(ticket.subject)}</h1>
                         <div class="d-flex gap-2 mt-2">
                             <span class="badge ${statusClass}">${escapeHtml(ticket.status).replace('_', ' ')}</span>
@@ -667,8 +2169,8 @@
                     <div class="action-buttons">
                         ${canCancel ? `<button class="btn btn-danger-custom" onclick="cancelTicket()">Cancel Ticket</button>` : ''}
                         ${canSignoff ? `
-                            <button class="btn btn-success" onclick="confirmSignoff(true)">✓ Confirm Fixed</button>
-                            <button class="btn btn-warning" onclick="showRejectModal()">✗ Request More Work</button>
+                            <button class="btn btn-success" onclick="openRatingModal()">Confirm Fixed</button>
+                            <button class="btn btn-warning" onclick="openRequestWorkModal()">Request More Work</button>
                         ` : ''}
                     </div>
                 </div>
@@ -713,6 +2215,14 @@
                 <div class="description-text">${escapeHtml(ticket.description)}</div>
             </div>
 
+            <!-- Work Summary (if available) -->
+            ${ticket.work_summary ? `
+            <div class="section-card">
+                <h3 class="section-title">Work Summary</h3>
+                <div class="description-text">${escapeHtml(ticket.work_summary)}</div>
+            </div>
+            ` : ''}
+
             <!-- Attachments -->
             <div class="section-card">
                 <h3 class="section-title">Attachments</h3>
@@ -748,6 +2258,7 @@
                 `}
             </div>
         `;
+        syncSignoffModalData(ticket);
     }
 
     async function cancelTicket() {
@@ -774,45 +2285,477 @@
         }
     }
 
-    async function confirmSignoff(confirmed, feedback = '') {
-        // Only ask for confirmation when confirming (closing ticket)
-        if (confirmed) {
-            if (!confirm('Are you sure the issue has been fixed?')) return;
+    async function submitSignoff(confirmed, feedback = '') {
+        const response = await fetch(`/api/tickets/${ticketId}/signoff`, {
+            method: 'PUT',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ confirmed, feedback })
+        });
+
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error || 'Failed to process sign-off');
         }
 
-        try {
-            const response = await fetch(`/api/tickets/${ticketId}/signoff`, {
-                method: 'PUT',
-                credentials: 'include',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ confirmed, feedback })
-            });
+        return response.json();
+    }
 
-            if (!response.ok) {
-                const error = await response.json();
-                throw new Error(error.error || 'Failed to process sign-off');
-            }
+    function getTicketDisplayId(ticket = currentTicketData) {
+        if (!ticket) return `#${ticketId}`;
+        return ticket.ticket_id || `#${ticket.id}`;
+    }
 
-            alert(confirmed ? 'Ticket closed successfully!' : 'Work request sent to technician');
-            // BUG-011/013 FIX: loadTicket() now calls loadMessages() and loadAttachments() internally
+    function getTechnicianName(ticket = currentTicketData) {
+        return ticket?.technician?.full_name || 'Technician';
+    }
+
+    function getInitials(fullName) {
+        if (!fullName || typeof fullName !== 'string') return 'NA';
+        const parts = fullName.trim().split(/\s+/).filter(Boolean);
+        if (parts.length === 0) return 'NA';
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+    }
+
+    function syncSignoffModalData(ticket = currentTicketData) {
+        const requestTicketIdEl = document.getElementById('requestWorkTicketId');
+        if (requestTicketIdEl) {
+            requestTicketIdEl.textContent = `Ticket ${getTicketDisplayId(ticket)}`;
+        }
+
+        const technicianNameEl = document.getElementById('technicianName');
+        const technicianAvatarEl = document.getElementById('technicianAvatar');
+        const technicianName = getTechnicianName(ticket);
+        if (technicianNameEl) technicianNameEl.textContent = technicianName;
+        if (technicianAvatarEl) technicianAvatarEl.textContent = getInitials(technicianName);
+    }
+
+    function openRequestWorkModal() {
+        if (!currentTicketData || currentTicketData.status !== 'pending_signoff') {
+            alert('This ticket is no longer pending sign-off.');
             loadTicket();
-        } catch (error) {
-            alert('Error: ' + error.message);
+            return;
+        }
+
+        syncSignoffModalData();
+        resetRequestWorkModal();
+        const modal = document.getElementById('requestWorkModal');
+        modal.classList.add('show');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        const firstReason = document.getElementById('reasonIncomplete');
+        if (firstReason) firstReason.focus();
+    }
+
+    function closeRequestWorkModal({ reload = false } = {}) {
+        const modal = document.getElementById('requestWorkModal');
+        modal.classList.remove('show');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+
+        if (reload || shouldReloadAfterRequestModalClose) {
+            shouldReloadAfterRequestModalClose = false;
+            loadTicket();
         }
     }
 
-    function showRejectModal() {
-        const feedback = prompt('Please describe what still needs to be fixed:');
-        if (feedback === null) return; // User cancelled
-        if (!feedback.trim()) {
-            alert('Please provide a reason');
+    function resetRequestWorkModal() {
+        const reasonInputs = document.querySelectorAll('input[name="requestWorkReason"]');
+        reasonInputs.forEach((input) => {
+            input.checked = false;
+        });
+
+        const details = document.getElementById('requestDetails');
+        const formContent = document.getElementById('requestWorkFormContent');
+        const successContent = document.getElementById('requestWorkSuccess');
+        const footer = document.getElementById('requestWorkFooter');
+        const error = document.getElementById('requestDetailsError');
+        if (details) {
+            details.value = '';
+            details.classList.remove('is-invalid');
+        }
+        if (error) error.classList.remove('show');
+        if (formContent) formContent.classList.remove('hide');
+        if (successContent) successContent.classList.remove('show');
+        if (footer) footer.style.display = 'flex';
+        shouldReloadAfterRequestModalClose = false;
+        updateRequestCharCounter();
+    }
+
+    function updateRequestCharCounter() {
+        const details = document.getElementById('requestDetails');
+        const counter = document.getElementById('requestCharCounter');
+        if (!details || !counter) return;
+
+        const length = details.value.length;
+        const remaining = REQUEST_MAX_CHARS - length;
+        counter.textContent = `${length} / ${REQUEST_MAX_CHARS}`;
+        counter.classList.remove('warning', 'danger');
+        if (remaining < 100) counter.classList.add('warning');
+        if (remaining < 20) counter.classList.add('danger');
+    }
+
+    function validateRequestWorkForm() {
+        const selectedReason = document.querySelector('input[name="requestWorkReason"]:checked');
+        const details = document.getElementById('requestDetails');
+        const error = document.getElementById('requestDetailsError');
+
+        if (!details) return null;
+
+        let isValid = true;
+        const detailsValue = details.value.trim();
+        if (!selectedReason || detailsValue.length < REQUEST_MIN_CHARS) {
+            isValid = false;
+        }
+
+        if (detailsValue.length < REQUEST_MIN_CHARS) {
+            details.classList.add('is-invalid');
+        } else {
+            details.classList.remove('is-invalid');
+        }
+
+        if (error) {
+            if (isValid) {
+                error.classList.remove('show');
+            } else {
+                error.classList.add('show');
+            }
+        }
+
+        return isValid ? { reason: selectedReason.value, details: detailsValue } : null;
+    }
+
+    function buildRequestMoreWorkFeedback(reasonKey, details) {
+        const reason = requestReasonLabels[reasonKey] || reasonKey;
+        return `Request more work\nReason: ${reason}\nDetails: ${details}`;
+    }
+
+    async function submitRequestMoreWork() {
+        const payload = validateRequestWorkForm();
+        if (!payload) return;
+
+        const submitBtn = document.getElementById('submitRequestBtn');
+        const formContent = document.getElementById('requestWorkFormContent');
+        const successContent = document.getElementById('requestWorkSuccess');
+        const footer = document.getElementById('requestWorkFooter');
+
+        submitBtn.classList.add('request-btn-loading');
+        submitBtn.disabled = true;
+
+        try {
+            const feedback = buildRequestMoreWorkFeedback(payload.reason, payload.details);
+            await submitSignoff(false, feedback);
+            shouldReloadAfterRequestModalClose = true;
+            if (formContent) formContent.classList.add('hide');
+            if (successContent) successContent.classList.add('show');
+            if (footer) footer.style.display = 'none';
+        } catch (error) {
+            alert('Error: ' + error.message);
+        } finally {
+            submitBtn.classList.remove('request-btn-loading');
+            submitBtn.disabled = false;
+        }
+    }
+
+    function openRatingModal() {
+        if (!currentTicketData || currentTicketData.status !== 'pending_signoff') {
+            alert('This ticket is no longer pending sign-off.');
+            loadTicket();
             return;
         }
-        // Submit immediately - no extra confirmation needed
-        confirmSignoff(false, feedback);
+
+        syncSignoffModalData();
+        resetRatingModal();
+        const modal = document.getElementById('ratingModal');
+        modal.classList.add('show');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeRatingModal({ reload = false } = {}) {
+        const modal = document.getElementById('ratingModal');
+        modal.classList.remove('show');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+
+        if (reload || shouldReloadAfterRatingModalClose) {
+            shouldReloadAfterRatingModalClose = false;
+            loadTicket();
+        }
+    }
+
+    function resetRatingModal() {
+        const starInputs = document.querySelectorAll('.star-input');
+        const feedbackTags = document.querySelectorAll('.feedback-tag-input');
+        const comment = document.getElementById('ratingComment');
+        const description = document.getElementById('ratingDescription');
+        const formContent = document.getElementById('ratingFormContent');
+        const successContent = document.getElementById('ratingSuccess');
+        const footer = document.getElementById('ratingFooter');
+        const starsContainer = document.getElementById('starsContainer');
+
+        starInputs.forEach((input) => {
+            input.checked = false;
+        });
+        feedbackTags.forEach((tag) => {
+            tag.checked = false;
+        });
+        if (comment) comment.value = '';
+        if (description) {
+            description.textContent = 'Select a rating';
+            description.classList.remove('active');
+        }
+        if (formContent) formContent.classList.remove('hide');
+        if (successContent) successContent.classList.remove('show');
+        if (footer) footer.style.display = 'flex';
+        if (starsContainer) starsContainer.classList.remove('shake');
+
+        shouldReloadAfterRatingModalClose = false;
+        updateRatingCharCounter();
+        updateStarVisuals(0);
+    }
+
+    function updateStarVisuals(selectedValue) {
+        const starInputs = document.querySelectorAll('.star-input');
+        starInputs.forEach((input) => {
+            const icon = input.nextElementSibling?.querySelector('.star-icon');
+            if (!icon) return;
+            if (parseInt(input.value, 10) <= selectedValue) {
+                icon.style.color = 'var(--rating-star-active)';
+            } else {
+                icon.style.color = 'var(--rating-star-inactive)';
+            }
+        });
+    }
+
+    function updateRatingDescription(value) {
+        const description = document.getElementById('ratingDescription');
+        if (!description) return;
+        if (!value) {
+            description.textContent = 'Select a rating';
+            description.classList.remove('active');
+            return;
+        }
+        description.textContent = ratingTexts[value] || 'Select a rating';
+        description.classList.add('active');
+    }
+
+    function updateRatingCharCounter() {
+        const comment = document.getElementById('ratingComment');
+        const counter = document.getElementById('ratingCharCounter');
+        if (!comment || !counter) return;
+        counter.textContent = `${comment.value.length} / ${RATING_MAX_COMMENT_CHARS}`;
+    }
+
+    function displaySuccessStars(rating) {
+        const successRating = document.getElementById('successRating');
+        if (!successRating) return;
+
+        let starsHtml = '';
+        for (let i = 1; i <= 5; i += 1) {
+            const color = i <= rating ? 'var(--rating-star-active)' : 'var(--rating-star-inactive)';
+            starsHtml += `
+                <svg class="star-icon" style="color: ${color}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" />
+                </svg>
+            `;
+        }
+        successRating.innerHTML = starsHtml;
+    }
+
+    function buildRatingFeedbackPayload(rating, tags, comment) {
+        const tagLabels = {
+            professional: 'Professional',
+            punctual: 'On Time',
+            helpful: 'Friendly',
+            skilled: 'Skilled',
+            clean: 'Clean Work'
+        };
+
+        const lines = [`Service rating: ${rating}/5`];
+        if (tags.length > 0) {
+            lines.push(`Highlights: ${tags.map((tag) => tagLabels[tag] || tag).join(', ')}`);
+        }
+        if (comment) {
+            lines.push(`Comment: ${comment}`);
+        }
+        return lines.join('\n');
+    }
+
+    async function submitServiceRating() {
+        const selectedRating = document.querySelector('.star-input:checked');
+        const starsContainer = document.getElementById('starsContainer');
+        if (!selectedRating) {
+            if (starsContainer) {
+                starsContainer.classList.add('shake');
+                setTimeout(() => starsContainer.classList.remove('shake'), 500);
+            }
+            return;
+        }
+
+        const rating = parseInt(selectedRating.value, 10);
+        const selectedTags = Array.from(document.querySelectorAll('.feedback-tag-input:checked')).map((el) => el.value);
+        const comment = (document.getElementById('ratingComment')?.value || '').trim();
+        const submitBtn = document.getElementById('submitRatingBtn');
+        const formContent = document.getElementById('ratingFormContent');
+        const successContent = document.getElementById('ratingSuccess');
+        const footer = document.getElementById('ratingFooter');
+
+        submitBtn.classList.add('rating-btn-loading');
+        submitBtn.disabled = true;
+
+        try {
+            const feedback = buildRatingFeedbackPayload(rating, selectedTags, comment);
+            await submitSignoff(true, feedback);
+            shouldReloadAfterRatingModalClose = true;
+            displaySuccessStars(rating);
+            if (formContent) formContent.classList.add('hide');
+            if (successContent) successContent.classList.add('show');
+            if (footer) footer.style.display = 'none';
+        } catch (error) {
+            alert('Error: ' + error.message);
+        } finally {
+            submitBtn.classList.remove('rating-btn-loading');
+            submitBtn.disabled = false;
+        }
+    }
+
+    async function skipRatingAndConfirm() {
+        const skipBtn = document.getElementById('cancelRatingBtn');
+        skipBtn.disabled = true;
+        try {
+            await submitSignoff(true, '');
+            closeRatingModal({ reload: true });
+        } catch (error) {
+            alert('Error: ' + error.message);
+        } finally {
+            skipBtn.disabled = false;
+        }
+    }
+
+    function bindSignoffModalEvents() {
+        const requestModal = document.getElementById('requestWorkModal');
+        const requestDetails = document.getElementById('requestDetails');
+        const requestReasonInputs = document.querySelectorAll('input[name="requestWorkReason"]');
+        const ratingModal = document.getElementById('ratingModal');
+        const ratingComment = document.getElementById('ratingComment');
+        const starInputs = document.querySelectorAll('.star-input');
+        const starsContainer = document.getElementById('starsContainer');
+
+        document.getElementById('closeRequestWorkHeader')?.addEventListener('click', () => closeRequestWorkModal());
+        document.getElementById('cancelRequestBtn')?.addEventListener('click', () => closeRequestWorkModal());
+        document.getElementById('submitRequestBtn')?.addEventListener('click', submitRequestMoreWork);
+        document.getElementById('closeRequestSuccessBtn')?.addEventListener('click', () => closeRequestWorkModal({ reload: true }));
+
+        if (requestModal) {
+            requestModal.addEventListener('click', (e) => {
+                if (e.target === requestModal) closeRequestWorkModal();
+            });
+        }
+
+        if (requestDetails) {
+            requestDetails.addEventListener('input', () => {
+                updateRequestCharCounter();
+                if (requestDetails.value.trim().length >= REQUEST_MIN_CHARS) {
+                    requestDetails.classList.remove('is-invalid');
+                }
+            });
+        }
+
+        requestReasonInputs.forEach((input, index) => {
+            input.addEventListener('change', () => {
+                const error = document.getElementById('requestDetailsError');
+                if (requestDetails && requestDetails.value.trim().length >= REQUEST_MIN_CHARS && error) {
+                    error.classList.remove('show');
+                }
+            });
+
+            input.addEventListener('keydown', (e) => {
+                const inputs = Array.from(requestReasonInputs);
+                let newIndex = index;
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    newIndex = (index + 1) % inputs.length;
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    newIndex = (index - 1 + inputs.length) % inputs.length;
+                } else {
+                    return;
+                }
+                inputs[newIndex].focus();
+                inputs[newIndex].checked = true;
+                inputs[newIndex].dispatchEvent(new Event('change'));
+            });
+        });
+
+        document.getElementById('closeRatingHeader')?.addEventListener('click', () => closeRatingModal());
+        document.getElementById('cancelRatingBtn')?.addEventListener('click', skipRatingAndConfirm);
+        document.getElementById('submitRatingBtn')?.addEventListener('click', submitServiceRating);
+        document.getElementById('closeRatingSuccessBtn')?.addEventListener('click', () => closeRatingModal({ reload: true }));
+
+        if (ratingModal) {
+            ratingModal.addEventListener('click', (e) => {
+                if (e.target === ratingModal) closeRatingModal();
+            });
+        }
+
+        if (ratingComment) {
+            ratingComment.addEventListener('input', updateRatingCharCounter);
+        }
+
+        starInputs.forEach((input, index) => {
+            input.addEventListener('change', () => {
+                const value = parseInt(input.value, 10);
+                updateStarVisuals(value);
+                updateRatingDescription(value);
+            });
+
+            const label = input.nextElementSibling;
+            label?.addEventListener('mouseenter', () => {
+                const hoverValue = parseInt(input.value, 10);
+                updateStarVisuals(hoverValue);
+            });
+
+            input.addEventListener('keydown', (e) => {
+                const inputs = Array.from(starInputs);
+                let newIndex = index;
+                if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    newIndex = Math.min(index + 1, inputs.length - 1);
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    newIndex = Math.max(index - 1, 0);
+                } else {
+                    return;
+                }
+                inputs[newIndex].focus();
+                inputs[newIndex].checked = true;
+                inputs[newIndex].dispatchEvent(new Event('change'));
+            });
+        });
+
+        starsContainer?.addEventListener('mouseleave', () => {
+            const checkedInput = document.querySelector('.star-input:checked');
+            if (checkedInput) {
+                updateStarVisuals(parseInt(checkedInput.value, 10));
+            } else {
+                updateStarVisuals(0);
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            if (requestModal?.classList.contains('show')) closeRequestWorkModal();
+            if (ratingModal?.classList.contains('show')) closeRatingModal();
+        });
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+        bindSignoffModalEvents();
+        updateRequestCharCounter();
+        updateRatingCharCounter();
+        loadSystemUploadSettings();
         // BUG-011/013 FIX: loadTicket() now calls loadMessages() and loadAttachments() internally
         loadTicket();
         initWebSocket();
@@ -929,9 +2872,9 @@
     function handleFileSelect(event) {
         const files = Array.from(event.target.files);
         files.forEach(file => {
-            // Check file size (10MB max)
-            if (file.size > 10 * 1024 * 1024) {
-                alert(`File "${file.name}" is too large. Maximum size is 10MB.`);
+            // Check file size (runtime-configured max)
+            if (file.size > getMaxAttachmentSizeBytes()) {
+                alert(`File "${file.name}" is too large. Maximum size is ${maxAttachmentSizeMb}MB.`);
                 return;
             }
             pendingFiles.push(file);

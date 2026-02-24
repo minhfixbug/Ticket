@@ -1,0 +1,1358 @@
+<!--
+================================================================================
+  PROFESSIONAL USER PROFILE PAGE COMPONENT - STANDALONE
+================================================================================
+  Features:
+  - Glassmorphism design with backdrop blur
+  - Large profile avatar with cover image
+  - Profile statistics (tickets, ratings, etc.)
+  - Contact information cards
+  - Account settings sections
+  - Edit profile button
+  - Dark/light theme support
+  - Responsive design
+
+  Usage:
+  - Copy the HTML structure
+  - Copy the CSS styles
+  - Copy the JavaScript
+  - Customize user data and sections
+================================================================================
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional User Profile Page</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --bg-hover: #F1F5F9;
+            --border-color: #E2E8F0;
+            --text-primary: #0F172A;
+            --text-secondary: #64748B;
+            --text-muted: #94A3B8;
+            --accent-color: #3B82F6;
+            --accent-bg: rgba(59, 130, 246, 0.1);
+            --success-color: #10B981;
+            --warning-color: #F59E0B;
+            --danger-color: #EF4444;
+            --shadow-color: rgba(15, 23, 42, 0.15);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0F172A;
+            --bg-card: #1E293B;
+            --bg-hover: #334155;
+            --border-color: #334155;
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            color: var(--text-primary);
+            transition: background 0.3s ease;
+        }
+
+        /* ============================================
+           PROFILE PAGE COMPONENT
+           ============================================ */
+
+        /* Profile Header Section */
+        .profile-header {
+            position: relative;
+            background: linear-gradient(135deg, var(--accent-color), #8B5CF6);
+            height: 200px;
+        }
+
+        .profile-cover {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--accent-color), #8B5CF6, #EC4899);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-cover::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 0.5;
+        }
+
+        .profile-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            position: relative;
+            z-index: 100;
+        }
+
+        .profile-avatar-section {
+            display: flex;
+            align-items: flex-end;
+            margin-top: -60px;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 110;
+        }
+
+        .profile-avatar-wrapper {
+            position: relative;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-color), #8B5CF6);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            border: 4px solid var(--bg-card);
+            box-shadow: 0 4px 12px var(--shadow-color);
+        }
+
+        .profile-status-badge {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            width: 20px;
+            height: 20px;
+            background: var(--success-color);
+            border: 3px solid var(--bg-card);
+            border-radius: 50%;
+        }
+
+        .profile-status-badge.away {
+            background: var(--warning-color);
+        }
+
+        .profile-status-badge.offline {
+            background: var(--text-muted);
+        }
+
+        .profile-info {
+            margin-left: 1.5rem;
+            margin-bottom: 0.5rem;
+            flex: 1;
+            align-self: flex-end;
+            display: flex;
+            align-items: baseline;
+            gap: 0.75rem;
+        }
+
+        .profile-name {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0;
+        }
+
+        .profile-role {
+            font-size: 0.9375rem;
+            color: var(--text-secondary);
+            margin-bottom: 0;
+        }
+
+        .profile-role span {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563EB;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-hover);
+        }
+
+        .btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Profile Stats Grid */
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.25rem;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--accent-color);
+            box-shadow: 0 4px 12px var(--shadow-color);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.75rem;
+        }
+
+        .stat-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .stat-icon.primary {
+            background: var(--accent-bg);
+            color: var(--accent-color);
+        }
+
+        .stat-icon.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .stat-icon.warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        .stat-icon.danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+        }
+
+        /* Profile Content Grid */
+        .profile-content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .profile-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .profile-section-header {
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .profile-section-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .profile-section-title svg {
+            width: 20px;
+            height: 20px;
+            color: var(--accent-color);
+        }
+
+        .profile-section-body {
+            padding: 1.25rem;
+        }
+
+        /* Info Items */
+        .info-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 0.875rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-item-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--accent-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .info-item-icon svg {
+            width: 18px;
+            height: 18px;
+            color: var(--accent-color);
+        }
+
+        .info-item-content {
+            flex: 1;
+        }
+
+        .info-item-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+        }
+
+        .info-item-value {
+            font-size: 0.9375rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        /* Account Settings */
+        .settings-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .settings-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.875rem 1rem;
+            background: var(--bg-hover);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .settings-item:hover {
+            background: var(--accent-bg);
+        }
+
+        .settings-item-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .settings-item-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: var(--accent-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .settings-item-icon svg {
+            width: 18px;
+            height: 18px;
+            color: var(--accent-color);
+        }
+
+        .settings-item-label {
+            font-size: 0.9375rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .settings-item-arrow {
+            color: var(--text-muted);
+        }
+
+        .settings-item-arrow svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Recent Activity */
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .activity-icon svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .activity-icon.success {
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .activity-icon.success svg {
+            color: var(--success-color);
+        }
+
+        .activity-icon.warning {
+            background: rgba(245, 158, 11, 0.1);
+        }
+
+        .activity-icon.warning svg {
+            color: var(--warning-color);
+        }
+
+        .activity-icon.info {
+            background: var(--accent-bg);
+        }
+
+        .activity-icon.info svg {
+            color: var(--accent-color);
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-size: 0.9375rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-time {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+        }
+
+        /* Theme Toggle */
+        .theme-toggle-fab {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 56px;
+            height: 56px;
+            background: var(--accent-color);
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px var(--shadow-color);
+            transition: all 0.2s ease;
+        }
+
+        .theme-toggle-fab:hover {
+            transform: scale(1.05);
+        }
+
+        .theme-toggle-fab svg {
+            width: 24px;
+            height: 24px;
+            color: white;
+        }
+
+        /* ============================================
+           SETTINGS MODALS
+           ============================================ */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-container {
+            background: var(--bg-card);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px var(--shadow-color);
+            transform: scale(0.9) translateY(20px);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.show .modal-container {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .modal-title svg {
+            width: 24px;
+            height: 24px;
+            color: var(--accent-color);
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--bg-hover);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .modal-close:hover {
+            background: var(--danger-color);
+        }
+
+        .modal-close:hover svg {
+            color: white;
+        }
+
+        .modal-close svg {
+            width: 20px;
+            height: 20px;
+            color: var(--text-secondary);
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .modal-footer {
+            padding: 1.5rem 2rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        /* Modal Forms */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: var(--bg-hover);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 0.9375rem;
+            color: var(--text-primary);
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px var(--accent-bg);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-hint {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.375rem;
+        }
+
+        /* Toggle Switch */
+        .toggle-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .toggle-item:last-child {
+            border-bottom: none;
+        }
+
+        .toggle-item-info {
+            flex: 1;
+        }
+
+        .toggle-item-title {
+            font-size: 0.9375rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .toggle-item-desc {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+        }
+
+        .toggle-switch {
+            width: 48px;
+            height: 26px;
+            background: var(--border-color);
+            border-radius: 13px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .toggle-switch.active {
+            background: var(--accent-color);
+        }
+
+        .toggle-switch-thumb {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.2s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .toggle-switch.active .toggle-switch-thumb {
+            transform: translateX(22px);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+        }
+
+        .btn-secondary {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        .btn-primary {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563EB;
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #DC2626;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .profile-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .profile-content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-avatar {
+                width: 100px;
+                height: 100px;
+                font-size: 2rem;
+            }
+
+            .profile-name {
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .profile-actions {
+                flex-direction: column;
+            }
+
+            .profile-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-avatar-section {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .profile-info {
+                margin-left: 0;
+                margin-top: 1rem;
+            }
+        }
+
+        /* Respect reduced motion preference */
+        @media (prefers-reduced-motion: reduce) {
+            .btn,
+            .stat-card,
+            .settings-item,
+            .theme-toggle-fab {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- PROFILE PAGE COMPONENT START -->
+    <div class="profile-header">
+        <div class="profile-cover"></div>
+    </div>
+
+    <div class="profile-content">
+        <div class="profile-avatar-section">
+            <div class="profile-avatar-wrapper">
+                <div class="profile-avatar">JD</div>
+                <div class="profile-status-badge"></div>
+            </div>
+            <div class="profile-info">
+                <h1 class="profile-name">John Doe</h1>
+                <div class="profile-role">
+                    <span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                            <path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>
+                        </svg>
+                        Customer
+                    </span>
+                </div>
+            </div>
+            <div class="profile-actions">
+                <button class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                    </svg>
+                    Edit Profile
+                </button>
+                <button class="btn btn-secondary">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    Settings
+                </button>
+            </div>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="profile-content-grid">
+            <!-- Left Column: Contact Info -->
+            <div class="profile-section">
+                <div class="profile-section-header">
+                    <h2 class="profile-section-title">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 8l7.89 5.26a2 2 0 0 0 2.22 0L21 8M5 19h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2z"/>
+                        </svg>
+                        Contact Information
+                    </h2>
+                </div>
+                <div class="profile-section-body">
+                    <div class="info-item">
+                        <div class="info-item-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 8l7.89 5.26a2 2 0 0 0 2.22 0L21 8M5 19h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2z"/>
+                            </svg>
+                        </div>
+                        <div class="info-item-content">
+                            <div class="info-item-label">Email Address</div>
+                            <div class="info-item-value">john.doe@example.com</div>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-item-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                            </svg>
+                        </div>
+                        <div class="info-item-content">
+                            <div class="info-item-label">Phone Numbers</div>
+                            <div class="info-item-value" id="phoneNumbersDisplay">
+                                <div>+1 (555) 123-4567</div>
+                                <div>+1 (555) 987-6543</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-item-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                                <circle cx="12" cy="10" r="3"/>
+                            </svg>
+                        </div>
+                        <div class="info-item-content">
+                            <div class="info-item-label">Location</div>
+                            <div class="info-item-value">New York, USA</div>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-item-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                        </div>
+                        <div class="info-item-content">
+                            <div class="info-item-label">Member Since</div>
+                            <div class="info-item-value">January 2024</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Account Settings & Activity -->
+            <div>
+                <div class="profile-section" style="margin-bottom: 1.5rem;">
+                    <div class="profile-section-header">
+                        <h2 class="profile-section-title">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                            Account Settings
+                        </h2>
+                    </div>
+                    <div class="profile-section-body">
+                        <div class="settings-list">
+                            <div class="settings-item">
+                                <div class="settings-item-left">
+                                    <div class="settings-item-icon">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                        </svg>
+                                    </div>
+                                    <span class="settings-item-label">Change Password</span>
+                                </div>
+                                <div class="settings-item-arrow">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="9 18 15 12 9 6"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="settings-item">
+                                <div class="settings-item-left">
+                                    <div class="settings-item-icon">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                                            <polyline points="22,6 12,13 2,6"/>
+                                        </svg>
+                                    </div>
+                                    <span class="settings-item-label">Email Preferences</span>
+                                </div>
+                                <div class="settings-item-arrow">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="9 18 15 12 9 6"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="settings-item">
+                                <div class="settings-item-left">
+                                    <div class="settings-item-icon">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                        </svg>
+                                    </div>
+                                    <span class="settings-item-label">Privacy & Security</span>
+                                </div>
+                                <div class="settings-item-arrow">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="9 18 15 12 9 6"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="settings-item">
+                                <div class="settings-item-left">
+                                    <div class="settings-item-icon">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                                            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                                        </svg>
+                                    </div>
+                                    <span class="settings-item-label">Notification Settings</span>
+                                </div>
+                                <div class="settings-item-arrow">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="9 18 15 12 9 6"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SETTINGS MODALS -->
+    <!-- Change Password Modal -->
+    <div class="modal-overlay" id="changePasswordModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    Change Password
+                </h3>
+                <button class="modal-close" onclick="closeModal('changePasswordModal')">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="changePasswordForm">
+                    <div class="form-group">
+                        <label class="form-label">Current Password</label>
+                        <input type="password" class="form-input" placeholder="Enter current password" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">New Password</label>
+                        <input type="password" class="form-input" placeholder="Enter new password" required>
+                        <div class="form-hint">Must be at least 8 characters with uppercase, lowercase, and number</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Confirm New Password</label>
+                        <input type="password" class="form-input" placeholder="Confirm new password" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('changePasswordModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="savePassword()">Update Password</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Email Preferences Modal -->
+    <div class="modal-overlay" id="emailPreferencesModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                        <polyline points="22,6 12,13 2,6"/>
+                    </svg>
+                    Email Preferences
+                </h3>
+                <button class="modal-close" onclick="closeModal('emailPreferencesModal')">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="toggle-item" onclick="toggleSwitch(this)">
+                    <div class="toggle-item-info">
+                        <div class="toggle-item-title">Ticket Updates</div>
+                        <div class="toggle-item-desc">Receive emails when your tickets are updated</div>
+                    </div>
+                    <div class="toggle-switch active">
+                        <div class="toggle-switch-thumb"></div>
+                    </div>
+                </div>
+                <div class="toggle-item" onclick="toggleSwitch(this)">
+                    <div class="toggle-item-info">
+                        <div class="toggle-item-title">New Features</div>
+                        <div class="toggle-item-desc">Get notified about new features and improvements</div>
+                    </div>
+                    <div class="toggle-switch">
+                        <div class="toggle-switch-thumb"></div>
+                    </div>
+                </div>
+                <div class="toggle-item" onclick="toggleSwitch(this)">
+                    <div class="toggle-item-info">
+                        <div class="toggle-item-title">Weekly Summary</div>
+                        <div class="toggle-item-desc">Receive a weekly summary of your activity</div>
+                    </div>
+                    <div class="toggle-switch active">
+                        <div class="toggle-switch-thumb"></div>
+                    </div>
+                </div>
+                <div class="toggle-item" onclick="toggleSwitch(this)">
+                    <div class="toggle-item-info">
+                        <div class="toggle-item-title">Marketing Emails</div>
+                        <div class="toggle-item-desc">Receive promotional offers and news</div>
+                    </div>
+                    <div class="toggle-switch">
+                        <div class="toggle-switch-thumb"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('emailPreferencesModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveEmailPreferences()">Save Preferences</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Privacy & Security Modal -->
+    <div class="modal-overlay" id="privacySecurityModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                    Privacy & Security
+                </h3>
+                <button class="modal-close" onclick="closeModal('privacySecurityModal')">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="toggle-item" onclick="toggleSwitch(this)">
+                    <div class="toggle-item-info">
+                        <div class="toggle-item-title">Two-Factor Authentication</div>
+                        <div class="toggle-item-desc">Add an extra layer of security to your account</div>
+                    </div>
+                    <div class="toggle-switch">
+                        <div class="toggle-switch-thumb"></div>
+                    </div>
+                </div>
+                <div class="toggle-item" onclick="toggleSwitch(this)">
+                    <div class="toggle-item-info">
+                        <div class="toggle-item-title">Login Notifications</div>
+                        <div class="toggle-item-desc">Get notified when someone logs into your account</div>
+                    </div>
+                    <div class="toggle-switch active">
+                        <div class="toggle-switch-thumb"></div>
+                    </div>
+                </div>
+                <div class="toggle-item" onclick="toggleSwitch(this)">
+                    <div class="toggle-item-info">
+                        <div class="toggle-item-title">Profile Visibility</div>
+                        <div class="toggle-item-desc">Allow others to see your profile information</div>
+                    </div>
+                    <div class="toggle-switch active">
+                        <div class="toggle-switch-thumb"></div>
+                    </div>
+                </div>
+                <div class="toggle-item" onclick="toggleSwitch(this)">
+                    <div class="toggle-item-info">
+                        <div class="toggle-item-title">Data Sharing</div>
+                        <div class="toggle-item-desc">Allow anonymous usage data collection</div>
+                    </div>
+                    <div class="toggle-switch active">
+                        <div class="toggle-switch-thumb"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('privacySecurityModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="savePrivacySecurity()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Settings Modal -->
+    <div class="modal-overlay" id="notificationSettingsModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                    </svg>
+                    Notification Settings
+                </h3>
+                <button class="modal-close" onclick="closeModal('notificationSettingsModal')">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="toggle-item" onclick="toggleSwitch(this)">
+                    <div class="toggle-item-info">
+                        <div class="toggle-item-title">Push Notifications</div>
+                        <div class="toggle-item-desc">Receive notifications in your browser</div>
+                    </div>
+                    <div class="toggle-switch active">
+                        <div class="toggle-switch-thumb"></div>
+                    </div>
+                </div>
+                <div class="toggle-item" onclick="toggleSwitch(this)">
+                    <div class="toggle-item-info">
+                        <div class="toggle-item-title">Ticket Responses</div>
+                        <div class="toggle-item-desc">Notify when agents respond to your tickets</div>
+                    </div>
+                    <div class="toggle-switch active">
+                        <div class="toggle-switch-thumb"></div>
+                    </div>
+                </div>
+                <div class="toggle-item" onclick="toggleSwitch(this)">
+                    <div class="toggle-item-info">
+                        <div class="toggle-item-title">Ticket Status Changes</div>
+                        <div class="toggle-item-desc">Notify when ticket status changes</div>
+                    </div>
+                    <div class="toggle-switch active">
+                        <div class="toggle-switch-thumb"></div>
+                    </div>
+                </div>
+                <div class="toggle-item" onclick="toggleSwitch(this)">
+                    <div class="toggle-item-info">
+                        <div class="toggle-item-title">System Announcements</div>
+                        <div class="toggle-item-desc">Receive important system updates</div>
+                    </div>
+                    <div class="toggle-switch active">
+                        <div class="toggle-switch-thumb"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('notificationSettingsModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveNotificationSettings()">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Theme Toggle FAB -->
+    <button class="theme-toggle-fab" id="themeToggle" aria-label="Toggle theme">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+    </button>
+    <!-- PROFILE PAGE COMPONENT END -->
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const html = document.documentElement;
+
+        themeToggle.addEventListener('click', () => {
+            const isDark = html.getAttribute('data-theme') === 'dark';
+            html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+        });
+
+        // Modal Functions
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        // Close modal on overlay click
+        document.querySelectorAll('.modal-overlay').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal(modal.id);
+                }
+            });
+        });
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal-overlay.show').forEach(modal => {
+                    closeModal(modal.id);
+                });
+            }
+        });
+
+        // Toggle Switch
+        function toggleSwitch(element) {
+            const toggleSwitch = element.querySelector('.toggle-switch');
+            toggleSwitch.classList.toggle('active');
+        }
+
+        // Settings items click handlers
+        document.querySelectorAll('.settings-item').forEach((item, index) => {
+            item.addEventListener('click', () => {
+                const modals = ['changePasswordModal', 'emailPreferencesModal', 'privacySecurityModal', 'notificationSettingsModal'];
+                openModal(modals[index]);
+            });
+        });
+
+        // Save Functions
+        function savePassword() {
+            alert('Password updated successfully!');
+            closeModal('changePasswordModal');
+        }
+
+        function saveEmailPreferences() {
+            alert('Email preferences saved!');
+            closeModal('emailPreferencesModal');
+        }
+
+        function savePrivacySecurity() {
+            alert('Privacy & security settings saved!');
+            closeModal('privacySecurityModal');
+        }
+
+        function saveNotificationSettings() {
+            alert('Notification settings saved!');
+            closeModal('notificationSettingsModal');
+        }
+
+        // Edit Profile button
+        document.querySelector('.btn-primary').addEventListener('click', () => {
+            alert('Opening edit profile modal...');
+        });
+
+        // Settings button
+        document.querySelector('.btn-secondary').addEventListener('click', () => {
+            alert('Navigating to settings page...');
+        });
+    </script>
+</body>
+</html>

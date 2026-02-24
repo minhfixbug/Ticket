@@ -90,8 +90,8 @@
     }
 
     .badge-status-assigned {
-        background-color: #cff4fc;
-        color: #0dcaf0;
+        background-color: #cfe2ff;
+        color: #0d6efd;
     }
 
     .badge-status-in_progress {
@@ -100,8 +100,8 @@
     }
 
     .badge-status-on_hold {
-        background-color: #f8d7da;
-        color: #dc3545;
+        background-color: #ffe5d0;
+        color: #fd7e14;
     }
 
     .badge-status-pending_signoff {
@@ -112,6 +112,11 @@
     .badge-status-closed {
         background-color: #e9ecef;
         color: #6c757d;
+    }
+
+    .badge-status-canceled {
+        background-color: #f8d7da;
+        color: #dc3545;
     }
 
     .badge-priority-critical {
@@ -630,11 +635,30 @@
         height: 0.75rem;
     }
 
-    .timeline-icon.status { border-color: #10b981; color: #10b981; }
-    .timeline-icon.assign { border-color: #0dcaf0; color: #0dcaf0; }
-    .timeline-icon.comment { border-color: #6366f1; color: #6366f1; }
-    .timeline-icon.attachment { border-color: #f59e0b; color: #f59e0b; }
-    .timeline-icon.create { border-color: #8b5cf6; color: #8b5cf6; }
+    .timeline-icon.status {
+        border-color: #10b981;
+        color: #10b981;
+    }
+
+    .timeline-icon.assign {
+        border-color: #0dcaf0;
+        color: #0dcaf0;
+    }
+
+    .timeline-icon.comment {
+        border-color: #6366f1;
+        color: #6366f1;
+    }
+
+    .timeline-icon.attachment {
+        border-color: #f59e0b;
+        color: #f59e0b;
+    }
+
+    .timeline-icon.create {
+        border-color: #8b5cf6;
+        color: #8b5cf6;
+    }
 
     .timeline-content {
         background: var(--bg-body);
@@ -674,6 +698,8 @@
         <a class="navbar-brand" href="{{ url_for('pages.technician_dashboard') }}">
             <img src="{{ url_for('static', filename='images/teampl.png') }}" alt="TEAMPL Logo"
                 onerror="this.style.display='none'">
+            <img src="{{ url_for('static', filename='images/Tempust.png') }}" alt="Tempust Logo"
+                onerror="this.style.display='none'">
         </a>
         <!-- BUG-012 FIX: Added user dropdown with avatar support -->
         <div class="dropdown">
@@ -697,12 +723,12 @@
 
 <!-- Main Content -->
 <main class="container-fluid px-4 py-4">
-    <a href="{{ url_for('pages.technician_dashboard') }}" class="back-link">
+    <a href="{{ back_url or url_for('pages.technician_dashboard') }}" class="back-link">
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2">
             <path d="m15 18-6-6 6-6" />
         </svg>
-        Back to Dashboard
+        Back
     </a>
 
     <div id="ticketContent">
@@ -723,6 +749,12 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
+                <div class="mb-3">
+                    <label for="completeCategory" class="form-label">Category <span class="text-danger">*</span></label>
+                    <select class="form-select" id="completeCategory">
+                        <option value="">Select a category</option>
+                    </select>
+                </div>
                 <div class="mb-3">
                     <label for="workSummary" class="form-label">Work Summary</label>
                     <textarea class="form-control" id="workSummary" rows="4"
@@ -779,6 +811,7 @@
 <script>
     const ticketId = parseInt("{{ ticket_id }}");
     let ticket = null;
+    let maxAttachmentSizeMb = 10;
 
     function escapeHtml(text) {
         if (!text) return '';
@@ -791,6 +824,27 @@
         if (!dateStr) return 'N/A';
         const date = new Date(dateStr);
         return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function getMaxAttachmentSizeBytes() {
+        return maxAttachmentSizeMb * 1024 * 1024;
+    }
+
+    async function loadSystemUploadSettings() {
+        try {
+            const response = await fetch('/api/settings/system', { credentials: 'include' });
+            if (!response.ok) {
+                throw new Error('Failed to load system settings');
+            }
+            const payload = await response.json();
+            const value = parseInt(payload?.settings?.max_attachment_size_mb, 10);
+            if (!Number.isNaN(value) && value >= 1 && value <= 100) {
+                maxAttachmentSizeMb = value;
+            }
+        } catch (error) {
+            console.warn('Using default upload limit (10MB):', error);
+            maxAttachmentSizeMb = 10;
+        }
     }
 
     async function loadTicket() {
@@ -813,7 +867,7 @@
                 <div class="error-state">
                     <h4>Error</h4>
                     <p>${escapeHtml(error.message)}</p>
-                    <a href="{{ url_for('pages.technician_dashboard') }}" class="btn btn-primary">Back to Dashboard</a>
+                    <a href="{{ back_url or url_for('pages.technician_dashboard') }}" class="btn btn-primary">Back</a>
                 </div>
             `;
         }
@@ -855,7 +909,7 @@
             <div class="ticket-header-card">
                 <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
                     <div>
-                        <div class="ticket-id-label">Ticket #${ticket.id}</div>
+                        <div class="ticket-id-label">Ticket ${ticket.ticket_id || '#' + ticket.id}</div>
                         <h1 class="ticket-title">${escapeHtml(ticket.subject)}</h1>
                         <div class="d-flex gap-2 mt-2">
                             <span class="badge ${statusClass}">${escapeHtml(ticket.status).replace('_', ' ')}</span>
@@ -979,7 +1033,18 @@
     document.getElementById('confirmComplete').addEventListener('click', async function () {
         const workSummary = document.getElementById('workSummary').value;
         const resolutionType = document.getElementById('resolutionType').value;
-        await doAction('complete', { work_summary: workSummary, resolution_type: resolutionType });
+        const categoryId = document.getElementById('completeCategory').value;
+
+        if (!categoryId) {
+            alert('Please select a category');
+            return;
+        }
+
+        await doAction('complete', {
+            work_summary: workSummary,
+            resolution_type: resolutionType,
+            category_id: categoryId
+        });
         bootstrap.Modal.getInstance(document.getElementById('completeModal')).hide();
     });
 
@@ -990,10 +1055,31 @@
     });
 
     document.addEventListener('DOMContentLoaded', () => {
+        loadSystemUploadSettings();
         // BUG-012/014 FIX: loadTicket() now calls loadMessages() and loadAttachments() internally
         loadTicket();
+        loadCategories();
         initWebSocket();
     });
+
+    // Load categories
+    async function loadCategories() {
+        try {
+            const response = await fetch('/api/categories', { credentials: 'include' });
+            const data = await response.json();
+            const categories = data.data || [];
+
+            const select = document.getElementById('completeCategory');
+            if (select) {
+                select.innerHTML = '<option value="">Select a category</option>';
+                categories.forEach(cat => {
+                    select.innerHTML += `<option value="${cat.id}">${escapeHtml(cat.name)}</option>`;
+                });
+            }
+        } catch (error) {
+            console.error('Error loading categories:', error);
+        }
+    }
 
     // Theme
     const savedTheme = localStorage.getItem('theme') || 'light';
@@ -1035,6 +1121,7 @@
             'ticket.updated': 'Ticket updated',
             'ticket.released': 'Ticket released',
             'message.created': 'Message sent',
+            'message.sent': 'Message sent',
             'attachment.uploaded': 'Attachment added'
         };
         return actionMap[action] || action.replace('.', ' ').replace(/_/g, ' ');
@@ -1049,11 +1136,20 @@
             return;
         }
 
+        const filteredEvents = events.filter(event =>
+            !['message.created', 'message.sent'].includes(event.action)
+        );
+
+        if (filteredEvents.length === 0) {
+            container.innerHTML = '<div class="text-muted">No activity yet</div>';
+            return;
+        }
+
         container.innerHTML = `
             <div class="timeline-list">
-                ${events.map(event => {
-                    const icon = getTimelineIcon(event.action);
-                    return `
+                ${filteredEvents.map(event => {
+            const icon = getTimelineIcon(event.action);
+            return `
                         <div class="timeline-item">
                             <div class="timeline-icon ${icon.class}">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${icon.icon}</svg>
@@ -1066,7 +1162,7 @@
                             </div>
                         </div>
                     `;
-                }).join('')}
+        }).join('')}
             </div>
         `;
     }
@@ -1186,9 +1282,9 @@
     function handleFileSelect(event) {
         const files = Array.from(event.target.files);
         files.forEach(file => {
-            // Check file size (10MB max)
-            if (file.size > 10 * 1024 * 1024) {
-                alert(`File "${file.name}" is too large. Maximum size is 10MB.`);
+            // Check file size (runtime-configured max)
+            if (file.size > getMaxAttachmentSizeBytes()) {
+                alert(`File "${file.name}" is too large. Maximum size is ${maxAttachmentSizeMb}MB.`);
                 return;
             }
             pendingFiles.push(file);

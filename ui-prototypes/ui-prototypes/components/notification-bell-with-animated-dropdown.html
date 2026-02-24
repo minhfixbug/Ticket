@@ -1,0 +1,493 @@
+<!--
+================================================================================
+  NOTIFICATION BELL COMPONENT - STANDALONE
+================================================================================
+  Features:
+  - Bell icon with notification badge
+  - Animated dropdown menu (fade + slide)
+  - Mark all read functionality
+  - Keyboard accessible
+  - Respects prefers-reduced-motion
+  - Dark/light theme support
+
+  Usage:
+  - Copy the HTML structure
+  - Copy the CSS styles
+  - Copy the JavaScript
+  - Customize notification data source
+================================================================================
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notification Bell Component</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0F172A;
+            --bg-card: #FFFFFF;
+            --bg-hover: #F1F5F9;
+            --border-color: #E2E8F0;
+            --text-primary: #0F172A;
+            --text-secondary: #64748B;
+            --text-muted: #94A3B8;
+            --accent-color: #0369A1;
+            --accent-bg: rgba(3, 105, 161, 0.1);
+            --shadow-color: rgba(15, 23, 42, 0.15);
+            --danger-color: #EF4444;
+            --success-color: #10B981;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0F172A;
+            --bg-card: #1E293B;
+            --bg-hover: #334155;
+            --border-color: #334155;
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+        }
+
+        .demo-container {
+            text-align: center;
+            color: white;
+        }
+
+        .demo-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .demo-subtitle {
+            font-size: 1.125rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+
+        .demo-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .demo-btn {
+            padding: 0.625rem 1.25rem;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            color: white;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .demo-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* ============================================
+           NOTIFICATION BELL COMPONENT
+           ============================================ */
+        .notification-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .notification-bell {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .notification-bell:hover {
+            color: var(--accent-color);
+            border-color: var(--accent-color);
+            background: var(--accent-bg);
+        }
+
+        .notification-bell:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.2);
+        }
+
+        .notification-bell svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            min-width: 20px;
+            height: 20px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 0 6px;
+            background: var(--danger-color);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 10px;
+            border: 2px solid var(--bg-primary);
+        }
+
+        .notification-badge.show {
+            display: flex;
+        }
+
+        /* Notification Menu Dropdown */
+        .notification-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 380px;
+            max-width: 90vw;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 10px 40px var(--shadow-color);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transform-origin: top right;
+            transition: opacity 0.2s ease-out, transform 0.2s ease-out, visibility 0.2s;
+            z-index: 1050;
+        }
+
+        .notification-menu.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .notification-menu-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .notification-menu-title {
+            font-weight: 600;
+            font-size: 0.9375rem;
+            color: var(--text-primary);
+        }
+
+        .notification-mark-read {
+            background: none;
+            border: none;
+            color: var(--accent-color);
+            font-size: 0.8125rem;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            transition: background 0.2s ease;
+        }
+
+        .notification-mark-read:hover {
+            background: var(--accent-bg);
+        }
+
+        .notification-menu-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .notification-menu-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .notification-menu-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .notification-menu-list::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+
+        .notification-item {
+            display: block;
+            padding: 0.875rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        .notification-item:hover {
+            background: var(--bg-hover);
+        }
+
+        .notification-item.unread {
+            background: var(--accent-bg);
+            border-left: 3px solid var(--accent-color);
+        }
+
+        .notification-title {
+            font-weight: 500;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .notification-message {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .notification-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.375rem;
+        }
+
+        .notification-empty {
+            padding: 2rem 1rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .notification-empty-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 0.75rem;
+            background: var(--bg-hover);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notification-empty-icon svg {
+            width: 24px;
+            height: 24px;
+            color: var(--text-muted);
+        }
+
+        /* Respect reduced motion preference */
+        @media (prefers-reduced-motion: reduce) {
+            .notification-menu {
+                transition: opacity 0.1s ease, visibility 0.1s;
+                transform: none;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .notification-menu {
+                width: calc(100vw - 32px);
+                right: -8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <h1 class="demo-title">Notification Bell</h1>
+        <p class="demo-subtitle">Animated dropdown with badge counter</p>
+
+        <div class="demo-controls">
+            <button class="demo-btn" onclick="addNotification()">+ Add Notification</button>
+            <button class="demo-btn" onclick="clearNotifications()">Clear All</button>
+            <button class="demo-btn" onclick="toggleTheme()">Toggle Theme</button>
+        </div>
+
+        <!-- NOTIFICATION BELL COMPONENT START -->
+        <div class="notification-dropdown">
+            <button class="notification-bell" id="notificationBell" aria-label="Notifications">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                    <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                </svg>
+                <span class="notification-badge" id="notificationCount">0</span>
+            </button>
+            <div class="notification-menu" id="notificationMenu" aria-label="Notification dropdown">
+                <div class="notification-menu-header">
+                    <span class="notification-menu-title">Notifications</span>
+                    <button class="notification-mark-read" id="markAllRead">Mark all read</button>
+                </div>
+                <div class="notification-menu-list" id="notificationList">
+                    <div class="notification-empty">
+                        <div class="notification-empty-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                                <line x1="10" y1="6" x2="14" y2="6" />
+                            </svg>
+                        </div>
+                        No notifications
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- NOTIFICATION BELL COMPONENT END -->
+    </div>
+
+    <script>
+        // Sample notification data
+        let notifications = [
+            { id: 1, title: 'New Ticket Created', message: 'Ticket #TKT-001 has been created successfully.', time: '2 minutes ago', is_read: false },
+            { id: 2, title: 'Ticket Updated', message: 'Ticket #TKT-002 status changed to In Progress.', time: '15 minutes ago', is_read: false },
+            { id: 3, title: 'New Comment', message: 'Agent left a comment on your ticket.', time: '1 hour ago', is_read: true },
+        ];
+
+        const bell = document.getElementById('notificationBell');
+        const menu = document.getElementById('notificationMenu');
+        const badge = document.getElementById('notificationCount');
+        const list = document.getElementById('notificationList');
+
+        // Toggle dropdown
+        bell.addEventListener('click', (e) => {
+            e.stopPropagation();
+            menu.classList.toggle('show');
+        });
+
+        // Close on outside click
+        document.addEventListener('click', (e) => {
+            if (!bell.contains(e.target) && !menu.contains(e.target)) {
+                menu.classList.remove('show');
+            }
+        });
+
+        // Close on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && menu.classList.contains('show')) {
+                menu.classList.remove('show');
+            }
+        });
+
+        // Mark all as read
+        document.getElementById('markAllRead').addEventListener('click', (e) => {
+            e.stopPropagation();
+            notifications.forEach(n => n.is_read = true);
+            renderNotifications();
+        });
+
+        // Render notifications
+        function renderNotifications() {
+            const unreadCount = notifications.filter(n => !n.is_read).length;
+
+            // Update badge
+            if (unreadCount > 0) {
+                badge.textContent = unreadCount > 9 ? '9+' : unreadCount;
+                badge.classList.add('show');
+            } else {
+                badge.classList.remove('show');
+            }
+
+            // Render list
+            if (notifications.length === 0) {
+                list.innerHTML = `
+                    <div class="notification-empty">
+                        <div class="notification-empty-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                                <line x1="10" y1="6" x2="14" y2="6" />
+                            </svg>
+                        </div>
+                        No notifications
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = notifications.map(n => `
+                <div class="notification-item ${n.is_read ? '' : 'unread'}" data-id="${n.id}">
+                    <div class="notification-title">${escapeHtml(n.title)}</div>
+                    <div class="notification-message">${escapeHtml(n.message)}</div>
+                    <div class="notification-time">${escapeHtml(n.time)}</div>
+                </div>
+            `).join('');
+
+            // Add click handlers
+            list.querySelectorAll('.notification-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const id = parseInt(item.dataset.id);
+                    const notif = notifications.find(n => n.id === id);
+                    if (notif) {
+                        notif.is_read = true;
+                        renderNotifications();
+                    }
+                });
+            });
+        }
+
+        // Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Demo functions
+        function addNotification() {
+            const id = Date.now();
+            notifications.unshift({
+                id,
+                title: 'New Notification',
+                message: `This is notification #${notifications.length + 1}`,
+                time: 'Just now',
+                is_read: false
+            });
+            renderNotifications();
+        }
+
+        function clearNotifications() {
+            notifications = [];
+            renderNotifications();
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.getAttribute('data-theme') === 'dark';
+            html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+        }
+
+        // Initial render
+        renderNotifications();
+    </script>
+</body>
+</html>

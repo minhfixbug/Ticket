@@ -27,3 +27,18 @@ class Config:
         f"mysql+pymysql://{_u}:{_p}@{DB_HOST}:{DB_PORT}/{DB_NAME}?charset=utf8mb4",
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+    # Email (SMTP)
+    MAIL_SERVER = os.getenv("MAIL_SERVER", "smtp.gmail.com")
+    MAIL_PORT = int(os.getenv("MAIL_PORT", "587"))
+    MAIL_USE_TLS = os.getenv("MAIL_USE_TLS", "true").lower() == "true"
+    MAIL_USERNAME = os.getenv("MAIL_USERNAME", "")
+    MAIL_PASSWORD = os.getenv("MAIL_PASSWORD", "")
+    MAIL_DEFAULT_SENDER = os.getenv("MAIL_DEFAULT_SENDER", "")
+
+    # Registration notification recipients (comma-separated)
+    BOSS_EMAIL = os.getenv("BOSS_EMAIL", "")
+
+    # App URL for email links
+    APP_URL = os.getenv("APP_URL", "https://ticket.oanhhong.xyz")
+    APP_TIMEZONE = os.getenv("APP_TIMEZONE", "US/Eastern")

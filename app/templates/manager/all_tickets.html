@@ -145,6 +145,34 @@
             gap: 0.5rem;
         }
 
+        .sort-box {
+            background: var(--bg-card);
+            border: 1px solid var(--bs-gray-200);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin: -0.5rem 0 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .sort-box-title {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .sort-box-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
         .filter-label {
             font-size: 0.8125rem;
             font-weight: 500;
@@ -152,14 +180,16 @@
             white-space: nowrap;
         }
 
-        .form-select, .form-control {
+        .form-select,
+        .form-control {
             background-color: var(--bg-card);
             border-color: var(--bs-gray-300);
             color: var(--text-primary);
             font-size: 0.875rem;
         }
 
-        .form-select:focus, .form-control:focus {
+        .form-select:focus,
+        .form-control:focus {
             border-color: var(--bs-primary);
             box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
         }
@@ -211,18 +241,60 @@
             border-radius: 6px;
         }
 
-        .priority-critical { background-color: #dc3545; color: white; }
-        .priority-high { background-color: #fd7e14; color: white; }
-        .priority-medium { background-color: #ffc107; color: #212529; }
-        .priority-low { background-color: #198754; color: white; }
+        .priority-critical {
+            background-color: #dc3545;
+            color: white;
+        }
 
-        .status-new { background-color: #0dcaf0; color: #212529; }
-        .status-assigned { background-color: #6f42c1; color: white; }
-        .status-in_progress { background-color: #0d6efd; color: white; }
-        .status-on_hold { background-color: #ffc107; color: #212529; }
-        .status-pending_signoff { background-color: #fd7e14; color: white; }
-        .status-closed { background-color: #198754; color: white; }
-        .status-canceled { background-color: #6c757d; color: white; }
+        .priority-high {
+            background-color: #fd7e14;
+            color: white;
+        }
+
+        .priority-medium {
+            background-color: #ffc107;
+            color: #212529;
+        }
+
+        .priority-low {
+            background-color: #198754;
+            color: white;
+        }
+
+        .status-new {
+            background-color: #198754;
+            color: white;
+        }
+
+        .status-assigned {
+            background-color: #0d6efd;
+            color: white;
+        }
+
+        .status-in_progress {
+            background-color: #ffc107;
+            color: #212529;
+        }
+
+        .status-on_hold {
+            background-color: #fd7e14;
+            color: white;
+        }
+
+        .status-pending_signoff {
+            background-color: #6f42c1;
+            color: white;
+        }
+
+        .status-closed {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .status-canceled {
+            background-color: #dc3545;
+            color: white;
+        }
 
         /* SLA Badge */
         .sla-badge {
@@ -245,14 +317,30 @@
             color: #991b1b;
         }
 
+        .sla-late {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .sla-pending {
+            background-color: #e2e8f0;
+            color: #475569;
+        }
+
         [data-theme="dark"] .sla-on_time {
             background-color: rgba(16, 185, 129, 0.2);
             color: #34d399;
         }
 
-        [data-theme="dark"] .sla-breached {
+        [data-theme="dark"] .sla-breached,
+        [data-theme="dark"] .sla-late {
             background-color: rgba(220, 53, 69, 0.2);
             color: #f87171;
+        }
+
+        [data-theme="dark"] .sla-pending {
+            background-color: rgba(148, 163, 184, 0.2);
+            color: #94a3b8;
         }
 
         /* Ticket ID Link */
@@ -366,19 +454,61 @@
             color: var(--text-secondary);
         }
 
+        .technician-cell {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .technician-avatar {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--bs-gray-200);
+            color: var(--text-primary);
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .technician-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
         /* Responsive */
         @media (max-width: 768px) {
             .filter-bar {
                 flex-direction: column;
                 align-items: stretch;
             }
+
+            .sort-box {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .sort-box-controls {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.75rem;
+            }
+
             .filter-group {
                 width: 100%;
             }
+
             .filter-group .form-select,
             .filter-group .form-control {
                 flex: 1;
             }
+
             .ticket-subject {
                 max-width: 150px;
             }
@@ -390,7 +520,8 @@
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg">
         <div class="container">
-            <a class="navbar-brand" href="/manager">
+            <a class="navbar-brand"
+                href="{{ url_for('pages.admin_dashboard') if current_user.role.value == 'system_admin' else url_for('pages.manager_dashboard') }}">
                 <img src="/static/images/teampl.png" alt="TEAMPL">
             </a>
 
@@ -401,10 +532,8 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item">
-                        <a class="nav-link" href="/manager">Dashboard</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link active" href="/manager/tickets">All Tickets</a>
+                        <a class="nav-link active" href="{{ tickets_page_path | default('/manager/tickets') }}">All
+                            Tickets</a>
                     </li>
                 </ul>
 
@@ -418,7 +547,7 @@
                             </div>
                         </div>
                         <ul class="dropdown-menu dropdown-menu-end">
-                            <li><a class="dropdown-item" href="/logout">Logout</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('auth.logout_redirect') }}">Logout</a></li>
                         </ul>
                     </div>
                 </div>
@@ -431,6 +560,15 @@
         <div class="container">
             <!-- Page Header -->
             <div class="page-header">
+                <!-- TODO-2: Back to Dashboard button -->
+                <a href="{{ url_for('pages.admin_dashboard') if current_user.role.value == 'system_admin' else url_for('pages.manager_dashboard') }}"
+                    class="btn btn-outline-secondary btn-sm me-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" class="me-1">
+                        <path d="m15 18-6-6 6-6" />
+                    </svg>
+                    Back to Dashboard
+                </a>
                 <h1 class="page-title">All Tickets</h1>
                 <span class="badge bg-secondary" id="totalCount">Loading...</span>
             </div>
@@ -439,7 +577,8 @@
             <div class="filter-bar">
                 <div class="filter-group">
                     <label class="filter-label">Search:</label>
-                    <input type="text" class="form-control" id="searchInput" placeholder="Ticket ID or subject..." style="width: 200px;">
+                    <input type="text" class="form-control" id="searchInput" placeholder="Ticket ID or subject..."
+                        style="width: 200px;">
                 </div>
 
                 <div class="filter-group">
@@ -487,6 +626,27 @@
                 <button class="btn btn-outline-secondary btn-sm" id="clearFilters">Clear</button>
             </div>
 
+            <div class="sort-box">
+                <p class="sort-box-title">Sort Tickets</p>
+                <div class="sort-box-controls">
+                    <div class="filter-group">
+                        <label class="filter-label">Sort By:</label>
+                        <select class="form-select" id="sortByFilter" style="width: 180px;">
+                            <option value="created_at">Created Date</option>
+                            <option value="priority">Priority</option>
+                            <option value="closed_at">Closed Date</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Order:</label>
+                        <select class="form-select" id="sortOrderFilter" style="width: 130px;">
+                            <option value="desc" selected>Descending</option>
+                            <option value="asc">Ascending</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
             <!-- Table -->
             <div class="table-card">
                 <div class="table-responsive">
@@ -499,13 +659,14 @@
                                 <th>Status</th>
                                 <th>Technician</th>
                                 <th>Created</th>
-                                <th>Closed</th>
+                                <th>Confirmed</th>
+                                <th>Deadline</th>
                                 <th>Resolution Time</th>
                             </tr>
                         </thead>
                         <tbody id="ticketsTableBody">
                             <tr>
-                                <td colspan="8">
+                                <td colspan="9">
                                     <div class="loading-spinner">
                                         <div class="spinner-border text-primary" role="status">
                                             <span class="visually-hidden">Loading...</span>
@@ -533,11 +694,81 @@
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
 
     <script>
+        const ticketsApiEndpoint = {{
+            (
+            tickets_api_endpoint
+                or('/api/admin/tickets/all' if current_user.role.value == 'system_admin' else '/api/manager/tickets/all')
+            ) | tojson
+        }};
+        const ticketDetailBasePath = {{
+            (
+            ticket_detail_base_path
+                or('/admin/tickets' if current_user.role.value == 'system_admin' else '/manager/tickets')
+            ) | tojson
+        }};
         let currentPage = 1;
         const limit = 20;
         let debounceTimer;
+        const pageUrlParams = new URLSearchParams(window.location.search);
+        const initialTechnicianId = pageUrlParams.get('technician_id') || '';
+        const pageContext = {
+            portal: pageUrlParams.get('portal') || '',
+            tab: pageUrlParams.get('tab') || ''
+        };
+
+        function buildApiQueryParams() {
+            const params = new URLSearchParams({
+                page: currentPage,
+                limit: limit
+            });
+
+            const search = document.getElementById('searchInput').value.trim();
+            const status = document.getElementById('statusFilter').value;
+            const priority = document.getElementById('priorityFilter').value;
+            const technician = document.getElementById('technicianFilter').value;
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+            const sortBy = document.getElementById('sortByFilter').value;
+            const rawSortOrder = (document.getElementById('sortOrderFilter').value || '').toLowerCase();
+            const sortOrder = rawSortOrder === 'asc' ? 'asc' : 'desc';
+
+            if (search) params.append('search', search);
+            if (status) params.append('status', status);
+            if (priority) params.append('priority', priority);
+            if (technician) params.append('technician_id', technician);
+            if (dateFrom) params.append('date_from', dateFrom);
+            if (dateTo) params.append('date_to', dateTo);
+            if (sortBy) params.append('sort_by', sortBy);
+            if (sortOrder) params.append('sort_order', sortOrder);
+
+            return params;
+        }
+
+        function buildListStateUrl() {
+            const params = buildApiQueryParams();
+            if (pageContext.portal) params.set('portal', pageContext.portal);
+            if (pageContext.tab) params.set('tab', pageContext.tab);
+            return `${window.location.pathname}?${params.toString()}`;
+        }
+
+        function syncListStateToUrl() {
+            window.history.replaceState({}, '', buildListStateUrl());
+        }
+
+        function applyInitialStateFromUrl() {
+            if (pageUrlParams.get('page')) currentPage = parseInt(pageUrlParams.get('page'), 10) || 1;
+            if (pageUrlParams.get('search')) document.getElementById('searchInput').value = pageUrlParams.get('search');
+            if (pageUrlParams.get('status')) document.getElementById('statusFilter').value = pageUrlParams.get('status');
+            if (pageUrlParams.get('priority')) document.getElementById('priorityFilter').value = pageUrlParams.get('priority');
+            if (pageUrlParams.get('technician_id')) document.getElementById('technicianFilter').value = pageUrlParams.get('technician_id');
+            if (pageUrlParams.get('date_from')) document.getElementById('dateFrom').value = pageUrlParams.get('date_from');
+            if (pageUrlParams.get('date_to')) document.getElementById('dateTo').value = pageUrlParams.get('date_to');
+            if (pageUrlParams.get('sort_by')) document.getElementById('sortByFilter').value = pageUrlParams.get('sort_by');
+            if (pageUrlParams.get('sort_order')) document.getElementById('sortOrderFilter').value = pageUrlParams.get('sort_order');
+        }
 
         // Format date for display
         function formatDate(isoString) {
@@ -563,37 +794,110 @@
             });
         }
 
-        // Fetch tickets from API
-        async function fetchTickets() {
-            const params = new URLSearchParams({
-                page: currentPage,
-                limit: limit
+        // Format duration from seconds to compact label (e.g., "2d 3h", "4h 20m", "15m")
+        function formatDurationFromSeconds(totalSeconds) {
+            if (totalSeconds === null || totalSeconds === undefined) return null;
+            const seconds = Math.max(0, parseInt(totalSeconds, 10) || 0);
+            const days = Math.floor(seconds / 86400);
+            const hours = Math.floor((seconds % 86400) / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+
+            if (days > 0) return `${days}d ${hours}h`;
+            if (hours > 0) return minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`;
+            return `${minutes}m`;
+        }
+
+        function formatAgoLabel(targetDate, now) {
+            const elapsedMs = Math.max(0, now - targetDate);
+            const elapsedHours = Math.round(elapsedMs / (1000 * 60 * 60));
+            const elapsedDays = Math.floor(elapsedHours / 24);
+            const remainderHours = elapsedHours % 24;
+            if (elapsedDays > 0) {
+                return remainderHours > 0 ? `${elapsedDays}d ${remainderHours}h ago` : `${elapsedDays}d ago`;
+            }
+            return `${elapsedHours}h ago`;
+        }
+
+        // TODO-9: Closed ticket "x ago" badge is green when on-time, red when late.
+        function formatDeadline(ticket) {
+            if (!ticket || !ticket.resolution_due_at) return '<span class="text-muted">-</span>';
+
+            const deadline = new Date(ticket.resolution_due_at);
+            const now = new Date();
+            const dateTimeStr = deadline.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+                hour: 'numeric',
+                minute: '2-digit',
+                hour12: true
             });
 
-            const search = document.getElementById('searchInput').value.trim();
-            const status = document.getElementById('statusFilter').value;
-            const priority = document.getElementById('priorityFilter').value;
-            const technician = document.getElementById('technicianFilter').value;
-            const dateFrom = document.getElementById('dateFrom').value;
-            const dateTo = document.getElementById('dateTo').value;
+            const isCompleted = ['pending_signoff', 'closed'].includes(ticket.status);
+            const completedAtRaw = ticket.customer_confirmed_at || ticket.closed_at || ticket.pending_signoff_at;
+            if (isCompleted && completedAtRaw) {
+                const completedAt = new Date(completedAtRaw);
+                if (!Number.isNaN(completedAt.getTime())) {
+                    const agoLabel = formatAgoLabel(completedAt, now);
+                    const doneOnTime = ticket.sla_result === 'on_time' || completedAt <= deadline;
+                    const badgeClass = doneOnTime ? 'bg-success' : 'bg-danger';
+                    return `
+                        <div class="d-flex flex-column">
+                            <small class="text-muted">${dateTimeStr}</small>
+                            <span class="badge ${badgeClass} mt-1" style="font-size: 0.7rem; width: fit-content;">${agoLabel}</span>
+                        </div>
+                    `;
+                }
+            }
 
-            if (search) params.append('search', search);
-            if (status) params.append('status', status);
-            if (priority) params.append('priority', priority);
-            if (technician) params.append('technician_id', technician);
-            if (dateFrom) params.append('date_from', dateFrom);
-            if (dateTo) params.append('date_to', dateTo);
+            const diffMs = deadline - now;
+            const diffHours = Math.round(diffMs / (1000 * 60 * 60));
+
+            let hoursStr, badgeClass;
+            if (diffHours < 0) {
+                const overHours = Math.abs(diffHours);
+                const overDays = Math.floor(overHours / 24);
+                const remHours = overHours % 24;
+                hoursStr = overDays > 0
+                    ? (remHours > 0 ? `${overDays}d ${remHours}h ago` : `${overDays}d ago`)
+                    : `${overHours}h ago`;
+                badgeClass = 'bg-danger';
+            } else if (diffHours <= 4) {
+                hoursStr = `In ${diffHours}h`;
+                badgeClass = 'bg-warning text-dark';
+            } else if (diffHours <= 24) {
+                hoursStr = `In ${diffHours}h`;
+                badgeClass = 'bg-primary';
+            } else {
+                const days = Math.floor(diffHours / 24);
+                const hours = diffHours % 24;
+                hoursStr = days > 0 ? `In ${days}d ${hours}h` : `In ${diffHours}h`;
+                badgeClass = 'bg-secondary';
+            }
+
+            return `
+                <div class="d-flex flex-column">
+                    <small class="text-muted">${dateTimeStr}</small>
+                    <span class="badge ${badgeClass} mt-1" style="font-size: 0.7rem; width: fit-content;">${hoursStr}</span>
+                </div>
+            `;
+        }
+
+        // Fetch tickets from API
+        async function fetchTickets() {
+            const params = buildApiQueryParams();
 
             try {
-                const response = await fetch(`/api/manager/tickets/all?${params}`);
+                const response = await fetch(`${ticketsApiEndpoint}?${params}`);
                 const data = await response.json();
                 renderTickets(data);
                 populateTechnicianFilter(data.filters.technicians);
+                syncListStateToUrl();
             } catch (error) {
                 console.error('Error fetching tickets:', error);
                 document.getElementById('ticketsTableBody').innerHTML = `
                     <tr>
-                        <td colspan="8">
+                        <td colspan="9">
                             <div class="empty-state">
                                 <p>Error loading tickets. Please try again.</p>
                             </div>
@@ -613,7 +917,7 @@
             if (tickets.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="8">
+                        <td colspan="9">
                             <div class="empty-state">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -627,10 +931,11 @@
                 return;
             }
 
+            const returnTo = encodeURIComponent(buildListStateUrl());
             tbody.innerHTML = tickets.map(ticket => `
                 <tr>
                     <td>
-                        <a href="/tickets/${ticket.id}" class="ticket-id">#${ticket.id}</a>
+                        <a href="${ticketDetailBasePath}/${ticket.id}?return_to=${returnTo}" class="ticket-id">${ticket.ticket_id || '#' + ticket.id}</a>
                     </td>
                     <td>
                         <div class="ticket-subject" title="${escapeHtml(ticket.subject)}">
@@ -647,9 +952,10 @@
                             ${formatStatus(ticket.status)}
                         </span>
                     </td>
-                    <td>${ticket.technician_name || '<span class="text-muted">Unassigned</span>'}</td>
+                    <td>${renderTechnicianCell(ticket)}</td>
                     <td>${formatDateShort(ticket.created_at)}</td>
-                    <td>${formatDateShort(ticket.closed_at)}</td>
+                    <td>${formatDateShort(ticket.customer_confirmed_at)}</td>
+                    <td>${formatDeadline(ticket)}</td>
                     <td>${renderResolutionTime(ticket)}</td>
                 </tr>
             `).join('');
@@ -659,16 +965,40 @@
 
         // Render resolution time with SLA badge
         function renderResolutionTime(ticket) {
-            if (!ticket.resolution_time_display) {
+            const slaResult = ticket.sla_result || ticket.sla_status || 'pending';
+            const displayValue = ticket.resolution_time_display || formatDurationFromSeconds(ticket.b_seconds);
+
+            if (!displayValue) {
                 return '<span class="text-muted">-</span>';
             }
 
-            const slaClass = ticket.sla_status === 'on_time' ? 'sla-on_time' : 'sla-breached';
-            const slaIcon = ticket.sla_status === 'on_time'
-                ? '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/></svg>'
-                : '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 4.995z"/></svg>';
+            // SLA status: on_time, late, pending
+            let slaClass, slaIcon;
+            if (slaResult === 'on_time') {
+                slaClass = 'sla-on_time';
+                slaIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/></svg>';
+            } else if (slaResult === 'late') {
+                slaClass = 'sla-late';
+                slaIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 4.995z"/></svg>';
+            } else {
+                slaClass = 'sla-pending';
+                slaIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z"/><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z"/></svg>';
+            }
 
-            return `<span class="sla-badge ${slaClass}">${slaIcon} ${ticket.resolution_time_display}</span>`;
+            // Show A/B details in tooltip for manager/admin decisions.
+            const tooltipParts = [];
+            const aText = formatDurationFromSeconds(ticket.a_seconds);
+            const bText = formatDurationFromSeconds(ticket.b_seconds);
+            const holdText = formatDurationFromSeconds(ticket.hold_excluded_seconds);
+            if (aText) tooltipParts.push(`A target: ${aText}`);
+            if (bText) tooltipParts.push(`B effective: ${bText}`);
+            if (holdText && ticket.hold_excluded_seconds > 0) tooltipParts.push(`Hold excluded: ${holdText}`);
+            if (ticket.deadline_source) tooltipParts.push(`Source: ${ticket.deadline_source}`);
+            const tooltip = tooltipParts.length > 0
+                ? ` title="${escapeHtml(tooltipParts.join(' | '))}"`
+                : '';
+
+            return `<span class="sla-badge ${slaClass}"${tooltip}>${slaIcon} ${displayValue}</span>`;
         }
 
         // Format status for display
@@ -683,6 +1013,34 @@
                 'canceled': 'Canceled'
             };
             return statusMap[status] || status;
+        }
+
+        function getInitials(name) {
+            const normalized = String(name || '').trim();
+            if (!normalized) return '??';
+            const parts = normalized.split(/\s+/).filter(Boolean);
+            if (parts.length === 1) {
+                return parts[0].slice(0, 2).toUpperCase();
+            }
+            return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+        }
+
+        function renderTechnicianCell(ticket) {
+            if (!ticket.technician_name) {
+                return '<span class="text-muted">Unassigned</span>';
+            }
+
+            const techName = escapeHtml(ticket.technician_name);
+            const avatarContent = ticket.technician_avatar
+                ? `<img src="${escapeHtml(ticket.technician_avatar)}" alt="${techName}">`
+                : escapeHtml(getInitials(ticket.technician_name));
+
+            return `
+                <div class="technician-cell">
+                    <span class="technician-avatar">${avatarContent}</span>
+                    <span>${techName}</span>
+                </div>
+            `;
         }
 
         // Escape HTML
@@ -740,7 +1098,7 @@
         // Populate technician filter
         function populateTechnicianFilter(technicians) {
             const select = document.getElementById('technicianFilter');
-            const currentValue = select.value;
+            const currentValue = select.value || initialTechnicianId;
 
             // Only populate if empty (first load)
             if (select.options.length <= 1) {
@@ -764,7 +1122,7 @@
             }, 300);
         });
 
-        ['statusFilter', 'priorityFilter', 'technicianFilter', 'dateFrom', 'dateTo'].forEach(id => {
+        ['statusFilter', 'priorityFilter', 'technicianFilter', 'dateFrom', 'dateTo', 'sortByFilter', 'sortOrderFilter'].forEach(id => {
             document.getElementById(id).addEventListener('change', () => {
                 currentPage = 1;
                 fetchTickets();
@@ -778,6 +1136,8 @@
             document.getElementById('technicianFilter').value = '';
             document.getElementById('dateFrom').value = '';
             document.getElementById('dateTo').value = '';
+            document.getElementById('sortByFilter').value = 'created_at';
+            document.getElementById('sortOrderFilter').value = 'desc';
             currentPage = 1;
             fetchTickets();
         });
@@ -792,7 +1152,40 @@
         });
 
         // Initial load
+        applyInitialStateFromUrl();
         fetchTickets();
+
+        // ============ WEBSOCKET REALTIME UPDATES ============
+        const socket = io();
+
+        socket.on('connect', function () {
+            console.log('WebSocket connected - All Tickets');
+        });
+
+        socket.on('new_ticket', function (data) {
+            console.log('New ticket received:', data);
+            fetchTickets(); // Refresh list
+        });
+
+        socket.on('ticket_updated', function (data) {
+            console.log('Ticket updated:', data);
+            fetchTickets(); // Refresh list
+        });
+
+        socket.on('ticket_assigned', function (data) {
+            console.log('Ticket assigned:', data);
+            fetchTickets(); // Refresh list
+        });
+
+        socket.on('ticket_status_changed', function (data) {
+            console.log('Ticket status changed:', data);
+            fetchTickets(); // Refresh list
+        });
+
+        socket.on('refresh_tickets', function (data) {
+            console.log('Refresh tickets signal received');
+            fetchTickets(); // Refresh list
+        });
     </script>
 </body>
 

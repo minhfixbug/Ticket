@@ -1,0 +1,13 @@
+# Cloudflare Tunnel configuration for ticket.oanhhong.xyz
+# Replace <TUNNEL_ID> with actual tunnel ID after running:
+#   cloudflared tunnel create ticket-app
+
+tunnel: 3afcea6c-7599-4d62-93e6-d34e7a3f7646
+credentials-file: C:\Users\WinVM1\.cloudflared\3afcea6c-7599-4d62-93e6-d34e7a3f7646.json
+
+ingress:
+  - hostname: ticket.oanhhong.xyz
+    service: http://localhost:4444
+    originRequest:
+      noTLSVerify: true
+  - service: http_status:404

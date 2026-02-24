@@ -7,11 +7,16 @@ Endpoints:
 - GET /auth/logout - End session (redirect to login)
 - GET /auth/me - Get current user profile
 - PUT /auth/profile - Update user profile
+- POST /auth/forgot-password - Request password reset email
+- POST /auth/reset-password/{token} - Reset password by token
+- GET /api/auth/verify-email?token=... - Verify customer email
 """
 
 import re
+from uuid import uuid4
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, current_app, jsonify, request
+from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 
 # Email validation regex: proper format check
 # - Must have characters before @
@@ -62,6 +67,12 @@ from app import db
 from app.models.user import User, UserRole
 
 auth_bp = Blueprint("auth", __name__)
+auth_api_bp = Blueprint("auth_api", __name__)
+PASSWORD_RESET_SALT = "password-reset-salt"
+FORGOT_PASSWORD_GENERIC_MESSAGE = (
+    "If an account with that email exists, a password reset link has been sent."
+)
+MAX_PROFILE_PHONES = 5
 
 
 @auth_bp.post("/login")
@@ -121,6 +132,10 @@ def login():
     # Check if account is active
     if not user.is_active:
         return jsonify(error="Account is suspended or inactive"), 403
+
+    # BUG-034 FIX: Check if company is active (suspended companies cannot login)
+    if user.company and not user.company.is_active:
+        return jsonify(error="Your company account has been suspended. Please contact support."), 403
 
     # Create session
     login_user(user, remember=remember)
@@ -224,14 +239,47 @@ def update_profile():
 
     # Update phones list
     if "phones" in data and isinstance(data["phones"], list):
-        normalized = [
-            p.replace(" ", "").replace("-", "").replace("(", "").replace(")", "")
-            for p in data["phones"] if p.strip()
-        ]
+        normalized = []
+        for raw_phone in data["phones"]:
+            phone = str(raw_phone or "").strip()
+            if not phone:
+                continue
+
+            cleaned_phone = re.sub(r'[\s\-()]+', '', phone)
+            if not re.match(r'^\+?\d{10,}$', cleaned_phone):
+                return jsonify(error=f"Invalid phone number: {phone}"), 400
+
+            normalized.append(cleaned_phone)
+
+        if len(normalized) > MAX_PROFILE_PHONES:
+            return jsonify(error=f"Maximum {MAX_PROFILE_PHONES} phone numbers allowed"), 400
+
         if len(normalized) >= 1:
             current_user.phones_json = json.dumps(normalized)
-            if normalized:
-                current_user.phone = normalized[0]
+            current_user.phone = normalized[0]
+
+    # Update address
+    if "address" in data:
+        new_address = data["address"].strip()
+        if new_address != current_user.address:
+            changes["address"] = (current_user.address, new_address)
+            current_user.address = new_address
+
+    # Update bio
+    if "bio" in data:
+        raw_bio = data.get("bio")
+        if raw_bio is None:
+            new_bio = None
+        else:
+            new_bio = str(raw_bio).strip()
+            if len(new_bio) > 500:
+                return jsonify(error="Bio must be 500 characters or fewer"), 400
+            if new_bio == "":
+                new_bio = None
+
+        if new_bio != current_user.bio:
+            changes["bio"] = (current_user.bio, new_bio)
+            current_user.bio = new_bio
 
     # Change password
     if "new_password" in data:
@@ -367,6 +415,145 @@ def delete_avatar():
     
     return jsonify({"message": "Avatar deleted"}), 200
 
+
+@auth_bp.post("/forgot-password")
+def forgot_password():
+    """
+    Request a password reset email.
+
+    Request JSON:
+        {"email": "user@example.com"}
+
+    Returns:
+        200: Generic success message (always)
+    """
+    payload = request.get_json(silent=True) or {}
+    email = str(payload.get("email", "")).strip().lower()
+
+    if email and is_valid_email(email):
+        try:
+            user = db.session.execute(
+                db.select(User).where(User.email == email)
+            ).scalar_one_or_none()
+
+            if user:
+                serializer = URLSafeTimedSerializer(current_app.config["SECRET_KEY"])
+                token = serializer.dumps(user.email, salt=PASSWORD_RESET_SALT)
+
+                from app.services.email_service import send_password_reset_email
+
+                send_password_reset_email(user, token)
+        except Exception:
+            current_app.logger.exception(
+                "Forgot-password flow failed internally",
+                extra={"forgot_password_email": email},
+            )
+
+    return jsonify({"message": FORGOT_PASSWORD_GENERIC_MESSAGE}), 200
+
+
+@auth_bp.post("/reset-password/<token>")
+def reset_password(token: str):
+    """
+    Reset password using a signed token.
+
+    Request JSON:
+        {"password": "new_password_here"}
+
+    Returns:
+        200: Password updated
+        400: Invalid/expired token or payload
+    """
+    payload = request.get_json(silent=True) or {}
+    new_password = str(payload.get("password", ""))
+    password_policy_error = (
+        "Password must be at least 8 characters and include uppercase, lowercase, a number, and a special character"
+    )
+
+    has_min_length = len(new_password) >= 8
+    has_mixed_case = bool(re.search(r"[A-Z]", new_password)) and bool(
+        re.search(r"[a-z]", new_password)
+    )
+    has_digit_and_special = bool(re.search(r"[0-9]", new_password)) and bool(
+        re.search(r"[^A-Za-z0-9]", new_password)
+    )
+    if not (has_min_length and has_mixed_case and has_digit_and_special):
+        return jsonify({"error": password_policy_error}), 400
+
+    serializer = URLSafeTimedSerializer(current_app.config["SECRET_KEY"])
+    try:
+        email = serializer.loads(token, salt=PASSWORD_RESET_SALT, max_age=1800)
+    except SignatureExpired:
+        return jsonify({"error": "Reset link has expired"}), 400
+    except BadSignature:
+        return jsonify({"error": "Invalid reset link"}), 400
+
+    user = db.session.execute(
+        db.select(User).where(User.email == str(email).strip().lower())
+    ).scalar_one_or_none()
+    if not user:
+        return jsonify({"error": "Invalid reset link"}), 400
+    if user.verify_password(new_password):
+        return jsonify({"error": "New password cannot be the same as your current password"}), 400
+
+    try:
+        import json
+
+        from app.models.audit_log import AuditLog, AuditVisibility
+
+        user.password_hash = User.hash_password(new_password)
+        db.session.add(
+            AuditLog(
+                actor_id=user.id,
+                visibility=AuditVisibility.ADMIN,
+                action="user.password_reset",
+                target_type="user",
+                target_id=user.id,
+                note=f"Password reset via email for {user.email}",
+                new_values=json.dumps({"email": user.email}),
+            )
+        )
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception(
+            "Failed to persist password reset",
+            extra={"password_reset_email": user.email},
+        )
+        return jsonify({"error": "Failed to reset password"}), 500
+
+    return jsonify({"message": "Password reset successful"}), 200
+
+
+def _verify_email_token_flow():
+    """
+    Verify user email by token and clear token after success.
+
+    Query params:
+        token: Verification token
+    """
+    token = str(request.args.get("token", "")).strip()
+    if not token:
+        return jsonify({"error": "Verification token is required"}), 400
+
+    user = db.session.execute(
+        db.select(User).where(User.verification_token == token)
+    ).scalar_one_or_none()
+    if not user:
+        return jsonify({"error": "Invalid or expired verification token"}), 400
+
+    user.email_verified = True
+    user.verification_token = None
+    db.session.commit()
+    return jsonify({"message": "Email verified successfully", "email_verified": True}), 200
+
+
+@auth_api_bp.get("/verify-email")
+def verify_email_api():
+    """Public email verification endpoint used by email links."""
+    return _verify_email_token_flow()
+
+
 @auth_bp.post("/register")
 def register():
     """
@@ -379,7 +566,6 @@ def register():
             "phone": "+84901234567",
             "location": "ho-chi-minh",
             "company_name": "ABC Manufacturing",
-            "service_type": "hardware",
             "password": "SecurePass123"
         }
 
@@ -401,7 +587,6 @@ def register():
     phone = data.get("phone", "").strip()  # Single required phone
     location = data.get("location", "").strip()
     company_name = data.get("company_name", "").strip()
-    service_type = data.get("service_type", "").strip()
     password = data.get("password", "")
 
     # Validation
@@ -428,9 +613,6 @@ def register():
 
     if not company_name:
         errors.append("Company name is required")
-
-    if not service_type or service_type not in ("software", "hardware"):
-        errors.append("Service type must be 'software' or 'hardware'")
 
     if not password or len(password) < 8:
         errors.append("Password must be at least 8 characters")
@@ -481,10 +663,11 @@ def register():
                 name=company_name,
                 address=location,
                 contact_info=normalized_phone,
-                service_type=service_type,
             )
             db.session.add(company)
             db.session.flush()
+
+        verification_token = uuid4().hex
 
         # Create user with single phone (additional phones added in profile)
         user = User(
@@ -496,9 +679,68 @@ def register():
             phones_json=json.dumps([normalized_phone]),  # Store as array for future additions
             role=UserRole.CUSTOMER,
             is_active=True,
+            email_verified=False,
+            verification_token=verification_token,
         )
         db.session.add(user)
+        db.session.flush()  # Get user.id before commit
+
+        # Create audit log for registration
+        from app.models.audit_log import AuditLog, AuditVisibility
+        audit = AuditLog(
+            actor_id=user.id,
+            visibility=AuditVisibility.ADMIN,
+            action="user.registered",
+            target_type="user",
+            target_id=user.id,
+            new_values=json.dumps({
+                "email": email,
+                "full_name": full_name,
+                "company": company_name,
+                "role": "customer"
+            }),
+            note=f"New customer registration: {full_name} ({email})"
+        )
+        db.session.add(audit)
+
+        # Also log company creation if new
+        if not existing_company:
+            company_audit = AuditLog(
+                actor_id=user.id,
+                visibility=AuditVisibility.ADMIN,
+                action="company.created",
+                target_type="company",
+                target_id=company.id,
+                new_values=json.dumps({
+                    "name": company_name
+                }),
+                note=f"Company created via registration: {company_name}"
+            )
+            db.session.add(company_audit)
+
         db.session.commit()
+
+        # Registration must not fail if notification email fails.
+        try:
+            from app.services.email_service import send_new_registration_email
+
+            send_new_registration_email(user, company)
+        except Exception:
+            current_app.logger.exception(
+                "Failed to queue registration notification email",
+                extra={"registered_user_id": user.id, "registered_email": user.email},
+            )
+
+        # Soft email verification: do not fail registration if send fails.
+        try:
+            from app.services.email_service import send_email_verification_email
+
+            send_email_verification_email(user, verification_token)
+        except Exception:
+            current_app.logger.exception(
+                "Failed to queue verification email",
+                extra={"registered_user_id": user.id, "registered_email": user.email},
+            )
 
         return jsonify(
             message="Registration successful",

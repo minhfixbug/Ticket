@@ -1,0 +1,716 @@
+<!--
+================================================================================
+  PROFESSIONAL EDIT PROFILE MODAL COMPONENT - STANDALONE
+================================================================================
+  Features:
+  - Glassmorphism design with backdrop blur
+  - Avatar upload with preview
+  - Form validation with character counters
+  - Two-column responsive layout
+  - Save/Cancel actions
+  - Dark/light theme support
+  - Keyboard accessible (Escape to close)
+
+  Usage:
+  - Copy the HTML structure
+  - Copy the CSS styles
+  - Copy the JavaScript
+  - Customize form fields and validation
+================================================================================
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile Modal Component</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --bg-hover: #F1F5F9;
+            --border-color: #E2E8F0;
+            --text-primary: #0F172A;
+            --text-secondary: #64748B;
+            --text-muted: #94A3B8;
+            --accent-color: #3B82F6;
+            --accent-bg: rgba(59, 130, 246, 0.1);
+            --danger-color: #EF4444;
+            --success-color: #10B981;
+            --shadow-color: rgba(15, 23, 42, 0.15);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0F172A;
+            --bg-card: #1E293B;
+            --bg-hover: #334155;
+            --border-color: #334155;
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+        }
+
+        .demo-container {
+            text-align: center;
+            color: white;
+        }
+
+        .demo-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .demo-btn {
+            padding: 0.875rem 2rem;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .demo-btn:hover {
+            background: #2563EB;
+            transform: translateY(-2px);
+        }
+
+        /* ============================================
+           EDIT PROFILE MODAL COMPONENT
+           ============================================ */
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Modal Container */
+        .modal-container {
+            background: var(--bg-card);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px var(--shadow-color);
+            transform: scale(0.9) translateY(20px);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.show .modal-container {
+            transform: scale(1) translateY(0);
+        }
+
+        /* Modal Header */
+        .modal-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--bg-hover);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .modal-close:hover {
+            background: var(--danger-color);
+        }
+
+        .modal-close:hover svg {
+            color: white;
+        }
+
+        .modal-close svg {
+            width: 20px;
+            height: 20px;
+            color: var(--text-secondary);
+        }
+
+        /* Modal Body */
+        .modal-body {
+            padding: 2rem;
+            overflow-y: auto;
+            max-height: calc(90vh - 180px);
+        }
+
+        .modal-body::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .modal-body::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .modal-body::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+
+        /* Avatar Upload Section */
+        .avatar-upload-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .avatar-upload-wrapper {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .avatar-upload-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-color), #8B5CF6);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            border: 4px solid var(--bg-card);
+            box-shadow: 0 4px 12px var(--shadow-color);
+        }
+
+        .avatar-upload-preview img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .avatar-upload-btn {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            border: 3px solid var(--bg-card);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .avatar-upload-btn:hover {
+            background: #2563EB;
+            transform: scale(1.1);
+        }
+
+        .avatar-upload-btn svg {
+            width: 14px;
+            height: 14px;
+            color: white;
+        }
+
+        .avatar-upload-input {
+            display: none;
+        }
+
+        .avatar-upload-hint {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+        }
+
+        /* Form Grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .form-label.optional {
+            font-weight: 400;
+            color: var(--text-muted);
+        }
+
+        .form-input,
+        .form-textarea {
+            padding: 0.75rem 1rem;
+            background: var(--bg-hover);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 0.9375rem;
+            color: var(--text-primary);
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px var(--accent-bg);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-input.error,
+        .form-textarea.error {
+            border-color: var(--danger-color);
+        }
+
+        .form-error {
+            font-size: 0.75rem;
+            color: var(--danger-color);
+            margin-top: 0.375rem;
+        }
+
+        .form-hint {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.375rem;
+        }
+
+        .char-counter {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-align: right;
+            margin-top: 0.25rem;
+        }
+
+        .char-counter.warning {
+            color: var(--warning-color);
+        }
+
+        .char-counter.error {
+            color: var(--danger-color);
+        }
+
+        /* Multiple Phone Numbers */
+        .phone-numbers-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .phone-number-item {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .phone-number-item .form-input {
+            flex: 1;
+        }
+
+        .phone-number-remove {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(239, 68, 68, 0.1);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .phone-number-remove:hover {
+            background: var(--danger-color);
+        }
+
+        .phone-number-remove:hover svg {
+            color: white;
+        }
+
+        .phone-number-remove svg {
+            width: 16px;
+            height: 16px;
+            color: var(--danger-color);
+        }
+
+        .phone-number-add {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--accent-bg);
+            color: var(--accent-color);
+            border: 1px dashed var(--accent-color);
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .phone-number-add:hover {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .phone-number-add svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Modal Footer */
+        .modal-footer {
+            padding: 1.5rem 2rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+        }
+
+        .btn-secondary {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        .btn-primary {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563EB;
+        }
+
+        /* Respect reduced motion preference */
+        @media (prefers-reduced-motion: reduce) {
+            .modal-overlay,
+            .modal-container,
+            .btn,
+            .avatar-upload-btn {
+                transition: none;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .modal-header,
+            .modal-body,
+            .modal-footer {
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-footer {
+                flex-direction: column-reverse;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <h1 class="demo-title">Edit Profile Modal</h1>
+        <p style="margin-bottom: 2rem; opacity: 0.9;">Professional form with avatar upload</p>
+        <button class="demo-btn" onclick="openModal()">Open Edit Profile</button>
+    </div>
+
+    <!-- EDIT PROFILE MODAL COMPONENT START -->
+    <div class="modal-overlay" id="editProfileModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2 class="modal-title">Edit Profile</h2>
+                <button class="modal-close" onclick="closeModal()" aria-label="Close modal">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <form id="editProfileForm">
+                    <!-- Avatar Upload -->
+                    <div class="avatar-upload-section">
+                        <div class="avatar-upload-wrapper">
+                            <div class="avatar-upload-preview" id="avatarPreview">JD</div>
+                            <label class="avatar-upload-btn" for="avatarInput" aria-label="Upload avatar">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                    <circle cx="12" cy="13" r="4"/>
+                                </svg>
+                            </label>
+                            <input type="file" class="avatar-upload-input" id="avatarInput" accept="image/*">
+                        </div>
+                        <span class="avatar-upload-hint">JPG, PNG or GIF. Max 2MB.</span>
+                    </div>
+
+                    <!-- Form Fields -->
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="firstName">First Name</label>
+                            <input type="text" class="form-input" id="firstName" name="firstName" value="John" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="lastName">Last Name</label>
+                            <input type="text" class="form-input" id="lastName" name="lastName" value="Doe" required>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label class="form-label" for="email">Email Address</label>
+                            <input type="email" class="form-input" id="email" name="email" value="john.doe@example.com" required>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label class="form-label">Phone Numbers</label>
+                            <div class="phone-numbers-container" id="phoneNumbersContainer">
+                                <div class="phone-number-item">
+                                    <input type="tel" class="form-input phone-input" name="phone[]" value="+1 (555) 123-4567" placeholder="+1 (555) 000-0000">
+                                </div>
+                            </div>
+                            <button type="button" class="phone-number-add" onclick="addPhoneNumber()">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="12" y1="5" x2="12" y2="19"/>
+                                    <line x1="5" y1="12" x2="19" y2="12"/>
+                                </svg>
+                                Add Phone Number
+                            </button>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="location">Location</label>
+                            <input type="text" class="form-input" id="location" name="location" value="New York, USA">
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label class="form-label" for="bio">Bio <span class="optional">(optional)</span></label>
+                            <textarea class="form-textarea" id="bio" name="bio" maxlength="500" placeholder="Tell us a little about yourself..."></textarea>
+                            <div class="char-counter" id="bioCounter">0/500</div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+    <!-- EDIT PROFILE MODAL COMPONENT END -->
+
+    <script>
+        const modal = document.getElementById('editProfileModal');
+        const avatarInput = document.getElementById('avatarInput');
+        const avatarPreview = document.getElementById('avatarPreview');
+        const bioTextarea = document.getElementById('bio');
+        const bioCounter = document.getElementById('bioCounter');
+
+        function openModal() {
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        // Close on overlay click
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        // Close on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('show')) {
+                closeModal();
+            }
+        });
+
+        // Avatar upload preview
+        avatarInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.size > 2 * 1024 * 1024) {
+                    alert('File size must be less than 2MB');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    avatarPreview.innerHTML = `<img src="${e.target.result}" alt="Avatar preview">`;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Bio character counter
+        bioTextarea.addEventListener('input', () => {
+            const length = bioTextarea.value.length;
+            const max = 500;
+            bioCounter.textContent = `${length}/${max}`;
+
+            bioCounter.classList.remove('warning', 'error');
+            if (length > max * 0.9) {
+                bioCounter.classList.add('warning');
+            }
+            if (length >= max) {
+                bioCounter.classList.add('error');
+            }
+        });
+
+        // Phone Numbers Management
+        let phoneCount = 1;
+
+        function addPhoneNumber() {
+            const container = document.getElementById('phoneNumbersContainer');
+            phoneCount++;
+
+            const phoneItem = document.createElement('div');
+            phoneItem.className = 'phone-number-item';
+            phoneItem.innerHTML = `
+                <input type="tel" class="form-input phone-input" name="phone[]" placeholder="+1 (555) 000-0000">
+                <button type="button" class="phone-number-remove" onclick="removePhoneNumber(this)" aria-label="Remove phone number">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            `;
+            container.appendChild(phoneItem);
+        }
+
+        function removePhoneNumber(button) {
+            const container = document.getElementById('phoneNumbersContainer');
+            if (container.children.length > 1) {
+                button.parentElement.remove();
+            } else {
+                alert('You must have at least one phone number');
+            }
+        }
+
+        function saveProfile() {
+            const form = document.getElementById('editProfileForm');
+            const formData = new FormData(form);
+
+            // Validate required fields
+            const firstName = formData.get('firstName');
+            const lastName = formData.get('lastName');
+            const email = formData.get('email');
+
+            if (!firstName || !lastName || !email) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            // Email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                alert('Please enter a valid email address');
+                return;
+            }
+
+            // Simulate save
+            alert('Profile saved successfully!');
+            closeModal();
+        }
+    </script>
+</body>
+</html>

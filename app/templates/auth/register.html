@@ -300,6 +300,17 @@
         text-decoration: underline;
     }
 
+    .modal-body h6 {
+        font-size: 1.05rem;
+        margin-top: 1.25rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .modal-body p {
+        color: #334155;
+        margin-bottom: 0.5rem;
+    }
+
     .login-section {
         text-align: center;
         margin-top: 1.5rem;
@@ -384,6 +395,8 @@
             <a href="/" class="brand-logo">
                 <img src="{{ url_for('static', filename='images/teampl.png') }}" alt="TEAMPL Logo" width="180"
                     height="48" onerror="this.style.display='none'">
+                <img src="{{ url_for('static', filename='images/Tempust.png') }}" alt="Tempust Logo" width="180"
+                    height="48" onerror="this.style.display='none'">
             </a>
 
             <!-- Form Header -->
@@ -426,22 +439,16 @@
                     <div class="invalid-feedback">Please enter a valid phone number (min. 10 digits)</div>
                 </div>
 
-                <!-- Location Field -->
+                <!-- Address Section -->
                 <div class="mb-3">
-                    <label for="location" class="form-label">
-                        Location <span class="required">*</span>
+                    <label class="form-label">
+                        Address <span class="required">*</span>
                     </label>
-                    <select class="form-control" id="location" name="location" required>
-                        <option value="">Select your location</option>
-                        <option value="ho-chi-minh">Ho Chi Minh City</option>
-                        <option value="hanoi">Hanoi</option>
-                        <option value="da-nang">Da Nang</option>
-                        <option value="hai-phong">Hai Phong</option>
-                        <option value="can-tho">Can Tho</option>
-                        <option value="binh-duong">Binh Duong</option>
-                        <option value="dong-nai">Dong Nai</option>
-                    </select>
-                    <div class="invalid-feedback">Please select your location</div>
+
+                    <!-- Address Input -->
+                    <input type="text" class="form-control mb-2" id="address" name="address"
+                        placeholder="Full address (e.g., 123 Main Street, New York, NY)" required>
+                    <div class="invalid-feedback">Please enter your address</div>
                 </div>
 
                 <!-- Company Name Field -->
@@ -452,19 +459,6 @@
                     <input type="text" class="form-control" id="companyName" name="companyName"
                         placeholder="Your company name" required>
                     <div class="invalid-feedback">Please enter your company name</div>
-                </div>
-
-                <!-- Service Type Field -->
-                <div class="mb-3">
-                    <label for="serviceType" class="form-label">
-                        Contract Item <span class="required">*</span>
-                    </label>
-                    <select class="form-control" id="serviceType" name="serviceType" required>
-                        <option value="">Select your service type</option>
-                        <option value="software">Software Service</option>
-                        <option value="hardware">Hardware Service</option>
-                    </select>
-                    <div class="invalid-feedback">Please select a contract item</div>
                 </div>
 
                 <!-- Password Field -->
@@ -519,10 +513,9 @@
                 <!-- Terms & Conditions -->
                 <div class="mb-4">
                     <div class="form-check">
-                        <input type="checkbox" class="form-check-input" id="agreeTerms" name="agreeTerms" required>
+                        <input type="checkbox" class="form-check-input" id="agreeTerms" name="agreeTerms" required disabled>
                         <label class="form-check-label" for="agreeTerms">
-                            I agree to the <a href="/terms" target="_blank">Terms of Service</a> and <a href="/privacy"
-                                target="_blank">Privacy Policy</a>
+                            I agree to the <a href="#" data-bs-toggle="modal" data-bs-target="#legalModal">Terms of Service and Privacy Policy</a>
                         </label>
                     </div>
                     <div class="invalid-feedback" id="termsError" style="display: none;">You must agree to the terms to
@@ -541,12 +534,98 @@
             </div>
         </div>
     </div>
+
+    <!-- Legal Modal (Terms of Service + Privacy Policy) -->
+    <div class="modal fade" id="legalModal" tabindex="-1" aria-labelledby="legalModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="legalModalLabel">Terms of Service & Privacy Policy</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="legalModalBody">
+                    <p class="text-muted" style="font-size: 0.875rem;">Last updated: February 2026</p>
+
+                    <h5 class="mt-2 mb-3">Terms of Service</h5>
+                    <h6>1. Acceptance</h6>
+                    <p>By using the Service Ticket System, you agree to these terms and all applicable laws and policies.</p>
+                    <h6>2. Authorized Use</h6>
+                    <p>You must use your own account and keep credentials private. Unauthorized access, scraping, abuse, or disruption is prohibited.</p>
+                    <h6>3. Account and Data Accuracy</h6>
+                    <p>You are responsible for accurate profile, ticket, and contact information. False or misleading submissions may be restricted.</p>
+                    <h6>4. Service Operations</h6>
+                    <p>Ticket handling, assignment, SLA workflows, and role permissions follow current system configuration and operational SOP.</p>
+                    <h6>5. Suspension and Termination</h6>
+                    <p>Accounts may be suspended or revoked for security, policy violations, or misuse. Audit logs are retained per policy.</p>
+                    <h6>6. Changes to Terms</h6>
+                    <p>These terms may be updated. Continued use of the system after updates means you accept the revised terms.</p>
+
+                    <hr class="my-4">
+                    <h5 class="mt-2 mb-3">Privacy Policy</h5>
+                    <h6>1. Data We Collect</h6>
+                    <p>We collect account, profile, ticket, attachment, and activity data required to operate support workflows.</p>
+                    <h6>2. How Data Is Used</h6>
+                    <p>Data is used for authentication, ticket management, communication, auditing, reporting, and service improvement.</p>
+                    <h6>3. Data Sharing</h6>
+                    <p>Data is shared only with authorized users and roles based on system permissions and company/portal scope.</p>
+                    <h6>4. Security</h6>
+                    <p>We apply technical and operational controls, including role-based access, session controls, and audit logging.</p>
+                    <h6>5. Retention</h6>
+                    <p>Operational and audit records may be retained according to compliance and business requirements.</p>
+                    <h6>6. Your Rights</h6>
+                    <p>You can request profile corrections and account-related assistance through your organization administrator.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" id="legalUnderstandBtn" disabled data-bs-dismiss="modal">I Understand</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-    // Password Toggle
+    function setupScrollToUnlock(modalId, bodyId, btnId) {
+        const modalEl = document.getElementById(modalId);
+        const body = document.getElementById(bodyId);
+        const btn = document.getElementById(btnId);
+        if (!modalEl || !body || !btn) return;
+
+        // Reset when modal opens.
+        modalEl.addEventListener('shown.bs.modal', function () {
+            btn.disabled = true;
+            body.scrollTop = 0;
+            // Enable immediately if content does not overflow.
+            if (body.scrollHeight <= body.clientHeight + 10) {
+                btn.disabled = false;
+            }
+        });
+
+        // Enable button when scrolled to bottom.
+        body.addEventListener('scroll', function () {
+            if (body.scrollTop + body.clientHeight >= body.scrollHeight - 10) {
+                btn.disabled = false;
+            }
+        });
+    }
+
+    setupScrollToUnlock('legalModal', 'legalModalBody', 'legalUnderstandBtn');
+
+    document.getElementById('legalUnderstandBtn')?.addEventListener('click', function () {
+        const agreeTermsCheckbox = document.getElementById('agreeTerms');
+        const termsError = document.getElementById('termsError');
+        if (agreeTermsCheckbox) {
+            agreeTermsCheckbox.disabled = false;
+            agreeTermsCheckbox.checked = true;
+            agreeTermsCheckbox.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        if (termsError) {
+            termsError.style.display = 'none';
+        }
+    });
+
+    // ============ PASSWORD TOGGLE ============
     function setupPasswordToggle(toggleId, inputId, iconId) {
         const toggle = document.getElementById(toggleId);
         const input = document.getElementById(inputId);
@@ -618,9 +697,8 @@
         const fullName = document.getElementById('fullName').value.trim();
         const email = document.getElementById('email').value.trim().toLowerCase();
         const phone = document.getElementById('phone').value.trim();
-        const location = document.getElementById('location').value;
+        const address = document.getElementById('address').value.trim();
         const companyName = document.getElementById('companyName').value.trim();
-        const serviceType = document.getElementById('serviceType').value;
         const password = document.getElementById('password').value;
         const confirmPassword = document.getElementById('confirmPassword').value;
         const agreeTerms = document.getElementById('agreeTerms').checked;
@@ -651,11 +729,12 @@
             document.getElementById('phone').classList.remove('is-invalid');
         }
 
-        if (!location) {
-            document.getElementById('location').classList.add('is-invalid');
+        // Validate address fields
+        if (!address) {
+            document.getElementById('address').classList.add('is-invalid');
             valid = false;
         } else {
-            document.getElementById('location').classList.remove('is-invalid');
+            document.getElementById('address').classList.remove('is-invalid');
         }
 
         if (!companyName) {
@@ -663,13 +742,6 @@
             valid = false;
         } else {
             document.getElementById('companyName').classList.remove('is-invalid');
-        }
-
-        if (!serviceType) {
-            document.getElementById('serviceType').classList.add('is-invalid');
-            valid = false;
-        } else {
-            document.getElementById('serviceType').classList.remove('is-invalid');
         }
 
         if (!password || password.length < 8) {
@@ -706,9 +778,8 @@
                     full_name: fullName,
                     email: email,
                     phone: phone,
-                    location: location,
+                    location: address,
                     company_name: companyName,
-                    service_type: serviceType,
                     password: password
                 })
             });

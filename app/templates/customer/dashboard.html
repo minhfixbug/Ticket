@@ -46,109 +46,303 @@
         width: auto;
     }
 
-    /* User Dropdown */
-    .user-dropdown {
+    /* User Menu */
+    .user-menu-container {
+        position: relative;
+    }
+
+    .user-menu-trigger {
+        border: 1px solid transparent;
+        background: transparent;
+        border-radius: 12px;
         display: flex;
         align-items: center;
-        gap: 0.5rem;
-        padding: 0.5rem 0.75rem;
-        border-radius: 8px;
+        gap: 0.65rem;
+        padding: 0.3rem 0.5rem 0.3rem 0.3rem;
         cursor: pointer;
-        transition: background-color 0.2s ease;
+        transition: background-color 0.2s ease, border-color 0.2s ease;
+        color: var(--text-primary);
     }
 
-    .user-dropdown:hover {
-        background-color: var(--border-color);
+    .user-menu-trigger:hover {
+        background: rgba(var(--bs-primary-rgb), 0.08);
+        border-color: rgba(var(--bs-primary-rgb), 0.25);
     }
 
-    .user-avatar {
-        width: 36px;
-        height: 36px;
-        background: linear-gradient(135deg, var(--bs-primary) 0%, #0284C7 100%);
+    .user-menu-trigger:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(var(--bs-primary-rgb), 0.2);
+    }
+
+    .user-menu-avatar {
+        width: 44px;
+        height: 44px;
         border-radius: 50%;
-        display: flex;
+        background: linear-gradient(135deg, var(--bs-primary) 0%, #0284C7 100%);
+        color: #fff;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
-        color: white;
-        font-weight: 600;
-        font-size: 0.875rem;
+        font-weight: 700;
+        font-size: 0.92rem;
         overflow: hidden;
+        flex-shrink: 0;
     }
 
-    /* BUG-012 FIX: Avatar image styles */
-    .user-avatar img {
+    .user-menu-avatar img {
         width: 100%;
         height: 100%;
         object-fit: cover;
     }
 
-    .user-name {
+    .user-menu-info {
+        text-align: left;
+        line-height: 1.15;
+    }
+
+    .user-menu-name {
         font-weight: 600;
         font-size: 0.875rem;
         color: var(--text-primary);
     }
 
-    .user-role {
+    .user-menu-role {
         font-size: 0.75rem;
         color: var(--text-secondary);
     }
 
+    .user-menu-chevron {
+        width: 16px;
+        height: 16px;
+        color: var(--text-secondary);
+        transition: transform 0.2s ease;
+    }
+
+    .user-menu-trigger.open .user-menu-chevron {
+        transform: rotate(180deg);
+    }
+
+    .user-menu-dropdown {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        min-width: 240px;
+        border-radius: 16px;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        background: rgba(255, 255, 255, 0.82);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        box-shadow: 0 18px 45px rgba(15, 23, 42, 0.18);
+        padding: 0.5rem;
+        display: none;
+        z-index: 1060;
+    }
+
+    .user-menu-dropdown.show {
+        display: block;
+        animation: userMenuDropdownIn 0.16s ease-out;
+    }
+
+    .user-menu-item {
+        border: none;
+        width: 100%;
+        background: transparent;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        color: var(--text-primary);
+        font-size: 0.875rem;
+        font-weight: 500;
+        padding: 0.6rem 0.7rem;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .user-menu-item:hover {
+        background: rgba(var(--bs-primary-rgb), 0.1);
+        color: var(--bs-primary);
+    }
+
+    .user-menu-item svg {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+    }
+
+    .user-menu-divider {
+        height: 1px;
+        background: var(--border-color);
+        margin: 0.35rem 0;
+    }
+
+    .user-menu-toggle {
+        justify-content: space-between;
+    }
+
+    .user-menu-toggle-track {
+        width: 40px;
+        height: 22px;
+        border-radius: 999px;
+        background: #cbd5e1;
+        padding: 2px;
+        display: inline-flex;
+        align-items: center;
+        transition: background-color 0.2s ease;
+        flex-shrink: 0;
+    }
+
+    .user-menu-toggle-thumb {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        transition: transform 0.2s ease;
+    }
+
+    .user-menu-toggle-track.active {
+        background: var(--bs-primary);
+    }
+
+    .user-menu-toggle-track.active .user-menu-toggle-thumb {
+        transform: translateX(18px);
+    }
+
+    .user-menu-signout {
+        color: #dc2626;
+    }
+
+    .user-menu-signout:hover {
+        color: #b91c1c;
+        background: rgba(220, 38, 38, 0.12);
+    }
+
+    [data-theme="dark"] .user-menu-dropdown {
+        background: rgba(26, 29, 35, 0.92);
+        border-color: rgba(255, 255, 255, 0.08);
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="dark"] .user-menu-divider {
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    [data-theme="dark"] .user-menu-item:hover {
+        background: rgba(var(--bs-primary-rgb), 0.2);
+    }
+
     /* Notification Bell */
+    .notification-dropdown {
+        position: relative;
+        display: inline-block;
+    }
+
     .notification-bell {
         position: relative;
-        padding: 0.5rem;
-        background: none;
-        border: none;
-        border-radius: 8px;
-        cursor: pointer;
+        width: 44px;
+        height: 44px;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        background: var(--bg-card);
         color: var(--text-secondary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
     }
 
     .notification-bell:hover {
-        background-color: var(--border-color);
-        color: var(--text-primary);
+        color: var(--bs-primary);
+        border-color: rgba(var(--bs-primary-rgb), 0.35);
+        background: rgba(var(--bs-primary-rgb), 0.08);
+        transform: scale(1.02);
+    }
+
+    .notification-bell:hover svg {
+        animation: bellRing 0.45s ease-in-out;
+        transform-origin: top center;
+    }
+
+    .notification-bell:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(var(--bs-primary-rgb), 0.2);
     }
 
     .notification-badge {
         position: absolute;
-        top: 4px;
-        right: 4px;
-        background-color: #dc3545;
-        color: white;
-        font-size: 0.65rem;
-        font-weight: 700;
+        top: -5px;
+        right: -5px;
         min-width: 18px;
         height: 18px;
-        border-radius: 9px;
+        padding: 0 5px;
+        border-radius: 999px;
+        border: 2px solid var(--bg-nav);
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: #fff;
+        font-size: 0.65rem;
+        font-weight: 700;
+        line-height: 1;
         display: flex;
         align-items: center;
         justify-content: center;
+        box-shadow: 0 8px 18px rgba(220, 38, 38, 0.35);
     }
 
-    /* Notification Menu */
     .notification-menu {
         position: absolute;
-        top: 100%;
+        top: calc(100% + 8px);
         right: 0;
         width: 380px;
         max-width: 90vw;
-        background: var(--bg-card);
-        border: 1px solid var(--border-color);
-        border-radius: 12px;
-        box-shadow: 0 10px 40px var(--shadow-color);
-        margin-top: 0.5rem;
+        border-radius: 16px;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        box-shadow: 0 18px 45px rgba(15, 23, 42, 0.18);
+        overflow: hidden;
         display: none;
         z-index: 1050;
     }
 
     .notification-menu.show {
         display: block;
+        animation: notificationDropdownIn 0.2s ease-out;
     }
 
     .notification-menu-header {
-        padding: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.9rem 1rem;
         border-bottom: 1px solid var(--border-color);
+    }
+
+    .notification-menu-title {
+        font-size: 0.9375rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .notification-mark-read {
+        border: none;
+        background: none;
+        border-radius: 8px;
+        padding: 0.25rem 0.55rem;
+        color: var(--bs-primary);
+        font-size: 0.8rem;
         font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .notification-mark-read:hover {
+        background: rgba(var(--bs-primary-rgb), 0.1);
+        color: var(--bs-primary-hover);
     }
 
     .notification-menu-list {
@@ -156,35 +350,197 @@
         overflow-y: auto;
     }
 
+    .notification-menu-list::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .notification-menu-list::-webkit-scrollbar-thumb {
+        background: rgba(100, 116, 139, 0.4);
+        border-radius: 999px;
+    }
+
     .notification-item {
-        padding: 0.875rem 1.25rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 0.9rem 1rem;
         border-bottom: 1px solid var(--border-color);
         cursor: pointer;
+        position: relative;
+        transition: background-color 0.2s ease;
+    }
+
+    .notification-item:last-child {
+        border-bottom: none;
     }
 
     .notification-item:hover {
-        background-color: var(--border-color);
+        background-color: rgba(var(--bs-primary-rgb), 0.06);
     }
 
     .notification-item.unread {
-        background-color: rgba(13, 110, 253, 0.1);
+        background: rgba(var(--bs-primary-rgb), 0.08);
     }
 
-    .notification-title {
-        font-weight: 500;
+    .notification-item.unread::before {
+        content: "";
+        position: absolute;
+        left: 8px;
+        top: 50%;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--bs-primary);
+        transform: translateY(-50%);
+    }
+
+    .notification-item-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        background: rgba(100, 116, 139, 0.12);
+        color: #334155;
+    }
+
+    .notification-item-icon.ticket {
+        background: rgba(3, 105, 161, 0.14);
+        color: #0369a1;
+    }
+
+    .notification-item-icon.alert {
+        background: rgba(220, 38, 38, 0.14);
+        color: #dc2626;
+    }
+
+    .notification-item-icon.comment {
+        background: rgba(14, 165, 233, 0.14);
+        color: #0284c7;
+    }
+
+    .notification-item-icon.system {
+        background: rgba(16, 185, 129, 0.14);
+        color: #059669;
+    }
+
+    .notification-item-icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .notification-item-content {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .notification-item-title {
+        font-weight: 600;
         font-size: 0.875rem;
-        margin-bottom: 0.25rem;
+        color: var(--text-primary);
+        margin-bottom: 0.2rem;
+        line-height: 1.35;
     }
 
-    .notification-message {
+    .notification-item-desc {
         font-size: 0.8125rem;
         color: var(--text-secondary);
-        margin-bottom: 0.375rem;
+        margin-bottom: 0.3rem;
+        line-height: 1.35;
     }
 
-    .notification-time {
+    .notification-item-time {
         font-size: 0.75rem;
         color: var(--text-muted);
+    }
+
+    .notification-empty {
+        padding: 1.5rem 1rem;
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.875rem;
+    }
+
+    .notification-empty-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        margin: 0 auto 0.5rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(100, 116, 139, 0.12);
+        color: var(--text-muted);
+    }
+
+    .notification-empty-icon svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    [data-theme="dark"] .notification-menu {
+        background: rgba(26, 29, 35, 0.92);
+        border-color: rgba(255, 255, 255, 0.08);
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="dark"] .notification-menu-header,
+    [data-theme="dark"] .notification-item {
+        border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    [data-theme="dark"] .notification-item:hover {
+        background: rgba(148, 163, 184, 0.12);
+    }
+
+    [data-theme="dark"] .notification-item.unread {
+        background: rgba(3, 105, 161, 0.2);
+    }
+
+    [data-theme="dark"] .notification-item-icon {
+        background: rgba(148, 163, 184, 0.14);
+    }
+
+    [data-theme="dark"] .notification-mark-read:hover {
+        background: rgba(var(--bs-primary-rgb), 0.2);
+    }
+
+    @keyframes bellRing {
+        0% {
+            transform: rotate(0deg);
+        }
+        25% {
+            transform: rotate(12deg);
+        }
+        50% {
+            transform: rotate(-10deg);
+        }
+        75% {
+            transform: rotate(8deg);
+        }
+        100% {
+            transform: rotate(0deg);
+        }
+    }
+
+    @media (max-width: 480px) {
+        .notification-menu {
+            width: calc(100vw - 24px);
+            right: -6px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .notification-bell,
+        .notification-item {
+            transition: none !important;
+        }
+
+        .notification-bell:hover svg {
+            animation: none !important;
+        }
     }
 
     /* Main Content */
@@ -455,8 +811,8 @@
     }
 
     .badge-status-assigned {
-        background-color: #cff4fc;
-        color: #0dcaf0;
+        background-color: #cfe2ff;
+        color: #0d6efd;
     }
 
     .badge-status-in_progress {
@@ -465,8 +821,8 @@
     }
 
     .badge-status-on_hold {
-        background-color: #f8d7da;
-        color: #dc3545;
+        background-color: #ffe5d0;
+        color: #fd7e14;
     }
 
     .badge-status-pending_signoff {
@@ -477,6 +833,11 @@
     .badge-status-closed {
         background-color: #e9ecef;
         color: #6c757d;
+    }
+
+    .badge-status-canceled {
+        background-color: #f8d7da;
+        color: #dc3545;
     }
 
     .badge-priority-critical {
@@ -523,6 +884,978 @@
     .modal-footer {
         border-top: 1px solid var(--border-color);
         padding: 1.25rem 1.5rem;
+    }
+
+    /* Create Ticket Modal */
+    .ticket-modal-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(3, 105, 161, 0.75) 100%);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        z-index: 1055;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        opacity: 0;
+        transition: opacity 0.25s ease;
+    }
+
+    .ticket-modal-backdrop.show {
+        display: flex;
+        opacity: 1;
+    }
+
+    .ticket-modal-backdrop.fade-out {
+        opacity: 0;
+    }
+
+    .ticket-modal-card {
+        position: relative;
+        width: 100%;
+        max-width: 680px;
+        max-height: 92vh;
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 20px;
+        box-shadow: 0 25px 60px -12px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.1);
+        display: flex;
+        flex-direction: column;
+        transform: scale(0.95) translateY(20px);
+        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        overflow: hidden;
+    }
+
+    .ticket-modal-backdrop.show .ticket-modal-card {
+        transform: scale(1) translateY(0);
+    }
+
+    .ticket-modal-header {
+        flex-shrink: 0;
+        padding: 1.75rem 2rem;
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .ticket-modal-title-section {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .ticket-modal-icon-wrapper {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, rgba(3, 105, 161, 0.3) 0%, rgba(56, 189, 248, 0.2) 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .ticket-modal-icon-wrapper svg {
+        width: 24px;
+        height: 24px;
+        color: #38bdf8;
+    }
+
+    .ticket-modal-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #fff;
+        margin: 0;
+    }
+
+    .ticket-modal-subtitle {
+        margin: 0.2rem 0 0;
+        font-size: 0.8125rem;
+        color: rgba(255, 255, 255, 0.75);
+    }
+
+    .ticket-modal-close {
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 10px;
+        color: #fff;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+    }
+
+    .ticket-modal-close:hover {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .ticket-modal-close:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.4);
+    }
+
+    .ticket-modal-close svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .ticket-modal-progress {
+        flex-shrink: 0;
+        padding: 1.25rem 2rem;
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .ticket-progress-steps {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+
+    .ticket-progress-step {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        flex: 1;
+        min-width: 0;
+    }
+
+    .ticket-progress-circle {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8125rem;
+        font-weight: 700;
+        background: #e2e8f0;
+        color: #64748b;
+        border: 2px solid #e2e8f0;
+        transition: all 0.3s ease;
+        flex-shrink: 0;
+    }
+
+    .ticket-progress-step.active .ticket-progress-circle {
+        background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
+        color: #fff;
+        border-color: #0369a1;
+        box-shadow: 0 4px 12px rgba(3, 105, 161, 0.3);
+    }
+
+    .ticket-progress-step.completed .ticket-progress-circle {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: #fff;
+        border-color: #10b981;
+    }
+
+    .ticket-progress-label {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: #64748b;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .ticket-progress-step.active .ticket-progress-label {
+        color: #0369a1;
+    }
+
+    .ticket-progress-step.completed .ticket-progress-label {
+        color: #059669;
+    }
+
+    .ticket-progress-line {
+        width: 100%;
+        height: 2px;
+        background: #e2e8f0;
+        flex-shrink: 0;
+        max-width: 40px;
+    }
+
+    .ticket-modal-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1.75rem 2rem;
+        background: rgba(248, 250, 252, 0.6);
+    }
+
+    .ticket-modal-body::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .ticket-modal-body::-webkit-scrollbar-track {
+        background: #f1f5f9;
+    }
+
+    .ticket-modal-body::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 999px;
+    }
+
+    .ticket-step-content {
+        display: none;
+    }
+
+    .ticket-step-content.active {
+        display: block;
+        animation: ticketFadeInUp 0.28s ease;
+    }
+
+    @keyframes ticketFadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .ticket-form-group {
+        margin-bottom: 1.25rem;
+    }
+
+    .ticket-form-group:last-child {
+        margin-bottom: 0;
+    }
+
+    .ticket-form-label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 0.5rem;
+    }
+
+    .ticket-form-label .required {
+        color: #ef4444;
+    }
+
+    .ticket-form-input,
+    .ticket-form-textarea,
+    .ticket-form-select {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 0.9375rem;
+        color: #0f172a;
+        background: #fff;
+        transition: all 0.2s ease;
+    }
+
+    .ticket-form-input::placeholder,
+    .ticket-form-textarea::placeholder {
+        color: #94a3b8;
+    }
+
+    .ticket-form-input:hover,
+    .ticket-form-textarea:hover,
+    .ticket-form-select:hover {
+        border-color: #cbd5e1;
+    }
+
+    .ticket-form-input:focus,
+    .ticket-form-textarea:focus,
+    .ticket-form-select:focus {
+        outline: none;
+        border-color: #0369a1;
+        box-shadow: 0 0 0 4px rgba(3, 105, 161, 0.1);
+    }
+
+    .ticket-form-input.error,
+    .ticket-form-textarea.error,
+    .ticket-form-select.error {
+        border-color: #ef4444;
+    }
+
+    .ticket-form-input.error:focus,
+    .ticket-form-textarea.error:focus,
+    .ticket-form-select.error:focus {
+        box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.12);
+    }
+
+    .ticket-form-textarea {
+        resize: vertical;
+        min-height: 120px;
+        line-height: 1.5;
+    }
+
+    .ticket-form-select {
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        padding-right: 2.75rem;
+    }
+
+    .ticket-char-counter {
+        text-align: right;
+        font-size: 0.75rem;
+        color: #94a3b8;
+        margin-top: 0.375rem;
+    }
+
+    .ticket-char-counter.warning {
+        color: #d97706;
+    }
+
+    .ticket-char-counter.danger {
+        color: #dc2626;
+    }
+
+    .ticket-form-error {
+        font-size: 0.8125rem;
+        color: #dc2626;
+        margin-top: 0.375rem;
+        display: none;
+    }
+
+    .ticket-form-error.show {
+        display: block;
+    }
+
+    .ticket-priority-options {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+    }
+
+    .ticket-priority-option {
+        position: relative;
+        display: block;
+    }
+
+    .ticket-priority-input {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .ticket-priority-card {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.875rem 1rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        background: #fff;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .ticket-priority-card:hover {
+        border-color: #cbd5e1;
+        background: #f8fafc;
+    }
+
+    .ticket-priority-input:checked+.ticket-priority-card {
+        border-color: var(--priority-color, #0369a1);
+        background: var(--priority-bg, rgba(3, 105, 161, 0.06));
+        box-shadow: 0 0 0 3px var(--priority-shadow, rgba(3, 105, 161, 0.14));
+    }
+
+    .ticket-priority-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--priority-color, #64748b);
+        flex-shrink: 0;
+    }
+
+    .ticket-priority-label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .ticket-priority-desc {
+        display: block;
+        font-size: 0.75rem;
+        color: #64748b;
+    }
+
+    .ticket-priority-option[data-priority="low"] {
+        --priority-color: #10b981;
+        --priority-bg: rgba(16, 185, 129, 0.08);
+        --priority-shadow: rgba(16, 185, 129, 0.2);
+    }
+
+    .ticket-priority-option[data-priority="medium"] {
+        --priority-color: #0284c7;
+        --priority-bg: rgba(2, 132, 199, 0.08);
+        --priority-shadow: rgba(2, 132, 199, 0.2);
+    }
+
+    .ticket-priority-option[data-priority="high"] {
+        --priority-color: #f97316;
+        --priority-bg: rgba(249, 115, 22, 0.08);
+        --priority-shadow: rgba(249, 115, 22, 0.2);
+    }
+
+    .ticket-priority-option[data-priority="critical"] {
+        --priority-color: #ef4444;
+        --priority-bg: rgba(239, 68, 68, 0.08);
+        --priority-shadow: rgba(239, 68, 68, 0.2);
+    }
+
+    .ticket-phone-saved {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        padding: 0.75rem 1rem;
+        background: #f0f9ff;
+        border: 1px solid #bae6fd;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+    }
+
+    .ticket-phone-saved-label {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: #0369a1;
+    }
+
+    .ticket-phone-saved-badge {
+        font-size: 0.6875rem;
+        padding: 0.125rem 0.5rem;
+        background: #0369a1;
+        color: #fff;
+        border-radius: 999px;
+        font-weight: 600;
+    }
+
+    .ticket-phone-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        margin-bottom: 1rem;
+    }
+
+    .ticket-phone-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+        background: #fff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 10px;
+        animation: ticketSlideIn 0.2s ease;
+    }
+
+    @keyframes ticketSlideIn {
+        from {
+            opacity: 0;
+            transform: translateX(-8px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .ticket-phone-item-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: #f0f9ff;
+        color: #0369a1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .ticket-phone-item-icon svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .ticket-phone-item-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .ticket-phone-item-number {
+        font-size: 0.9375rem;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .ticket-phone-item-label {
+        font-size: 0.75rem;
+        color: #64748b;
+    }
+
+    .ticket-phone-item-remove {
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fef2f2;
+        border: none;
+        border-radius: 8px;
+        color: #ef4444;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+    }
+
+    .ticket-phone-item-remove:hover {
+        background: #fee2e2;
+    }
+
+    .ticket-phone-item-remove svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .ticket-phone-add {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.625rem 1rem;
+        background: #fff;
+        border: 1.5px dashed #cbd5e1;
+        border-radius: 10px;
+        color: #64748b;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .ticket-phone-add:hover {
+        border-color: #0369a1;
+        color: #0369a1;
+        background: #f0f9ff;
+    }
+
+    .ticket-phone-add svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .ticket-phone-input-wrapper {
+        display: none;
+        margin-top: 0.75rem;
+    }
+
+    .ticket-phone-input-wrapper.show {
+        display: block;
+        animation: ticketFadeInUp 0.2s ease;
+    }
+
+    .ticket-phone-input-group {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .ticket-phone-input-group .ticket-form-input {
+        flex: 1;
+    }
+
+    .ticket-file-upload {
+        position: relative;
+    }
+
+    .ticket-file-dropzone {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        padding: 2rem 1.5rem;
+        border: 2px dashed #cbd5e1;
+        border-radius: 14px;
+        background: #f8fafc;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .ticket-file-dropzone:hover,
+    .ticket-file-dropzone.dragover {
+        border-color: #0369a1;
+        background: #f0f9ff;
+    }
+
+    .ticket-file-dropzone-icon {
+        width: 48px;
+        height: 48px;
+        background: #fff;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .ticket-file-dropzone-icon svg {
+        width: 24px;
+        height: 24px;
+        color: #0369a1;
+    }
+
+    .ticket-file-dropzone-text {
+        text-align: center;
+    }
+
+    .ticket-file-dropzone-title {
+        font-size: 0.9375rem;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .ticket-file-dropzone-hint {
+        font-size: 0.8125rem;
+        color: #64748b;
+    }
+
+    .ticket-file-dropzone-hint strong {
+        color: #0369a1;
+    }
+
+    .ticket-file-input {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .ticket-file-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        margin-top: 1rem;
+    }
+
+    .ticket-file-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.625rem 0.875rem;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        animation: ticketSlideIn 0.2s ease;
+    }
+
+    .ticket-file-item-icon {
+        width: 36px;
+        height: 36px;
+        background: #f0f9ff;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #0369a1;
+        flex-shrink: 0;
+    }
+
+    .ticket-file-item-icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .ticket-file-item-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .ticket-file-item-name {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #0f172a;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .ticket-file-item-size {
+        font-size: 0.75rem;
+        color: #94a3b8;
+    }
+
+    .ticket-file-item-remove {
+        width: 26px;
+        height: 26px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fef2f2;
+        border: none;
+        border-radius: 6px;
+        color: #ef4444;
+        cursor: pointer;
+    }
+
+    .ticket-file-item-remove:hover {
+        background: #fee2e2;
+    }
+
+    .ticket-file-item-remove svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .ticket-review-box {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 1rem;
+    }
+
+    .ticket-review-grid {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.6rem 1rem;
+        font-size: 0.875rem;
+    }
+
+    .ticket-review-key {
+        color: #64748b;
+        font-weight: 600;
+    }
+
+    .ticket-review-value {
+        color: #0f172a;
+        overflow-wrap: anywhere;
+    }
+
+    .ticket-modal-footer {
+        flex-shrink: 0;
+        padding: 1.25rem 2rem;
+        background: #fff;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .ticket-modal-footer-left,
+    .ticket-modal-footer-right {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .ticket-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.625rem 1.25rem;
+        font-size: 0.875rem;
+        font-weight: 700;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: none;
+    }
+
+    .ticket-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+
+    .ticket-btn-secondary {
+        background: #fff;
+        color: #64748b;
+        border: 1.5px solid #e2e8f0;
+    }
+
+    .ticket-btn-secondary:hover:not(:disabled) {
+        background: #f8fafc;
+        color: #0f172a;
+        border-color: #cbd5e1;
+    }
+
+    .ticket-btn-primary {
+        background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(3, 105, 161, 0.25);
+    }
+
+    .ticket-btn-primary:hover:not(:disabled) {
+        background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(3, 105, 161, 0.3);
+    }
+
+    .ticket-btn-loading {
+        position: relative;
+        color: transparent !important;
+    }
+
+    .ticket-btn-loading::after {
+        content: "";
+        position: absolute;
+        width: 1rem;
+        height: 1rem;
+        top: 50%;
+        left: 50%;
+        margin-left: -0.5rem;
+        margin-top: -0.5rem;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: ticketSpin 0.6s linear infinite;
+    }
+
+    @keyframes ticketSpin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    [data-theme="dark"] .ticket-modal-card {
+        background: rgba(17, 24, 39, 0.94);
+        box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    [data-theme="dark"] .ticket-modal-progress,
+    [data-theme="dark"] .ticket-modal-footer {
+        background: rgba(15, 23, 42, 0.95);
+        border-color: rgba(148, 163, 184, 0.25);
+    }
+
+    [data-theme="dark"] .ticket-modal-body {
+        background: rgba(2, 6, 23, 0.72);
+    }
+
+    [data-theme="dark"] .ticket-progress-circle {
+        background: #334155;
+        border-color: #334155;
+        color: #cbd5e1;
+    }
+
+    [data-theme="dark"] .ticket-progress-label {
+        color: #cbd5e1;
+    }
+
+    [data-theme="dark"] .ticket-form-label,
+    [data-theme="dark"] .ticket-priority-label,
+    [data-theme="dark"] .ticket-file-dropzone-title,
+    [data-theme="dark"] .ticket-phone-item-number,
+    [data-theme="dark"] .ticket-review-value {
+        color: #f8fafc;
+    }
+
+    [data-theme="dark"] .ticket-form-input,
+    [data-theme="dark"] .ticket-form-textarea,
+    [data-theme="dark"] .ticket-form-select,
+    [data-theme="dark"] .ticket-priority-card,
+    [data-theme="dark"] .ticket-phone-item,
+    [data-theme="dark"] .ticket-file-item,
+    [data-theme="dark"] .ticket-review-box {
+        background: rgba(15, 23, 42, 0.9);
+        border-color: rgba(148, 163, 184, 0.28);
+        color: #f8fafc;
+    }
+
+    [data-theme="dark"] .ticket-form-input::placeholder,
+    [data-theme="dark"] .ticket-form-textarea::placeholder,
+    [data-theme="dark"] .ticket-priority-desc,
+    [data-theme="dark"] .ticket-file-dropzone-hint,
+    [data-theme="dark"] .ticket-file-item-size,
+    [data-theme="dark"] .ticket-review-key,
+    [data-theme="dark"] .ticket-phone-item-label {
+        color: #94a3b8;
+    }
+
+    [data-theme="dark"] .ticket-phone-saved {
+        background: rgba(3, 105, 161, 0.2);
+        border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    [data-theme="dark"] .ticket-phone-add,
+    [data-theme="dark"] .ticket-btn-secondary {
+        background: rgba(15, 23, 42, 0.9);
+        color: #cbd5e1;
+        border-color: rgba(148, 163, 184, 0.28);
+    }
+
+    [data-theme="dark"] .ticket-file-dropzone {
+        background: rgba(15, 23, 42, 0.6);
+        border-color: rgba(148, 163, 184, 0.32);
+    }
+
+    @media (max-width: 640px) {
+        .ticket-modal-card {
+            max-height: 95vh;
+            border-radius: 16px;
+        }
+
+        .ticket-modal-header {
+            padding: 1.25rem 1.5rem;
+        }
+
+        .ticket-modal-progress,
+        .ticket-modal-body,
+        .ticket-modal-footer {
+            padding-left: 1.25rem;
+            padding-right: 1.25rem;
+        }
+
+        .ticket-modal-footer {
+            flex-direction: column;
+        }
+
+        .ticket-modal-footer-left,
+        .ticket-modal-footer-right {
+            width: 100%;
+        }
+
+        .ticket-modal-footer-right {
+            flex-direction: column;
+        }
+
+        .ticket-btn {
+            width: 100%;
+        }
+
+        .ticket-priority-options {
+            grid-template-columns: 1fr;
+        }
+
+        .ticket-progress-label {
+            display: none;
+        }
+
+        .ticket-phone-input-group {
+            flex-direction: column;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .ticket-step-content.active {
+            animation: none !important;
+        }
+
+        .ticket-modal-card,
+        .ticket-btn {
+            transition: none !important;
+        }
     }
 
     /* Empty State */
@@ -603,8 +1936,10 @@
 <nav class="navbar navbar-expand-lg sticky-top">
     <div class="container-fluid px-4">
         <div class="d-flex justify-content-between align-items-center w-100">
-            <a class="navbar-brand" href="{{ url_for('pages.customer_dashboard') }}">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('pages.customer_dashboard') }}">
                 <img src="{{ url_for('static', filename='images/teampl.png') }}" alt="TEAMPL Logo"
+                    onerror="this.style.display='none'">
+                <img src="{{ url_for('static', filename='images/Tempust.png') }}" alt="Tempust Logo"
                     onerror="this.style.display='none'">
             </a>
 
@@ -620,43 +1955,84 @@
                         <span class="notification-badge" id="notificationCount">0</span>
                     </button>
                     <div class="notification-menu" id="notificationMenu">
-                        <div class="notification-menu-header d-flex justify-content-between">
-                            <span>Notifications</span>
-                            <button class="btn btn-link btn-sm p-0" id="markAllRead">Mark all read</button>
+                        <div class="notification-menu-header">
+                            <span class="notification-menu-title">Notifications</span>
+                            <button class="notification-mark-read" id="markAllRead" type="button">Mark all read</button>
                         </div>
                         <div class="notification-menu-list" id="notificationList">
-                            <div class="notification-item text-center text-muted p-3">No notifications</div>
+                            <div class="notification-empty">
+                                <div class="notification-empty-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="1.5">
+                                        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                                        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                                    </svg>
+                                </div>
+                                <div>No notifications</div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- User Menu -->
-                <div class="dropdown">
-                    <div class="user-dropdown" data-bs-toggle="dropdown" role="button">
-                        <div class="user-avatar">{% if current_user.avatar_url %}<img
+                <div class="user-menu-container">
+                    <button class="user-menu-trigger" id="userMenuTrigger" aria-haspopup="menu" aria-expanded="false"
+                        type="button">
+                        <div class="user-menu-avatar">{% if current_user.avatar_url %}<img
                                 src="{{ current_user.avatar_url }}" alt="Avatar">{% else %}{{ current_user.full_name[:2]
                             | upper }}{% endif %}</div>
-                        <div class="user-info d-none d-md-block">
-                            <div class="user-name">{{ current_user.full_name }}</div>
-                            <div class="user-role">{{ current_user.role.value | title }}</div>
+                        <div class="user-menu-info d-none d-md-block">
+                            <div class="user-menu-name">{{ current_user.full_name }}</div>
+                            <div class="user-menu-role">{{ current_user.role.value | title }}</div>
                         </div>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2">
+                        <svg class="user-menu-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2">
                             <path d="m6 9 6 6 6-6" />
                         </svg>
+                    </button>
+                    <div class="user-menu-dropdown" id="userMenuDropdown" role="menu" aria-label="User menu">
+                        <a class="user-menu-item" href="/profile" role="menuitem">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2">
+                                <path d="M20 21a8 8 0 0 0-16 0" />
+                                <circle cx="12" cy="7" r="4" />
+                            </svg>
+                            <span>My Profile</span>
+                        </a>
+                        <a class="user-menu-item" href="/settings" role="menuitem">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="3" />
+                                <path
+                                    d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                            </svg>
+                            <span>Settings</span>
+                        </a>
+                        <div class="user-menu-divider"></div>
+                        <button class="user-menu-item user-menu-toggle" id="userMenuThemeToggle" role="switch"
+                            aria-checked="false" type="button">
+                            <span class="d-inline-flex align-items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2">
+                                    <path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" />
+                                </svg>
+                                <span id="userMenuThemeLabel">Dark Mode</span>
+                            </span>
+                            <span class="user-menu-toggle-track" id="userMenuThemeSwitch">
+                                <span class="user-menu-toggle-thumb"></span>
+                            </span>
+                        </button>
+                        <div class="user-menu-divider"></div>
+                        <a class="user-menu-item user-menu-signout" href="{{ url_for('auth.logout') }}" role="menuitem">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                <polyline points="16 17 21 12 16 7" />
+                                <line x1="21" y1="12" x2="9" y2="12" />
+                            </svg>
+                            <span>Sign Out</span>
+                        </a>
                     </div>
-                    <ul class="dropdown-menu dropdown-menu-end shadow">
-                        <li><a class="dropdown-item" href="/profile">My Profile</a></li>
-                        <li><a class="dropdown-item" href="/settings">Settings</a></li>
-                        <li>
-                            <hr class="dropdown-divider">
-                        </li>
-                        <li><button class="dropdown-item" id="themeToggle">Dark Mode</button></li>
-                        <li>
-                            <hr class="dropdown-divider">
-                        </li>
-                        <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">Sign Out</a></li>
-                    </ul>
                 </div>
             </div>
         </div>
@@ -733,7 +2109,7 @@
                 <input type="text" class="form-control" id="searchInput" placeholder="Search tickets...">
             </div>
             <div class="d-flex gap-2">
-                <button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#newTicketModal">
+                <button class="btn btn-primary-custom" type="button" onclick="openCreateTicketModal()">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" class="me-1">
                         <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -788,84 +2164,253 @@
     </div>
 </main>
 
-<!-- New Ticket Modal -->
-<div class="modal fade" id="newTicketModal" tabindex="-1" aria-labelledby="newTicketModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="newTicketModalLabel">Create New Ticket</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+<!-- Create Ticket Modal -->
+<div class="ticket-modal-backdrop" id="createTicketModal" aria-hidden="true" role="dialog" aria-modal="true"
+    aria-labelledby="createTicketModalTitle">
+    <div class="ticket-modal-card" role="document">
+        <div class="ticket-modal-header">
+            <div class="ticket-modal-title-section">
+                <div class="ticket-modal-icon-wrapper">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                        stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.183a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394a2.25 2.25 0 0 0-1.423 1.423Z" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="ticket-modal-title" id="createTicketModalTitle">Create New Ticket</h2>
+                    <p class="ticket-modal-subtitle">Fill in the details to submit your request</p>
+                </div>
             </div>
-            <div class="modal-body">
-                <form id="newTicketForm">
-                    <div class="mb-3">
-                        <label for="ticketSubject" class="form-label">Subject <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" id="ticketSubject"
-                            placeholder="Brief description of the issue" required>
+            <button type="button" class="ticket-modal-close" id="closeCreateTicketModal" aria-label="Close modal">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
+                    stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="ticket-modal-progress">
+            <div class="ticket-progress-steps">
+                <div class="ticket-progress-step active" data-step="1">
+                    <div class="ticket-progress-circle">1</div>
+                    <span class="ticket-progress-label">Details</span>
+                </div>
+                <div class="ticket-progress-line"></div>
+                <div class="ticket-progress-step" data-step="2">
+                    <div class="ticket-progress-circle">2</div>
+                    <span class="ticket-progress-label">Contact</span>
+                </div>
+                <div class="ticket-progress-line"></div>
+                <div class="ticket-progress-step" data-step="3">
+                    <div class="ticket-progress-circle">3</div>
+                    <span class="ticket-progress-label">Attachments</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="ticket-modal-body">
+            <form id="createTicketForm">
+                <div class="ticket-step-content active" data-step="1">
+                    <div class="ticket-form-group">
+                        <label class="ticket-form-label" for="createTicketSubject">
+                            Subject <span class="required">*</span>
+                        </label>
+                        <input type="text" class="ticket-form-input" id="createTicketSubject"
+                            placeholder="Brief description of your issue" maxlength="200">
+                        <div class="ticket-char-counter" id="createTicketSubjectCounter">0 / 200</div>
+                        <div class="ticket-form-error" id="createTicketSubjectError" role="alert">
+                            <span>Subject is required (minimum 5 characters).</span>
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label for="ticketCategory" class="form-label">Category <span
-                                class="text-danger">*</span></label>
-                        <select class="form-select" id="ticketCategory" required>
-                            <option value="">Select a category</option>
-                        </select>
+
+                    <div class="ticket-form-group">
+                        <label class="ticket-form-label" for="createTicketDescription">
+                            Description <span class="required">*</span>
+                        </label>
+                        <textarea class="ticket-form-textarea" id="createTicketDescription"
+                            placeholder="Provide detailed information about your issue..." maxlength="2000"></textarea>
+                        <div class="ticket-char-counter" id="createTicketDescriptionCounter">0 / 2000</div>
+                        <div class="ticket-form-error" id="createTicketDescriptionError" role="alert">
+                            <span>Description is required (minimum 10 characters).</span>
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label for="ticketDescription" class="form-label">Description <span
-                                class="text-danger">*</span></label>
-                        <textarea class="form-control" id="ticketDescription" rows="4"
-                            placeholder="Provide detailed information about the issue" required></textarea>
+
+                    <div class="ticket-form-group">
+                        <label class="ticket-form-label">Priority <span class="required">*</span></label>
+                        <div class="ticket-priority-options">
+                            <label class="ticket-priority-option" data-priority="low">
+                                <input type="radio" name="createTicketPriority" value="low" class="ticket-priority-input">
+                                <span class="ticket-priority-card">
+                                    <span class="ticket-priority-dot"></span>
+                                    <span>
+                                        <span class="ticket-priority-label">Low</span>
+                                        <span class="ticket-priority-desc">Not urgent</span>
+                                    </span>
+                                </span>
+                            </label>
+                            <label class="ticket-priority-option" data-priority="medium">
+                                <input type="radio" name="createTicketPriority" value="medium" class="ticket-priority-input"
+                                    checked>
+                                <span class="ticket-priority-card">
+                                    <span class="ticket-priority-dot"></span>
+                                    <span>
+                                        <span class="ticket-priority-label">Medium</span>
+                                        <span class="ticket-priority-desc">Standard</span>
+                                    </span>
+                                </span>
+                            </label>
+                            <label class="ticket-priority-option" data-priority="high">
+                                <input type="radio" name="createTicketPriority" value="high"
+                                    class="ticket-priority-input">
+                                <span class="ticket-priority-card">
+                                    <span class="ticket-priority-dot"></span>
+                                    <span>
+                                        <span class="ticket-priority-label">High</span>
+                                        <span class="ticket-priority-desc">Urgent</span>
+                                    </span>
+                                </span>
+                            </label>
+                            <label class="ticket-priority-option" data-priority="critical">
+                                <input type="radio" name="createTicketPriority" value="critical"
+                                    class="ticket-priority-input">
+                                <span class="ticket-priority-card">
+                                    <span class="ticket-priority-dot"></span>
+                                    <span>
+                                        <span class="ticket-priority-label">Critical</span>
+                                        <span class="ticket-priority-desc">Emergency</span>
+                                    </span>
+                                </span>
+                            </label>
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label for="ticketPriority" class="form-label">Priority</label>
-                        <select class="form-select" id="ticketPriority">
-                            <option value="low">Low</option>
-                            <option value="medium" selected>Medium</option>
-                            <option value="high">High</option>
-                            <option value="critical">Critical</option>
-                        </select>
+
+                    <div class="ticket-form-group">
+                        <label class="ticket-form-label" for="createTicketLocation">
+                            Service Location <span class="required">*</span>
+                        </label>
+                        <input type="text" class="ticket-form-input" id="createTicketLocation"
+                            placeholder="Enter service location address">
+                        <div class="ticket-form-error" id="createTicketLocationError" role="alert">
+                            <span>Location is required.</span>
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label for="ticketLocation" class="form-label">Location <span
-                                class="text-danger">*</span></label>
-                        <input type="text" class="form-control" id="ticketLocation"
-                            placeholder="Service location address" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Contact Phone(s) <span class="text-danger">*</span></label>
-                        <div id="ticketPhoneList">
-                            <div class="input-group mb-2 ticket-phone-row">
-                                <input type="tel" class="form-control ticket-phone-input"
-                                    placeholder="Phone number for contact" required>
-                                <button type="button" class="btn btn-outline-danger remove-phone-btn"
-                                    style="display: none;" title="Remove">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                                        fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M18 6 6 18M6 6l12 12" />
-                                    </svg>
-                                </button>
+                </div>
+
+                <div class="ticket-step-content" data-step="2">
+                    <div class="ticket-form-group">
+                        <label class="ticket-form-label">
+                            Contact Phone Numbers <span class="required">*</span>
+                        </label>
+                        <div class="ticket-phone-saved" id="createTicketSavedPhonesSection" style="display: none;">
+                            <span class="ticket-phone-saved-label">Quick Add:</span>
+                            <select class="ticket-form-select" id="createTicketSavedPhoneSelect"
+                                style="width: auto; min-width: 220px;">
+                                <option value="">Select saved phone...</option>
+                            </select>
+                            <span class="ticket-phone-saved-badge">Saved</span>
+                        </div>
+
+                        <div class="ticket-phone-list" id="createTicketPhoneList"></div>
+
+                        <button type="button" class="ticket-phone-add" id="createTicketAddPhoneBtn">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                                stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                            </svg>
+                            Add Phone Number
+                        </button>
+
+                        <div class="ticket-phone-input-wrapper" id="createTicketCustomPhoneInput">
+                            <div class="ticket-phone-input-group">
+                                <input type="tel" class="ticket-form-input" id="createTicketCustomPhoneField"
+                                    placeholder="Enter phone number" inputmode="tel">
+                                <button type="button" class="ticket-btn ticket-btn-secondary"
+                                    id="createTicketConfirmPhoneBtn">Add</button>
                             </div>
                         </div>
-                        <button type="button" class="btn btn-sm btn-outline-primary" id="addTicketPhoneBtn">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="2" class="me-1">
-                                <path d="M12 5v14M5 12h14" />
-                            </svg>
-                            Add Phone
-                        </button>
-                        <small class="text-muted d-block mt-1">You can add up to 3 phone numbers</small>
+
+                        <div class="ticket-form-error" id="createTicketPhoneError" role="alert">
+                            <span>Please add at least one valid phone number.</span>
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label for="ticketAttachments" class="form-label">Attachments</label>
-                        <input type="file" class="form-control" id="ticketAttachments"
-                            accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip" multiple>
-                        <div class="form-text">Optional. Attach images or documents (max 10MB each).</div>
+                </div>
+
+                <div class="ticket-step-content" data-step="3">
+                    <div class="ticket-form-group">
+                        <label class="ticket-form-label">Attachments (Optional)</label>
+                        <div class="ticket-file-upload">
+                            <div class="ticket-file-dropzone" id="createTicketFileDropzone">
+                                <input type="file" class="ticket-file-input" id="createTicketFileInput"
+                                    accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip" multiple>
+                                <div class="ticket-file-dropzone-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M2.25 15.75l5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+                                    </svg>
+                                </div>
+                                <div class="ticket-file-dropzone-text">
+                                    <div class="ticket-file-dropzone-title">Drop files here or click to browse</div>
+                                    <div class="ticket-file-dropzone-hint">
+                                        Supports images, PDFs, documents
+                                        <strong>(Max <span id="createTicketFileLimit">10</span>MB each)</strong>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="ticket-file-list" id="createTicketFileList"></div>
+                        </div>
                     </div>
-                </form>
+
+                    <div class="ticket-form-group ticket-review-group">
+                        <label class="ticket-form-label">Review</label>
+                        <div class="ticket-review-box">
+                            <div class="ticket-review-grid">
+                                <span class="ticket-review-key">Subject:</span>
+                                <span class="ticket-review-value" id="createTicketReviewSubject">-</span>
+                                <span class="ticket-review-key">Priority:</span>
+                                <span class="ticket-review-value" id="createTicketReviewPriority">-</span>
+                                <span class="ticket-review-key">Location:</span>
+                                <span class="ticket-review-value" id="createTicketReviewLocation">-</span>
+                                <span class="ticket-review-key">Phone(s):</span>
+                                <span class="ticket-review-value" id="createTicketReviewPhones">-</span>
+                                <span class="ticket-review-key">Attachments:</span>
+                                <span class="ticket-review-value" id="createTicketReviewAttachments">None</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="ticket-modal-footer">
+            <div class="ticket-modal-footer-left">
+                <button type="button" class="ticket-btn ticket-btn-secondary" id="createTicketPrevStepBtn"
+                    style="display: none;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="m15 18-6-6 6-6" />
+                    </svg>
+                    Back
+                </button>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline-custom" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary-custom" id="submitTicket">Submit Ticket</button>
+            <div class="ticket-modal-footer-right">
+                <button type="button" class="ticket-btn ticket-btn-secondary" id="createTicketCancelBtn">Cancel</button>
+                <button type="button" class="ticket-btn ticket-btn-primary" id="createTicketNextStepBtn">
+                    Continue
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="m9 18 6-6-6-6" />
+                    </svg>
+                </button>
+                <button type="button" class="ticket-btn ticket-btn-primary" id="createTicketSubmitBtn"
+                    style="display: none;">
+                    Submit Ticket
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14M12 5l7 7-7 7" />
+                    </svg>
+                </button>
             </div>
         </div>
     </div>
@@ -877,8 +2422,34 @@
 <script>
     // Global state
     let allTickets = [];
-    let categories = [];
     let viewMode = 'active'; // 'active' or 'closed'
+    let maxAttachmentSizeMb = 10;
+
+    function getMaxAttachmentSizeBytes() {
+        return maxAttachmentSizeMb * 1024 * 1024;
+    }
+
+    async function loadSystemUploadSettings() {
+        try {
+            const response = await fetch('/api/settings/system', { credentials: 'include' });
+            if (!response.ok) {
+                throw new Error('Failed to load system settings');
+            }
+            const payload = await response.json();
+            const value = parseInt(payload?.settings?.max_attachment_size_mb, 10);
+            if (!Number.isNaN(value) && value >= 1 && value <= 100) {
+                maxAttachmentSizeMb = value;
+            }
+        } catch (error) {
+            console.warn('Using default upload limit (10MB):', error);
+            maxAttachmentSizeMb = 10;
+        }
+
+        const fileLimitEl = document.getElementById('createTicketFileLimit');
+        if (fileLimitEl) {
+            fileLimitEl.textContent = String(maxAttachmentSizeMb);
+        }
+    }
 
     // Format date
     function formatDate(dateStr) {
@@ -906,7 +2477,7 @@
         return `
             <a href="/tickets/${ticket.id}" class="ticket-card">
                 <div class="ticket-header">
-                    <span class="ticket-id">#${ticket.id}</span>
+                    <span class="ticket-id">${ticket.ticket_id || '#' + ticket.id}</span>
                     <div class="ticket-badges">
                         <span class="badge ${statusClass}">${escapeHtml(ticket.status).replace('_', ' ')}</span>
                         <span class="badge ${priorityClass}">${escapeHtml(ticket.priority)}</span>
@@ -968,7 +2539,7 @@
                         <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08"/></svg>
                     </div>
                     <div class="empty-state-title">${emptyMsg}</div>
-                    ${viewMode === 'active' ? '<div class="empty-state-text">Create a new ticket to get started</div><button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#newTicketModal">Create Ticket</button>' : '<div class="empty-state-text">All tickets are still active</div>'}
+                    ${viewMode === 'active' ? '<div class="empty-state-text">Create a new ticket to get started</div><button class="btn btn-primary-custom" type="button" onclick="openCreateTicketModal()">Create Ticket</button>' : '<div class="empty-state-text">All tickets are still active</div>'}
                 </div>
             `;
             return;
@@ -985,21 +2556,116 @@
         document.getElementById('closedTickets').textContent = allTickets.filter(t => t.status === 'closed').length;
     }
 
-    // Load categories
-    async function loadCategories() {
-        try {
-            const response = await fetch('/api/categories', { credentials: 'include' });
-            const data = await response.json();
-            categories = data.data || [];
+    const READ_NOTIFICATIONS_KEY = 'readNotifications:{{ current_user.id }}';
 
-            const select = document.getElementById('ticketCategory');
-            select.innerHTML = '<option value="">Select a category</option>';
-            categories.forEach(cat => {
-                select.innerHTML += `<option value="${cat.id}">${escapeHtml(cat.name)}</option>`;
-            });
+    function readNotificationCache() {
+        try {
+            const raw = JSON.parse(sessionStorage.getItem(READ_NOTIFICATIONS_KEY) || '[]');
+            return new Set(raw.map(id => Number(id)).filter(id => Number.isInteger(id) && id > 0));
         } catch (error) {
-            console.error('Error loading categories:', error);
+            return new Set();
         }
+    }
+
+    function writeNotificationCache(readIds) {
+        sessionStorage.setItem(READ_NOTIFICATIONS_KEY, JSON.stringify(Array.from(readIds).slice(-200)));
+    }
+
+    function cacheReadNotification(notificationId) {
+        const readIds = readNotificationCache();
+        readIds.add(notificationId);
+        writeNotificationCache(readIds);
+    }
+
+    function clearNotificationCache() {
+        sessionStorage.removeItem(READ_NOTIFICATIONS_KEY);
+    }
+
+    function mergeNotificationReadState(notifications) {
+        const readIds = readNotificationCache();
+        let cacheChanged = false;
+
+        const merged = notifications.map(notification => {
+            const notificationId = Number(notification.id);
+            const isServerRead = Boolean(notification.is_read);
+            const isCachedRead = Number.isInteger(notificationId) && readIds.has(notificationId);
+
+            // Server already persisted this read flag; remove it from transient cache.
+            if (isServerRead && isCachedRead) {
+                readIds.delete(notificationId);
+                cacheChanged = true;
+            }
+
+            return {
+                ...notification,
+                is_read: isServerRead || isCachedRead
+            };
+        });
+
+        if (cacheChanged) {
+            writeNotificationCache(readIds);
+        }
+        return merged;
+    }
+
+    function getNotificationEmptyMarkup() {
+        return `
+            <div class="notification-empty">
+                <div class="notification-empty-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                    </svg>
+                </div>
+                <div>No notifications</div>
+            </div>
+        `;
+    }
+
+    function getNotificationVisual(notification) {
+        const typeHint = `${notification?.type || ''} ${notification?.notification_type || ''} ${notification?.title || ''} ${notification?.message || ''}`.toLowerCase();
+
+        if (typeHint.includes('comment') || typeHint.includes('note')) {
+            return {
+                className: 'comment',
+                icon: `
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3h6m6.75 1.5A2.25 2.25 0 0 1 18 15H9.53a2.25 2.25 0 0 0-1.59.66l-2.78 2.78V6.75A2.25 2.25 0 0 1 7.41 4.5H18A2.25 2.25 0 0 1 20.25 6.75v6Z" />
+                    </svg>
+                `
+            };
+        }
+
+        if (typeHint.includes('critical') || typeHint.includes('urgent') || typeHint.includes('overdue') || typeHint.includes('alert') || typeHint.includes('escalat')) {
+            return {
+                className: 'alert',
+                icon: `
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+                    </svg>
+                `
+            };
+        }
+
+        if (typeHint.includes('ticket') || typeHint.includes('assign') || typeHint.includes('status')) {
+            return {
+                className: 'ticket',
+                icon: `
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5h9A2.25 2.25 0 0 1 19.5 6.75v10.5A2.25 2.25 0 0 1 17.25 19.5h-9A2.25 2.25 0 0 1 6 17.25V6.75A2.25 2.25 0 0 1 8.25 4.5Zm3 4.5h3m-3 3h4.5m-4.5 3h2.25" />
+                    </svg>
+                `
+            };
+        }
+
+        return {
+            className: 'system',
+            icon: `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                </svg>
+            `
+        };
     }
 
     // Load notifications
@@ -1007,8 +2673,9 @@
         try {
             const response = await fetch('/api/notifications?limit=10', { credentials: 'include' });
             const data = await response.json();
+            const notifications = mergeNotificationReadState(Array.isArray(data.data) ? data.data : []);
 
-            const unreadCount = data.unread_count || 0;
+            const unreadCount = notifications.filter(n => !n.is_read).length;
             const badgeEl = document.getElementById('notificationCount');
             if (unreadCount > 0) {
                 badgeEl.textContent = unreadCount > 9 ? '9+' : unreadCount;
@@ -1016,20 +2683,32 @@
             } else {
                 badgeEl.style.display = 'none';
             }
+            window.AppUI?.animateNotificationBadge?.(badgeEl, unreadCount);
 
             const list = document.getElementById('notificationList');
-            if (!data.data || data.data.length === 0) {
-                list.innerHTML = '<div class="notification-item text-center text-muted p-3">No notifications</div>';
+            if (notifications.length === 0) {
+                list.innerHTML = getNotificationEmptyMarkup();
                 return;
             }
 
-            list.innerHTML = data.data.map(n => `
-                <div class="notification-item ${n.is_read ? '' : 'unread'}" onclick="handleNotificationClick(${n.id}, ${n.ticket_id})">
-                    <div class="notification-title">${escapeHtml(n.title)}</div>
-                    <div class="notification-message">${escapeHtml(n.message)}</div>
-                    <div class="notification-time">${formatDate(n.created_at)}</div>
-                </div>
-            `).join('');
+            list.innerHTML = notifications.map(n => {
+                const visual = getNotificationVisual(n);
+                return `
+                    <div class="notification-item ${n.is_read ? '' : 'unread'}"
+                         data-notification-id="${n.id}"
+                         data-ticket-id="${n.ticket_id || ''}"
+                         onclick="handleNotificationClick(this)">
+                        <div class="notification-item-icon ${visual.className}" aria-hidden="true">
+                            ${visual.icon}
+                        </div>
+                        <div class="notification-item-content">
+                            <div class="notification-item-title">${escapeHtml(n.title || 'Notification')}</div>
+                            <div class="notification-item-desc">${escapeHtml(n.message || 'No details available')}</div>
+                            <div class="notification-item-time">${formatDate(n.created_at)}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         } catch (error) {
             console.error('Error loading notifications:', error);
         }
@@ -1037,31 +2716,28 @@
 
     // Mark notification as read before navigating
     // BUG-016 FIX: Optimistically update DOM before async call
-    async function handleNotificationClick(notificationId, ticketId) {
+    async function handleNotificationClick(notificationElement) {
+        const notificationId = Number(notificationElement?.dataset?.notificationId || 0);
+        const ticketId = Number(notificationElement?.dataset?.ticketId || 0);
+        if (!notificationId) return;
+
         // Update DOM immediately for visual feedback
-        const items = document.querySelectorAll('.notification-item.unread');
-        items.forEach(item => {
-            if (item.onclick && item.onclick.toString().includes(notificationId)) {
-                item.classList.remove('unread');
-            }
-        });
+        notificationElement.classList.remove('unread');
 
         // Decrement badge count immediately
         const badgeEl = document.getElementById('notificationCount');
         const currentCount = parseInt(badgeEl.textContent) || 0;
-        if (currentCount > 1) {
-            badgeEl.textContent = currentCount - 1;
+        const nextCount = Math.max(0, currentCount - 1);
+        if (nextCount > 0) {
+            badgeEl.textContent = nextCount > 9 ? '9+' : nextCount;
         } else {
             badgeEl.style.display = 'none';
         }
+        window.AppUI?.animateNotificationBadge?.(badgeEl, nextCount);
 
         // BUG-007 FIX: Store read notification ID in sessionStorage before navigation
         // This ensures state is preserved even if page is restored from bfcache
-        const readNotifications = JSON.parse(sessionStorage.getItem('readNotifications') || '[]');
-        if (!readNotifications.includes(notificationId)) {
-            readNotifications.push(notificationId);
-            sessionStorage.setItem('readNotifications', JSON.stringify(readNotifications));
-        }
+        cacheReadNotification(notificationId);
 
         // BUG-007 FIX: Wait for API call to complete before navigating
         try {
@@ -1073,188 +2749,638 @@
             console.error('Error marking notification as read:', error);
         }
 
-        window.location.href = `/tickets/${ticketId}`;
+        if (ticketId) {
+            window.location.href = `/tickets/${ticketId}`;
+        } else {
+            loadNotifications();
+        }
     }
 
-    // Submit new ticket
-    async function submitTicket() {
-        const subject = document.getElementById('ticketSubject').value;
-        const category_id = document.getElementById('ticketCategory').value;
-        const description = document.getElementById('ticketDescription').value;
-        const priority = document.getElementById('ticketPriority').value;
-        const location_address = document.getElementById('ticketLocation').value;
-        const attachments = document.getElementById('ticketAttachments').files;
+    const CUSTOMER_SAVED_PHONES = {{ current_user._get_phones_list() | tojson }};
+    const CREATE_TICKET_MAX_PHONES = 5;
+    const ALLOWED_ATTACHMENT_EXTENSIONS = new Set([
+        'png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp', 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'txt', 'zip'
+    ]);
 
-        // Collect all phone numbers
-        const phoneInputs = document.querySelectorAll('#ticketPhoneList .ticket-phone-input');
-        const phones = Array.from(phoneInputs).map(i => i.value.trim()).filter(v => v);
-        const contact_phone = phones.join(', '); // Primary phone is first, join all
+    const createTicketState = {
+        currentStep: 1,
+        selectedPhones: [],
+        uploadedFiles: [],
+        submitting: false
+    };
 
-        if (!subject || !category_id || !description || !location_address || phones.length === 0) {
-            alert('Please fill in all required fields.');
+    let createTicketUi = null;
+
+    function getCreateTicketUi() {
+        if (!createTicketUi) {
+            initCreateTicketModal();
+        }
+        return createTicketUi;
+    }
+
+    function normalizePhone(value) {
+        return String(value || '').replace(/[^\d+]/g, '');
+    }
+
+    function isValidPhoneNumber(value) {
+        const digitsOnly = String(value || '').replace(/[^\d]/g, '');
+        return digitsOnly.length >= 10;
+    }
+
+    function formatFileSize(bytes) {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function isAllowedAttachment(file) {
+        if (!file) return false;
+        if (String(file.type || '').startsWith('image/')) return true;
+        const extension = String(file.name || '').split('.').pop()?.toLowerCase() || '';
+        return ALLOWED_ATTACHMENT_EXTENSIONS.has(extension);
+    }
+
+    function clearCreateTicketErrors() {
+        const ui = getCreateTicketUi();
+        if (!ui) return;
+
+        [ui.subjectError, ui.descriptionError, ui.locationError, ui.phoneError].forEach(el => el?.classList.remove('show'));
+        [ui.subjectInput, ui.descriptionInput, ui.locationInput].forEach(el => el?.classList.remove('error'));
+    }
+
+    function updateCreateTicketCounters() {
+        const ui = getCreateTicketUi();
+        if (!ui) return;
+
+        const subjectLength = ui.subjectInput?.value?.length || 0;
+        const descriptionLength = ui.descriptionInput?.value?.length || 0;
+
+        if (ui.subjectCounter) {
+            ui.subjectCounter.textContent = `${subjectLength} / 200`;
+            ui.subjectCounter.classList.toggle('warning', subjectLength >= 180 && subjectLength < 200);
+            ui.subjectCounter.classList.toggle('danger', subjectLength >= 200);
+        }
+        if (ui.descriptionCounter) {
+            ui.descriptionCounter.textContent = `${descriptionLength} / 2000`;
+            ui.descriptionCounter.classList.toggle('warning', descriptionLength >= 1800 && descriptionLength < 2000);
+            ui.descriptionCounter.classList.toggle('danger', descriptionLength >= 2000);
+        }
+    }
+
+    function renderCreateTicketPhoneList() {
+        const ui = getCreateTicketUi();
+        if (!ui?.phoneList) return;
+
+        ui.phoneList.innerHTML = createTicketState.selectedPhones.map((phone, index) => `
+            <div class="ticket-phone-item">
+                <div class="ticket-phone-item-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" />
+                    </svg>
+                </div>
+                <div class="ticket-phone-item-content">
+                    <div class="ticket-phone-item-number">${escapeHtml(phone.number)}</div>
+                    <div class="ticket-phone-item-label">${escapeHtml(phone.label || 'Contact')}</div>
+                </div>
+                <button type="button" class="ticket-phone-item-remove" data-remove-phone="${index}" aria-label="Remove phone">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+        `).join('');
+    }
+
+    function updateCreateTicketPhoneControls() {
+        const ui = getCreateTicketUi();
+        if (!ui) return;
+
+        const atLimit = createTicketState.selectedPhones.length >= CREATE_TICKET_MAX_PHONES;
+        const selectedPhoneSet = new Set(createTicketState.selectedPhones.map(p => normalizePhone(p.number)));
+
+        if (ui.savedPhoneSelect) {
+            Array.from(ui.savedPhoneSelect.options).forEach((option, index) => {
+                if (index === 0) return;
+                option.disabled = selectedPhoneSet.has(normalizePhone(option.value)) || atLimit;
+            });
+            ui.savedPhoneSelect.disabled = atLimit;
+        }
+
+        if (ui.addPhoneBtn) {
+            ui.addPhoneBtn.disabled = atLimit;
+        }
+    }
+
+    function updateCreateTicketReview() {
+        const ui = getCreateTicketUi();
+        if (!ui) return;
+
+        const selectedPriority = document.querySelector('input[name="createTicketPriority"]:checked')?.value || '';
+        const prettyPriority = selectedPriority ? selectedPriority.charAt(0).toUpperCase() + selectedPriority.slice(1) : '-';
+
+        ui.reviewSubject.textContent = ui.subjectInput?.value?.trim() || '-';
+        ui.reviewPriority.textContent = prettyPriority;
+        ui.reviewLocation.textContent = ui.locationInput?.value?.trim() || '-';
+        ui.reviewPhones.textContent = createTicketState.selectedPhones.map(phone => phone.number).join(', ') || '-';
+        ui.reviewAttachments.textContent = createTicketState.uploadedFiles.length > 0
+            ? `${createTicketState.uploadedFiles.length} file(s)`
+            : 'None';
+    }
+
+    function renderCreateTicketFileList() {
+        const ui = getCreateTicketUi();
+        if (!ui?.fileList) return;
+
+        ui.fileList.innerHTML = createTicketState.uploadedFiles.map((file, index) => `
+            <div class="ticket-file-item">
+                <div class="ticket-file-item-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                    </svg>
+                </div>
+                <div class="ticket-file-item-content">
+                    <div class="ticket-file-item-name">${escapeHtml(file.name)}</div>
+                    <div class="ticket-file-item-size">${formatFileSize(file.size)}</div>
+                </div>
+                <button type="button" class="ticket-file-item-remove" data-remove-file="${index}" aria-label="Remove file">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+        `).join('');
+    }
+
+    function addCreateTicketPhone(number, label = 'Custom') {
+        const normalized = normalizePhone(number);
+        if (!normalized) return false;
+        if (!isValidPhoneNumber(normalized)) {
+            alert('Invalid phone number format. Each phone must contain at least 10 digits.');
+            return false;
+        }
+        if (createTicketState.selectedPhones.length >= CREATE_TICKET_MAX_PHONES) {
+            alert(`Maximum ${CREATE_TICKET_MAX_PHONES} phone numbers allowed.`);
+            return false;
+        }
+        const exists = createTicketState.selectedPhones.some(phone => normalizePhone(phone.number) === normalized);
+        if (exists) return false;
+
+        createTicketState.selectedPhones.push({
+            number: number.trim(),
+            label
+        });
+        renderCreateTicketPhoneList();
+        updateCreateTicketPhoneControls();
+        updateCreateTicketReview();
+        getCreateTicketUi()?.phoneError?.classList.remove('show');
+        return true;
+    }
+
+    function removeCreateTicketPhone(index) {
+        createTicketState.selectedPhones.splice(index, 1);
+        renderCreateTicketPhoneList();
+        updateCreateTicketPhoneControls();
+        updateCreateTicketReview();
+    }
+
+    function handleCreateTicketFiles(fileList) {
+        const incoming = Array.from(fileList || []);
+        if (incoming.length === 0) return;
+
+        incoming.forEach(file => {
+            if (!isAllowedAttachment(file)) {
+                alert(`File "${file.name}" is not a supported file type.`);
+                return;
+            }
+            if (file.size > getMaxAttachmentSizeBytes()) {
+                alert(`File "${file.name}" exceeds the ${maxAttachmentSizeMb}MB size limit.`);
+                return;
+            }
+
+            const duplicate = createTicketState.uploadedFiles.some(existing =>
+                existing.name === file.name &&
+                existing.size === file.size &&
+                existing.lastModified === file.lastModified
+            );
+            if (!duplicate) {
+                createTicketState.uploadedFiles.push(file);
+            }
+        });
+
+        renderCreateTicketFileList();
+        updateCreateTicketReview();
+    }
+
+    function removeCreateTicketFile(index) {
+        createTicketState.uploadedFiles.splice(index, 1);
+        renderCreateTicketFileList();
+        updateCreateTicketReview();
+    }
+
+    function validateCreateTicketStep(stepNumber) {
+        const ui = getCreateTicketUi();
+        if (!ui) return false;
+
+        clearCreateTicketErrors();
+        let valid = true;
+
+        if (stepNumber === 1) {
+            const subjectValue = ui.subjectInput.value.trim();
+            const descriptionValue = ui.descriptionInput.value.trim();
+            const locationValue = ui.locationInput.value.trim();
+
+            if (subjectValue.length < 5) {
+                ui.subjectError.classList.add('show');
+                ui.subjectInput.classList.add('error');
+                valid = false;
+            }
+            if (descriptionValue.length < 10) {
+                ui.descriptionError.classList.add('show');
+                ui.descriptionInput.classList.add('error');
+                valid = false;
+            }
+            if (!locationValue) {
+                ui.locationError.classList.add('show');
+                ui.locationInput.classList.add('error');
+                valid = false;
+            }
+        }
+
+        if (stepNumber === 2) {
+            if (createTicketState.selectedPhones.length === 0) {
+                ui.phoneError.classList.add('show');
+                valid = false;
+            } else if (createTicketState.selectedPhones.some(phone => !isValidPhoneNumber(phone.number))) {
+                ui.phoneError.classList.add('show');
+                valid = false;
+            }
+        }
+
+        return valid;
+    }
+
+    function updateCreateTicketStepDisplay() {
+        const ui = getCreateTicketUi();
+        if (!ui) return;
+
+        ui.stepIndicators.forEach(stepElement => {
+            const step = Number(stepElement.dataset.step);
+            stepElement.classList.remove('active', 'completed');
+            if (step < createTicketState.currentStep) {
+                stepElement.classList.add('completed');
+            } else if (step === createTicketState.currentStep) {
+                stepElement.classList.add('active');
+            }
+        });
+
+        ui.stepContents.forEach(content => {
+            content.classList.toggle('active', Number(content.dataset.step) === createTicketState.currentStep);
+        });
+
+        ui.prevBtn.style.display = createTicketState.currentStep > 1 ? 'inline-flex' : 'none';
+        ui.nextBtn.style.display = createTicketState.currentStep < 3 ? 'inline-flex' : 'none';
+        ui.submitBtn.style.display = createTicketState.currentStep === 3 ? 'inline-flex' : 'none';
+
+        if (createTicketState.currentStep === 3) {
+            updateCreateTicketReview();
+        }
+    }
+
+    function goToCreateTicketStep(targetStep) {
+        if (targetStep < 1 || targetStep > 3) return;
+        if (targetStep > createTicketState.currentStep && !validateCreateTicketStep(createTicketState.currentStep)) {
+            return;
+        }
+        createTicketState.currentStep = targetStep;
+        updateCreateTicketStepDisplay();
+    }
+
+    function resetCreateTicketForm() {
+        const ui = getCreateTicketUi();
+        if (!ui) return;
+
+        createTicketState.currentStep = 1;
+        createTicketState.selectedPhones = [];
+        createTicketState.uploadedFiles = [];
+        createTicketState.submitting = false;
+
+        ui.form.reset();
+        ui.savedPhoneSelect.innerHTML = '<option value="">Select saved phone...</option>';
+
+        (Array.isArray(CUSTOMER_SAVED_PHONES) ? CUSTOMER_SAVED_PHONES : [])
+            .filter(phone => String(phone || '').trim().length > 0)
+            .forEach((phone, index) => {
+                const option = document.createElement('option');
+                option.value = phone;
+                option.textContent = index === 0 ? `${phone} (Primary)` : phone;
+                ui.savedPhoneSelect.appendChild(option);
+            });
+
+        ui.savedPhonesSection.style.display = ui.savedPhoneSelect.options.length > 1 ? 'flex' : 'none';
+        ui.savedPhoneSelect.disabled = false;
+        ui.savedPhoneSelect.value = '';
+        ui.customPhoneInput.classList.remove('show');
+        ui.customPhoneField.value = '';
+
+        const mediumPriority = document.querySelector('input[name="createTicketPriority"][value="medium"]');
+        if (mediumPriority) {
+            mediumPriority.checked = true;
+        }
+
+        const primaryPhone = Array.isArray(CUSTOMER_SAVED_PHONES) ? CUSTOMER_SAVED_PHONES[0] : '';
+        if (primaryPhone) {
+            addCreateTicketPhone(primaryPhone, 'Primary');
+        } else {
+            renderCreateTicketPhoneList();
+            updateCreateTicketPhoneControls();
+        }
+        renderCreateTicketFileList();
+        clearCreateTicketErrors();
+        updateCreateTicketCounters();
+        updateCreateTicketReview();
+        updateCreateTicketStepDisplay();
+    }
+
+    async function submitCreateTicket() {
+        const ui = getCreateTicketUi();
+        if (!ui || createTicketState.submitting) return;
+
+        if (!validateCreateTicketStep(1)) {
+            createTicketState.currentStep = 1;
+            updateCreateTicketStepDisplay();
+            return;
+        }
+        if (!validateCreateTicketStep(2)) {
+            createTicketState.currentStep = 2;
+            updateCreateTicketStepDisplay();
             return;
         }
 
-        // BUG-008 Fix: Phone validation - require at least 10 digits
-        const phoneRegex = /^\+?\d{10,}$/;
-        for (const phone of phones) {
-            const digitsOnly = phone.replace(/[\s\-()]+/g, '');
-            if (!phoneRegex.test(digitsOnly)) {
-                alert('Invalid phone number format. Each phone must contain at least 10 digits.');
-                return;
-            }
-        }
+        const subject = ui.subjectInput.value.trim();
+        const description = ui.descriptionInput.value.trim();
+        const priority = document.querySelector('input[name="createTicketPriority"]:checked')?.value || 'medium';
+        const locationAddress = ui.locationInput.value.trim();
+        const contactPhone = createTicketState.selectedPhones.map(phone => phone.number).join(', ');
 
-        const btn = document.getElementById('submitTicket');
-        btn.disabled = true;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Submitting...';
+        createTicketState.submitting = true;
+        ui.submitBtn.disabled = true;
+        ui.submitBtn.classList.add('ticket-btn-loading');
 
         try {
-            // Create ticket
-            const response = await fetch('/api/tickets', {
+            const createResponse = await fetch('/api/tickets', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
-                body: JSON.stringify({ subject, category_id: parseInt(category_id), description, priority, location_address, contact_phone })
+                body: JSON.stringify({
+                    subject,
+                    description,
+                    priority,
+                    location_address: locationAddress,
+                    contact_phone: contactPhone
+                })
             });
 
-            if (!response.ok) {
-                const error = await response.json();
-                throw new Error(error.error || 'Failed to create ticket');
+            if (!createResponse.ok) {
+                const createError = await createResponse.json();
+                throw new Error(createError.error || 'Failed to create ticket');
             }
 
-            const ticket = await response.json();
+            const ticketPayload = await createResponse.json();
+            const ticketId = Number(ticketPayload?.id || ticketPayload?.data?.id || 0);
+            if (!ticketId) {
+                throw new Error('Ticket was created but no ticket ID was returned.');
+            }
 
-            // Upload attachments if any
-            if (attachments.length > 0) {
-                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Uploading files...';
-                for (const file of attachments) {
-                    if (file.size > 10 * 1024 * 1024) {
-                        console.warn(`Skipping ${file.name} - too large`);
-                        continue;
-                    }
-                    const formData = new FormData();
-                    formData.append('file', file);
-                    formData.append('ticket_id', ticket.id);
-                    formData.append('attachment_type', 'problem_photo');
+            // BUG-055 FIX: Refresh active tickets immediately after ticket creation.
+            await loadTickets();
 
-                    await fetch('/api/attachments', {
-                        method: 'POST',
-                        credentials: 'include',
-                        body: formData
-                    });
+            let failedUploads = 0;
+            for (const file of createTicketState.uploadedFiles) {
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('ticket_id', ticketId);
+                formData.append('attachment_type', 'problem_photo');
+
+                const uploadResponse = await fetch('/api/attachments', {
+                    method: 'POST',
+                    credentials: 'include',
+                    body: formData
+                });
+
+                if (!uploadResponse.ok) {
+                    failedUploads += 1;
                 }
             }
 
-            const modal = bootstrap.Modal.getInstance(document.getElementById('newTicketModal'));
-            modal.hide();
-            document.getElementById('newTicketForm').reset();
+            closeCreateTicketModal();
 
-            // Redirect to the new ticket
-            window.location.href = `/tickets/${ticket.id}`;
+            if (failedUploads > 0) {
+                showToast('Ticket created', `Ticket created, but ${failedUploads} attachment(s) failed to upload.`, 'warning');
+            } else {
+                showToast('Ticket created', 'Your ticket has been submitted successfully.', 'success');
+            }
         } catch (error) {
-            alert('Error: ' + error.message);
+            showToast('Create ticket failed', error.message, 'danger');
         } finally {
-            btn.disabled = false;
-            btn.textContent = 'Submit Ticket';
+            createTicketState.submitting = false;
+            ui.submitBtn.disabled = false;
+            ui.submitBtn.classList.remove('ticket-btn-loading');
         }
     }
 
-    // Event listeners
-    document.addEventListener('DOMContentLoaded', function () {
-        loadTickets();
-        loadCategories();
-        loadNotifications();
+    function initCreateTicketModal() {
+        if (createTicketUi) return;
 
-        // Pre-fill contact phone when modal opens
-        const userPhone = '{{ current_user.phone|default("", true)|e }}';
-        const modalEl = document.getElementById('newTicketModal');
-        const phoneListEl = document.getElementById('ticketPhoneList');
-        const addPhoneBtn = document.getElementById('addTicketPhoneBtn');
-        const MAX_PHONES = 3;
+        const modal = document.getElementById('createTicketModal');
+        const form = document.getElementById('createTicketForm');
+        if (!modal || !form) return;
 
-        function getPhoneInputs() {
-            return phoneListEl.querySelectorAll('.ticket-phone-input');
-        }
+        createTicketUi = {
+            modal,
+            form,
+            closeBtn: document.getElementById('closeCreateTicketModal'),
+            cancelBtn: document.getElementById('createTicketCancelBtn'),
+            prevBtn: document.getElementById('createTicketPrevStepBtn'),
+            nextBtn: document.getElementById('createTicketNextStepBtn'),
+            submitBtn: document.getElementById('createTicketSubmitBtn'),
+            subjectInput: document.getElementById('createTicketSubject'),
+            descriptionInput: document.getElementById('createTicketDescription'),
+            locationInput: document.getElementById('createTicketLocation'),
+            subjectCounter: document.getElementById('createTicketSubjectCounter'),
+            descriptionCounter: document.getElementById('createTicketDescriptionCounter'),
+            subjectError: document.getElementById('createTicketSubjectError'),
+            descriptionError: document.getElementById('createTicketDescriptionError'),
+            locationError: document.getElementById('createTicketLocationError'),
+            phoneError: document.getElementById('createTicketPhoneError'),
+            savedPhonesSection: document.getElementById('createTicketSavedPhonesSection'),
+            savedPhoneSelect: document.getElementById('createTicketSavedPhoneSelect'),
+            phoneList: document.getElementById('createTicketPhoneList'),
+            addPhoneBtn: document.getElementById('createTicketAddPhoneBtn'),
+            customPhoneInput: document.getElementById('createTicketCustomPhoneInput'),
+            customPhoneField: document.getElementById('createTicketCustomPhoneField'),
+            confirmPhoneBtn: document.getElementById('createTicketConfirmPhoneBtn'),
+            fileDropzone: document.getElementById('createTicketFileDropzone'),
+            fileInput: document.getElementById('createTicketFileInput'),
+            fileList: document.getElementById('createTicketFileList'),
+            reviewSubject: document.getElementById('createTicketReviewSubject'),
+            reviewPriority: document.getElementById('createTicketReviewPriority'),
+            reviewLocation: document.getElementById('createTicketReviewLocation'),
+            reviewPhones: document.getElementById('createTicketReviewPhones'),
+            reviewAttachments: document.getElementById('createTicketReviewAttachments'),
+            stepIndicators: Array.from(document.querySelectorAll('.ticket-progress-step')),
+            stepContents: Array.from(document.querySelectorAll('.ticket-step-content'))
+        };
 
-        function updatePhoneButtons() {
-            const inputs = getPhoneInputs();
-            const rows = phoneListEl.querySelectorAll('.ticket-phone-row');
-            rows.forEach((row, idx) => {
-                const removeBtn = row.querySelector('.remove-phone-btn');
-                if (removeBtn) {
-                    removeBtn.style.display = inputs.length > 1 ? 'block' : 'none';
-                }
-            });
-            addPhoneBtn.style.display = inputs.length >= MAX_PHONES ? 'none' : 'inline-flex';
-        }
+        createTicketUi.closeBtn?.addEventListener('click', closeCreateTicketModal);
+        createTicketUi.cancelBtn?.addEventListener('click', closeCreateTicketModal);
+        createTicketUi.prevBtn?.addEventListener('click', () => goToCreateTicketStep(createTicketState.currentStep - 1));
+        createTicketUi.nextBtn?.addEventListener('click', () => goToCreateTicketStep(createTicketState.currentStep + 1));
+        createTicketUi.submitBtn?.addEventListener('click', submitCreateTicket);
 
-        function addPhoneRow() {
-            if (getPhoneInputs().length >= MAX_PHONES) return;
-            const row = document.createElement('div');
-            row.className = 'input-group mb-2 ticket-phone-row';
-            row.innerHTML = `
-                <input type="tel" class="form-control ticket-phone-input" placeholder="Additional phone number">
-                <button type="button" class="btn btn-outline-danger remove-phone-btn" title="Remove">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M18 6 6 18M6 6l12 12"/>
-                    </svg>
-                </button>
-            `;
-            row.querySelector('.remove-phone-btn').addEventListener('click', function () {
-                row.remove();
-                updatePhoneButtons();
-            });
-            phoneListEl.appendChild(row);
-            updatePhoneButtons();
-            row.querySelector('.ticket-phone-input').focus();
-        }
-
-        addPhoneBtn.addEventListener('click', addPhoneRow);
-
-        // Pre-fill first phone on modal open
-        if (modalEl) {
-            modalEl.addEventListener('show.bs.modal', function () {
-                const firstInput = phoneListEl.querySelector('.ticket-phone-input');
-                if (firstInput && !firstInput.value && userPhone) {
-                    firstInput.value = userPhone;
-                }
-            });
-
-            // Reset phones on modal close
-            modalEl.addEventListener('hidden.bs.modal', function () {
-                // Keep only first row, clear value
-                const rows = phoneListEl.querySelectorAll('.ticket-phone-row');
-                rows.forEach((row, idx) => {
-                    if (idx === 0) {
-                        row.querySelector('.ticket-phone-input').value = '';
-                    } else {
-                        row.remove();
-                    }
-                });
-                updatePhoneButtons();
-            });
-        }
-
-        // Setup remove listener for first row (if exists)
-        phoneListEl.querySelectorAll('.remove-phone-btn').forEach(btn => {
-            btn.addEventListener('click', function () {
-                if (getPhoneInputs().length > 1) {
-                    this.closest('.ticket-phone-row').remove();
-                    updatePhoneButtons();
-                }
-            });
+        createTicketUi.modal.addEventListener('click', function (event) {
+            if (event.target === createTicketUi.modal) {
+                closeCreateTicketModal();
+            }
         });
 
-        updatePhoneButtons();
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && createTicketUi?.modal?.classList.contains('show')) {
+                closeCreateTicketModal();
+            }
+        });
+
+        createTicketUi.subjectInput?.addEventListener('input', function () {
+            updateCreateTicketCounters();
+            updateCreateTicketReview();
+        });
+
+        createTicketUi.descriptionInput?.addEventListener('input', function () {
+            updateCreateTicketCounters();
+            updateCreateTicketReview();
+        });
+
+        createTicketUi.locationInput?.addEventListener('input', updateCreateTicketReview);
+        document.querySelectorAll('input[name="createTicketPriority"]').forEach(input => {
+            input.addEventListener('change', updateCreateTicketReview);
+        });
+
+        createTicketUi.savedPhoneSelect?.addEventListener('change', function () {
+            const selected = this.value;
+            if (!selected) return;
+            const isPrimary = Array.isArray(CUSTOMER_SAVED_PHONES) && selected === CUSTOMER_SAVED_PHONES[0];
+            addCreateTicketPhone(selected, isPrimary ? 'Primary' : 'Saved');
+            this.value = '';
+        });
+
+        createTicketUi.addPhoneBtn?.addEventListener('click', function () {
+            createTicketUi.customPhoneInput.classList.toggle('show');
+            if (createTicketUi.customPhoneInput.classList.contains('show')) {
+                createTicketUi.customPhoneField.focus();
+            }
+        });
+
+        createTicketUi.confirmPhoneBtn?.addEventListener('click', function () {
+            const value = createTicketUi.customPhoneField.value.trim();
+            if (!value) return;
+            if (addCreateTicketPhone(value, 'Custom')) {
+                createTicketUi.customPhoneField.value = '';
+                createTicketUi.customPhoneInput.classList.remove('show');
+            }
+        });
+
+        createTicketUi.customPhoneField?.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                createTicketUi.confirmPhoneBtn?.click();
+            }
+        });
+
+        createTicketUi.phoneList?.addEventListener('click', function (event) {
+            const removeBtn = event.target.closest('[data-remove-phone]');
+            if (!removeBtn) return;
+            const index = Number(removeBtn.getAttribute('data-remove-phone'));
+            if (Number.isInteger(index) && index >= 0) {
+                removeCreateTicketPhone(index);
+            }
+        });
+
+        createTicketUi.fileDropzone?.addEventListener('dragenter', function (event) {
+            event.preventDefault();
+            createTicketUi.fileDropzone.classList.add('dragover');
+        });
+
+        createTicketUi.fileDropzone?.addEventListener('dragover', function (event) {
+            event.preventDefault();
+            createTicketUi.fileDropzone.classList.add('dragover');
+        });
+
+        createTicketUi.fileDropzone?.addEventListener('dragleave', function (event) {
+            if (!createTicketUi.fileDropzone.contains(event.relatedTarget)) {
+                createTicketUi.fileDropzone.classList.remove('dragover');
+            }
+        });
+
+        createTicketUi.fileDropzone?.addEventListener('drop', function (event) {
+            event.preventDefault();
+            createTicketUi.fileDropzone.classList.remove('dragover');
+            handleCreateTicketFiles(event.dataTransfer.files);
+        });
+
+        createTicketUi.fileInput?.addEventListener('change', function (event) {
+            handleCreateTicketFiles(event.target.files);
+            createTicketUi.fileInput.value = '';
+        });
+
+        createTicketUi.fileList?.addEventListener('click', function (event) {
+            const removeBtn = event.target.closest('[data-remove-file]');
+            if (!removeBtn) return;
+            const index = Number(removeBtn.getAttribute('data-remove-file'));
+            if (Number.isInteger(index) && index >= 0) {
+                removeCreateTicketFile(index);
+            }
+        });
+
+        resetCreateTicketForm();
+    }
+
+    function openCreateTicketModal() {
+        const ui = getCreateTicketUi();
+        if (!ui) return;
+
+        resetCreateTicketForm();
+        ui.modal.classList.add('show');
+        ui.modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        ui.subjectInput?.focus();
+    }
+
+    function closeCreateTicketModal() {
+        const ui = getCreateTicketUi();
+        if (!ui) return;
+
+        ui.modal.classList.remove('show');
+        ui.modal.classList.add('fade-out');
+        ui.modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        setTimeout(() => {
+            ui.modal.classList.remove('fade-out');
+        }, 250);
+    }
+
+    window.openCreateTicketModal = openCreateTicketModal;
+    window.closeCreateTicketModal = closeCreateTicketModal;
+
+    // Event listeners
+    document.addEventListener('DOMContentLoaded', function () {
+        loadSystemUploadSettings();
+        loadTickets();
+        loadNotifications();
+        initCreateTicketModal();
 
         // Filters
         document.getElementById('filterStatus').addEventListener('change', loadTickets);
         document.getElementById('filterPriority').addEventListener('change', loadTickets);
         document.getElementById('searchInput').addEventListener('input', debounce(loadTickets, 300));
-
-        // Submit ticket
-        document.getElementById('submitTicket').addEventListener('click', submitTicket);
 
         // View mode toggle (Active/Closed tickets)
         document.getElementById('btnActiveTickets').addEventListener('click', function () {
@@ -1276,38 +3402,108 @@
         });
 
         // Notification toggle
-        document.getElementById('notificationBell').addEventListener('click', function (e) {
-            e.stopPropagation();
-            document.getElementById('notificationMenu').classList.toggle('show');
-        });
+        if (window.AppUI?.enhanceNotificationDropdown) {
+            window.AppUI.enhanceNotificationDropdown({
+                bellId: 'notificationBell',
+                menuId: 'notificationMenu',
+                onOpen: loadNotifications
+            });
+        } else {
+            document.getElementById('notificationBell').addEventListener('click', function (e) {
+                e.stopPropagation();
+                document.getElementById('notificationMenu').classList.toggle('show');
+            });
 
-        document.addEventListener('click', function (e) {
-            if (!document.getElementById('notificationBell').contains(e.target) &&
-                !document.getElementById('notificationMenu').contains(e.target)) {
-                document.getElementById('notificationMenu').classList.remove('show');
-            }
-        });
+            document.addEventListener('click', function (e) {
+                if (!document.getElementById('notificationBell').contains(e.target) &&
+                    !document.getElementById('notificationMenu').contains(e.target)) {
+                    document.getElementById('notificationMenu').classList.remove('show');
+                }
+            });
+        }
 
         // Mark all read
         document.getElementById('markAllRead').addEventListener('click', async function (e) {
             e.preventDefault();
             await fetch('/api/notifications/read-all', { method: 'PUT', credentials: 'include' });
+            clearNotificationCache();
             loadNotifications();
         });
 
-        // Theme toggle
-        document.getElementById('themeToggle').addEventListener('click', function () {
+        // User menu + dark mode toggle
+        const userMenuTrigger = document.getElementById('userMenuTrigger');
+        const userMenuDropdown = document.getElementById('userMenuDropdown');
+        const userMenuThemeToggle = document.getElementById('userMenuThemeToggle');
+        const userMenuThemeSwitch = document.getElementById('userMenuThemeSwitch');
+        const userMenuThemeLabel = document.getElementById('userMenuThemeLabel');
+
+        const closeUserMenu = () => {
+            if (!userMenuDropdown || !userMenuTrigger) return;
+            userMenuDropdown.classList.remove('show');
+            userMenuTrigger.classList.remove('open');
+            userMenuTrigger.setAttribute('aria-expanded', 'false');
+        };
+
+        const setUserMenuThemeState = (theme) => {
+            const isDark = String(theme || '').toLowerCase() === 'dark';
+            if (userMenuThemeToggle) {
+                userMenuThemeToggle.setAttribute('aria-checked', isDark ? 'true' : 'false');
+            }
+            if (userMenuThemeSwitch) {
+                userMenuThemeSwitch.classList.toggle('active', isDark);
+            }
+            if (userMenuThemeLabel) {
+                userMenuThemeLabel.textContent = isDark ? 'Dark Mode (On)' : 'Dark Mode';
+            }
+        };
+
+        if (userMenuTrigger && userMenuDropdown) {
+            userMenuTrigger.addEventListener('click', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                const willOpen = !userMenuDropdown.classList.contains('show');
+                userMenuDropdown.classList.toggle('show', willOpen);
+                userMenuTrigger.classList.toggle('open', willOpen);
+                userMenuTrigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            });
+
+            document.addEventListener('click', function (event) {
+                if (!userMenuTrigger.contains(event.target) && !userMenuDropdown.contains(event.target)) {
+                    closeUserMenu();
+                }
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    closeUserMenu();
+                }
+            });
+        }
+
+        userMenuThemeToggle?.addEventListener('click', async function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (window.AppUI?.toggleTheme) {
+                const nextTheme = await window.AppUI.toggleTheme();
+                setUserMenuThemeState(nextTheme);
+                return;
+            }
             const html = document.documentElement;
             const isDark = html.getAttribute('data-theme') === 'dark';
-            html.setAttribute('data-theme', isDark ? 'light' : 'dark');
-            localStorage.setItem('theme', isDark ? 'light' : 'dark');
-            this.textContent = isDark ? 'Dark Mode' : 'Light Mode';
+            const nextTheme = isDark ? 'light' : 'dark';
+            html.setAttribute('data-theme', nextTheme);
+            localStorage.setItem('theme', nextTheme);
+            setUserMenuThemeState(nextTheme);
         });
 
         // Init theme
-        const savedTheme = localStorage.getItem('theme') || 'light';
-        document.documentElement.setAttribute('data-theme', savedTheme);
-        document.getElementById('themeToggle').textContent = savedTheme === 'dark' ? 'Light Mode' : 'Dark Mode';
+        if (window.AppUI?.initTheme) {
+            window.AppUI.initTheme({ onApplied: setUserMenuThemeState });
+        } else {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            setUserMenuThemeState(savedTheme);
+        }
 
         // Initialize WebSocket
         initWebSocket();
@@ -1363,6 +3559,11 @@
             loadTickets();
         });
 
+        socket.on('new_ticket', (data) => {
+            console.log('New ticket event:', data);
+            loadTickets();
+        });
+
         socket.on('refresh_dashboard', () => {
             console.log('Dashboard refresh requested');
             loadTickets();
@@ -1403,7 +3604,6 @@
         }, 5000);
     }
 </script>
-<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
 <style>
     @keyframes slideIn {
         from {

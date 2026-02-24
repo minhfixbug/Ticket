@@ -16,3 +16,12 @@ build/
 *.sqlite3
 app/static/uploads/avatars/*
 !app/static/uploads/avatars/.gitkeep
+ssl/
+cloudflared/*.json
+cloudflared/*.pem
+app/static/uploads/*.png
+app/static/uploads/*.jpg
+app/static/uploads/*.pdf
+.claude/
+.env*
+!.env.example

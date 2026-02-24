@@ -1,0 +1,1172 @@
+<!--
+================================================================================
+  CREATE TICKET MODAL - STANDALONE VERSION
+================================================================================
+  Style: Glassmorphism with modern SaaS aesthetics
+  Fonts: Poppins (headings) + Open Sans (body)
+  Colors: Primary #0F172A, CTA #0369A1, Background #F8FAFC
+
+  Features:
+  - Step-by-step form flow (3 steps)
+  - File upload in Details step (Step 1)
+  - Phone number management in Contact step (Step 2)
+  - Improved review section with icons
+  - Inline validation
+  - Loading states with feedback
+  - Responsive design
+  - Keyboard navigation
+  - ARIA accessibility
+
+  Usage:
+  - Include this file in your page or copy the modal HTML/CSS/JS
+  - Call openCreateTicketModal() to open the modal
+  - Modify the API endpoint in submitBtn click handler
+================================================================================
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Ticket Modal - Standalone</title>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================
+           MODAL BACKDROP & CONTAINER
+           ============================================ */
+        .ticket-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(3, 105, 161, 0.75) 100%);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 1055;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        .ticket-modal-backdrop.show { display: flex; opacity: 1; }
+        .ticket-modal-backdrop.fade-out { opacity: 0; }
+
+        /* ============================================
+           MAIN MODAL CARD
+           ============================================ */
+        .ticket-modal-card {
+            position: relative;
+            width: 100%;
+            max-width: 680px;
+            max-height: 92vh;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 25px 60px -12px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            transform: scale(0.95) translateY(20px);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            overflow: hidden;
+        }
+        .ticket-modal-backdrop.show .ticket-modal-card { transform: scale(1) translateY(0); }
+
+        /* ============================================
+           MODAL HEADER
+           ============================================ */
+        .ticket-modal-header {
+            flex-shrink: 0;
+            padding: 1.75rem 2rem;
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+        .ticket-modal-title-section { display: flex; align-items: center; gap: 1rem; }
+        .ticket-modal-icon-wrapper {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, rgba(3, 105, 161, 0.3) 0%, rgba(56, 189, 248, 0.2) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .ticket-modal-icon-wrapper svg { width: 24px; height: 24px; color: #38BDF8; }
+        .ticket-modal-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: white;
+            margin: 0;
+        }
+        .ticket-modal-subtitle { font-size: 0.8125rem; color: rgba(255, 255, 255, 0.7); margin-top: 0.125rem; }
+        .ticket-modal-close {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+        .ticket-modal-close:hover { background: rgba(255, 255, 255, 0.2); border-color: rgba(255, 255, 255, 0.25); }
+        .ticket-modal-close:focus { outline: none; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.4); }
+        .ticket-modal-close svg { width: 18px; height: 18px; }
+
+        /* ============================================
+           PROGRESS STEPS
+           ============================================ */
+        .ticket-modal-progress {
+            flex-shrink: 0;
+            padding: 1.25rem 2rem;
+            background: #F8FAFC;
+            border-bottom: 1px solid #E2E8F0;
+        }
+        .ticket-progress-steps { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+        .ticket-progress-step { display: flex; align-items: center; gap: 0.625rem; flex: 1; min-width: 0; }
+        .ticket-progress-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            background: #E2E8F0;
+            color: #64748B;
+            border: 2px solid #E2E8F0;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+        .ticket-progress-step.active .ticket-progress-circle {
+            background: linear-gradient(135deg, #0369A1 0%, #0284C7 100%);
+            color: white;
+            border-color: #0369A1;
+            box-shadow: 0 4px 12px rgba(3, 105, 161, 0.3);
+        }
+        .ticket-progress-step.completed .ticket-progress-circle {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: white;
+            border-color: #10B981;
+        }
+        .ticket-progress-label {
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: #64748B;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .ticket-progress-step.active .ticket-progress-label { color: #0369A1; font-weight: 600; }
+        .ticket-progress-step.completed .ticket-progress-label { color: #10B981; }
+        .ticket-progress-line {
+            width: 100%;
+            height: 2px;
+            background: #E2E8F0;
+            flex-shrink: 0;
+            max-width: 40px;
+        }
+
+        /* ============================================
+           MODAL BODY
+           ============================================ */
+        .ticket-modal-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.75rem 2rem;
+            background: rgba(248, 250, 252, 0.5);
+        }
+        .ticket-modal-body::-webkit-scrollbar { width: 6px; }
+        .ticket-modal-body::-webkit-scrollbar-track { background: #F1F5F9; border-radius: 3px; }
+        .ticket-modal-body::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+        .ticket-step-content { display: none; }
+        .ticket-step-content.active { display: block; animation: fadeInUp 0.3s ease; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ============================================
+           FORM ELEMENTS
+           ============================================ */
+        .ticket-form-group { margin-bottom: 1.25rem; }
+        .ticket-form-group:last-child { margin-bottom: 0; }
+        .ticket-form-label {
+            display: block;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #0F172A;
+            margin-bottom: 0.5rem;
+        }
+        .ticket-form-label .required { color: #EF4444; margin-left: 2px; }
+        .ticket-form-input, .ticket-form-textarea, .ticket-form-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 12px;
+            font-family: 'Open Sans', sans-serif;
+            font-size: 0.9375rem;
+            color: #0F172A;
+            background: white;
+            transition: all 0.2s ease;
+        }
+        .ticket-form-input:hover, .ticket-form-textarea:hover, .ticket-form-select:hover { border-color: #CBD5E1; }
+        .ticket-form-input:focus, .ticket-form-textarea:focus, .ticket-form-select:focus {
+            outline: none;
+            border-color: #0369A1;
+            box-shadow: 0 0 0 4px rgba(3, 105, 161, 0.1);
+        }
+        .ticket-form-input.error, .ticket-form-textarea.error, .ticket-form-select.error { border-color: #EF4444; }
+        .ticket-form-input.error:focus, .ticket-form-textarea.error:focus, .ticket-form-select.error:focus { box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1); }
+        .ticket-form-textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+        .ticket-form-select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            padding-right: 2.75rem;
+        }
+        .ticket-form-hint {
+            font-size: 0.8125rem;
+            color: #64748B;
+            margin-top: 0.375rem;
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+        .ticket-form-hint svg { width: 14px; height: 14px; color: #0369A1; flex-shrink: 0; }
+        .ticket-form-error {
+            font-size: 0.8125rem;
+            color: #EF4444;
+            margin-top: 0.375rem;
+            display: none;
+            align-items: center;
+            gap: 0.375rem;
+        }
+        .ticket-form-error.show { display: flex; }
+        .ticket-form-error svg { width: 14px; height: 14px; flex-shrink: 0; }
+        .ticket-char-counter {
+            text-align: right;
+            font-size: 0.75rem;
+            color: #94A3B8;
+            margin-top: 0.375rem;
+        }
+        .ticket-char-counter.warning { color: #F59E0B; }
+        .ticket-char-counter.danger { color: #EF4444; }
+
+        /* ============================================
+           PRIORITY SELECTION
+           ============================================ */
+        .ticket-priority-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+        .ticket-priority-option { position: relative; }
+        .ticket-priority-input { position: absolute; opacity: 0; width: 0; height: 0; }
+        .ticket-priority-card {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem 1rem;
+            border: 2px solid #E2E8F0;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .ticket-priority-card:hover { border-color: #CBD5E1; background: #F8FAFC; }
+        .ticket-priority-input:checked + .ticket-priority-card {
+            border-color: var(--priority-color, #0369A1);
+            background: var(--priority-bg, rgba(3, 105, 161, 0.05));
+            box-shadow: 0 0 0 3px var(--priority-shadow, rgba(3, 105, 161, 0.15));
+        }
+        .ticket-priority-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            background: var(--priority-color, #64748B);
+        }
+        .ticket-priority-label { font-family: 'Poppins', sans-serif; font-size: 0.875rem; font-weight: 500; color: #0F172A; }
+        .ticket-priority-desc { font-size: 0.75rem; color: #64748B; }
+        .ticket-priority-option[data-priority="low"] { --priority-color: #10B981; --priority-bg: rgba(16, 185, 129, 0.08); --priority-shadow: rgba(16, 185, 129, 0.2); }
+        .ticket-priority-option[data-priority="medium"] { --priority-color: #F59E0B; --priority-bg: rgba(245, 158, 11, 0.08); --priority-shadow: rgba(245, 158, 11, 0.2); }
+        .ticket-priority-option[data-priority="high"] { --priority-color: #F97316; --priority-bg: rgba(249, 115, 22, 0.08); --priority-shadow: rgba(249, 115, 22, 0.2); }
+        .ticket-priority-option[data-priority="critical"] { --priority-color: #EF4444; --priority-bg: rgba(239, 68, 68, 0.08); --priority-shadow: rgba(239, 68, 68, 0.2); }
+
+        /* ============================================
+           PHONE NUMBER MANAGEMENT
+           ============================================ */
+        .ticket-phone-select-wrapper {
+            position: relative;
+        }
+        .ticket-phone-select {
+            padding-right: 3rem;
+            cursor: pointer;
+        }
+        .ticket-phone-select-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            background: #F0F9FF;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+        .ticket-phone-select-icon svg { width: 12px; height: 12px; color: #0369A1; }
+        .ticket-phone-select:focus {
+            z-index: 1;
+        }
+        .ticket-phone-select:focus + .ticket-phone-select-icon {
+            background: #0369A1;
+        }
+        .ticket-phone-select:focus + .ticket-phone-select-icon svg {
+            color: white;
+        }
+
+        /* ============================================
+           FILE UPLOAD
+           ============================================ */
+        .ticket-file-upload { position: relative; }
+        .ticket-file-dropzone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 2rem 1.5rem;
+            border: 2px dashed #CBD5E1;
+            border-radius: 14px;
+            background: #F8FAFC;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .ticket-file-dropzone:hover, .ticket-file-dropzone.dragover { border-color: #0369A1; background: #F0F9FF; }
+        .ticket-file-dropzone-icon {
+            width: 48px;
+            height: 48px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .ticket-file-dropzone-icon svg { width: 24px; height: 24px; color: #0369A1; }
+        .ticket-file-dropzone-text { text-align: center; }
+        .ticket-file-dropzone-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            color: #0F172A;
+        }
+        .ticket-file-dropzone-hint { font-size: 0.8125rem; color: #64748B; }
+        .ticket-file-dropzone-hint strong { color: #0369A1; }
+        .ticket-file-input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+        .ticket-file-list { display: flex; flex-direction: column; gap: 0.625rem; margin-top: 1rem; }
+        .ticket-file-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.625rem 0.875rem;
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            animation: slideIn 0.2s ease;
+        }
+        .ticket-file-item-icon {
+            width: 36px;
+            height: 36px;
+            background: #F0F9FF;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .ticket-file-item-icon svg { width: 18px; height: 18px; color: #0369A1; }
+        .ticket-file-item-icon img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+        .ticket-file-item-content { flex: 1; min-width: 0; }
+        .ticket-file-item-name {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #0F172A;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .ticket-file-item-size { font-size: 0.75rem; color: #94A3B8; }
+        .ticket-file-item-remove {
+            width: 26px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #FEF2F2;
+            border: none;
+            border-radius: 6px;
+            color: #EF4444;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+        .ticket-file-item-remove:hover { background: #FEE2E2; }
+        .ticket-file-item-remove svg { width: 14px; height: 14px; }
+
+        /* ============================================
+           REVIEW SECTION
+           ============================================ */
+        .ticket-review-header { text-align: center; margin-bottom: 1.5rem; }
+        .ticket-review-icon {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #0369A1 0%, #0284C7 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+        }
+        .ticket-review-icon svg { width: 32px; height: 32px; color: white; }
+        .ticket-review-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #0F172A;
+            margin-bottom: 0.5rem;
+        }
+        .ticket-review-subtitle { font-size: 0.875rem; color: #64748B; }
+        .ticket-review-grid {
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+        .ticket-review-item {
+            padding: 1rem;
+            background: #F8FAFC;
+            border-radius: 12px;
+        }
+        .ticket-review-item.full-width { grid-column: span 2; }
+        .ticket-review-label {
+            font-size: 0.75rem;
+            color: #64748B;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+        .ticket-review-label svg { width: 14px; height: 14px; }
+        .ticket-review-value {
+            font-size: 0.9375rem;
+            font-weight: 500;
+            color: #0F172A;
+        }
+
+        /* ============================================
+           SUCCESS STATE
+           ============================================ */
+        .ticket-success-content { display: none; text-align: center; padding: 2rem 1rem; }
+        .ticket-success-content.show { display: block; }
+        .ticket-success-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+        }
+        .ticket-success-icon svg { width: 40px; height: 40px; color: white; }
+        .ticket-success-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0F172A;
+            margin-bottom: 0.5rem;
+        }
+        .ticket-success-message { font-size: 0.9375rem; color: #64748B; margin-bottom: 1.5rem; }
+        .ticket-success-ticket {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: #F0F9FF;
+            border: 1px solid #BAE6FD;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #0369A1;
+            margin-bottom: 1.5rem;
+        }
+        .ticket-success-ticket svg { width: 20px; height: 20px; }
+        .ticket-success-actions { display: flex; gap: 0.75rem; justify-content: center; }
+
+        /* ============================================
+           FOOTER & BUTTONS
+           ============================================ */
+        .ticket-modal-footer {
+            flex-shrink: 0;
+            padding: 1.25rem 2rem;
+            background: white;
+            border-top: 1px solid #E2E8F0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+        .ticket-modal-footer-left { display: flex; gap: 0.75rem; }
+        .ticket-modal-footer-right { display: flex; gap: 0.75rem; }
+        .ticket-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1.25rem;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+        }
+        .ticket-btn:disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+        .ticket-btn-secondary {
+            background: white;
+            color: #64748B;
+            border: 1.5px solid #E2E8F0;
+        }
+        .ticket-btn-secondary:hover:not(:disabled) {
+            background: #F8FAFC;
+            color: #0F172A;
+            border-color: #CBD5E1;
+        }
+        .ticket-btn-primary {
+            background: linear-gradient(135deg, #0369A1 0%, #0284C7 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(3, 105, 161, 0.25);
+        }
+        .ticket-btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(3, 105, 161, 0.3);
+        }
+        .ticket-btn-primary:active:not(:disabled) { transform: translateY(0); }
+        .ticket-btn-primary:focus { outline: none; box-shadow: 0 0 0 4px rgba(3, 105, 161, 0.25); }
+        .ticket-btn-loading { position: relative; color: transparent; }
+        .ticket-btn-loading::after {
+            content: '';
+            position: absolute;
+            width: 1rem;
+            height: 1rem;
+            top: 50%;
+            left: 50%;
+            margin-left: -0.5rem;
+            margin-top: -0.5rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ============================================
+           RESPONSIVE DESIGN
+           ============================================ */
+        @media (max-width: 480px) {
+            .ticket-review-grid { grid-template-columns: 1fr; }
+            .ticket-review-item.full-width { grid-column: span 1; }
+        }
+        @media (max-width: 640px) {
+            .ticket-modal-card { max-height: 95vh; border-radius: 16px; }
+            .ticket-modal-header { padding: 1.25rem 1.5rem; }
+            .ticket-modal-body { padding: 1.25rem 1.5rem; }
+            .ticket-modal-footer { padding: 1rem 1.5rem; flex-direction: column; }
+            .ticket-modal-footer-left, .ticket-modal-footer-right { width: 100%; }
+            .ticket-modal-footer-right { flex-direction: column; }
+            .ticket-btn { width: 100%; }
+            .ticket-priority-options { grid-template-columns: 1fr; }
+            .ticket-progress-steps { gap: 0.25rem; }
+            .ticket-progress-label { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Demo page styles */
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 1rem;
+        }
+        .demo-container {
+            text-align: center;
+            color: white;
+        }
+        .demo-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        .demo-subtitle {
+            font-size: 1.125rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+        .demo-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            background: white;
+            color: #667eea;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        .demo-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+        }
+    </style>
+</head>
+<body>
+    <!-- Demo Page Content -->
+    <div class="demo-container">
+        <h1 class="demo-title">Create Ticket Modal</h1>
+        <p class="demo-subtitle">Professional step-by-step form with glassmorphism design</p>
+        <button class="demo-btn" onclick="openCreateTicketModal()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 5v14M5 12h14"/>
+            </svg>
+            Open Create Ticket Modal
+        </button>
+    </div>
+
+    <!-- ============================================
+         PROFESSIONAL CREATE TICKET MODAL
+         ============================================ -->
+    <div class="ticket-modal-backdrop" id="createTicketModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="createTicketModalTitle">
+        <div class="ticket-modal-card" role="document">
+            <!-- Header -->
+            <div class="ticket-modal-header">
+                <div class="ticket-modal-title-section">
+                    <div class="ticket-modal-icon-wrapper">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.183a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394a2.25 2.25 0 0 0-1.423 1.423Z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="ticket-modal-title" id="createTicketModalTitle">Create New Ticket</h2>
+                        <p class="ticket-modal-subtitle">Fill in the details to submit your request</p>
+                    </div>
+                </div>
+                <button type="button" class="ticket-modal-close" id="closeCreateTicketModal" aria-label="Close modal">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Progress Steps -->
+            <div class="ticket-modal-progress">
+                <div class="ticket-progress-steps">
+                    <div class="ticket-progress-step active" data-step="1">
+                        <div class="ticket-progress-circle">1</div>
+                        <span class="ticket-progress-label">Details</span>
+                    </div>
+                    <div class="ticket-progress-line"></div>
+                    <div class="ticket-progress-step" data-step="2">
+                        <div class="ticket-progress-circle">2</div>
+                        <span class="ticket-progress-label">Contact</span>
+                    </div>
+                    <div class="ticket-progress-line"></div>
+                    <div class="ticket-progress-step" data-step="3">
+                        <div class="ticket-progress-circle">3</div>
+                        <span class="ticket-progress-label">Review</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="ticket-modal-body">
+                <form id="createTicketForm">
+                    <!-- Step 1: Details -->
+                    <div class="ticket-step-content active" data-step="1">
+                        <div class="ticket-form-group">
+                            <label class="ticket-form-label" for="ticketSubject">Subject <span class="required">*</span></label>
+                            <input type="text" class="ticket-form-input" id="ticketSubject" name="subject" placeholder="Brief description of your issue" required maxlength="100" aria-describedby="subjectError">
+                            <div class="ticket-char-counter" id="subjectCounter">0 / 100</div>
+                            <div class="ticket-form-error" id="subjectError" role="alert"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12ZM12 8.25a.75.75 0 0 1 .75.75v3.75a.75.75 0 0 1-1.5 0V9a.75.75 0 0 1 .75-.75Zm0 8.25a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Z" clip-rule="evenodd"/></svg><span>Please enter a subject</span></div>
+                        </div>
+                        <div class="ticket-form-group">
+                            <label class="ticket-form-label" for="ticketDescription">Description <span class="required">*</span></label>
+                            <textarea class="ticket-form-textarea" id="ticketDescription" name="description" placeholder="Provide detailed information about your issue..." required maxlength="1000" aria-describedby="descError descHint"></textarea>
+                            <div class="ticket-char-counter" id="descCounter">0 / 1000</div>
+                            <div class="ticket-form-hint" id="descHint"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>More details help us resolve your issue faster</div>
+                            <div class="ticket-form-error" id="descError" role="alert"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12ZM12 8.25a.75.75 0 0 1 .75.75v3.75a.75.75 0 0 1-1.5 0V9a.75.75 0 0 1 .75-.75Zm0 8.25a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Z" clip-rule="evenodd"/></svg><span>Please describe your issue</span></div>
+                        </div>
+                        <div class="ticket-form-group">
+                            <label class="ticket-form-label">Priority Level</label>
+                            <div class="ticket-priority-options">
+                                <div class="ticket-priority-option" data-priority="low">
+                                    <input type="radio" name="priority" value="low" class="ticket-priority-input" id="priorityLow">
+                                    <label class="ticket-priority-card" for="priorityLow"><div class="ticket-priority-dot"></div><div><div class="ticket-priority-label">Low</div><div class="ticket-priority-desc">Not urgent</div></div></label>
+                                </div>
+                                <div class="ticket-priority-option" data-priority="medium">
+                                    <input type="radio" name="priority" value="medium" class="ticket-priority-input" id="priorityMedium" checked>
+                                    <label class="ticket-priority-card" for="priorityMedium"><div class="ticket-priority-dot"></div><div><div class="ticket-priority-label">Medium</div><div class="ticket-priority-desc">Standard</div></div></label>
+                                </div>
+                                <div class="ticket-priority-option" data-priority="high">
+                                    <input type="radio" name="priority" value="high" class="ticket-priority-input" id="priorityHigh">
+                                    <label class="ticket-priority-card" for="priorityHigh"><div class="ticket-priority-dot"></div><div><div class="ticket-priority-label">High</div><div class="ticket-priority-desc">Urgent</div></div></label>
+                                </div>
+                                <div class="ticket-priority-option" data-priority="critical">
+                                    <input type="radio" name="priority" value="critical" class="ticket-priority-input" id="priorityCritical">
+                                    <label class="ticket-priority-card" for="priorityCritical"><div class="ticket-priority-dot"></div><div><div class="ticket-priority-label">Critical</div><div class="ticket-priority-desc">Emergency</div></div></label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ticket-form-group">
+                            <label class="ticket-form-label" for="ticketLocation">Service Location <span class="required">*</span></label>
+                            <input type="text" class="ticket-form-input" id="ticketLocation" name="location" placeholder="Enter service address" required aria-describedby="locationError">
+                            <div class="ticket-form-error" id="locationError" role="alert"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12ZM12 8.25a.75.75 0 0 1 .75.75v3.75a.75.75 0 0 1-1.5 0V9a.75.75 0 0 1 .75-.75Zm0 8.25a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Z" clip-rule="evenodd"/></svg><span>Please enter a location</span></div>
+                        </div>
+                        <div class="ticket-form-group">
+                            <label class="ticket-form-label">Attachments (Optional)</label>
+                            <div class="ticket-file-upload">
+                                <div class="ticket-file-dropzone" id="fileDropzone">
+                                    <input type="file" class="ticket-file-input" id="fileInput" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip" multiple>
+                                    <div class="ticket-file-dropzone-icon">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" /></svg>
+                                    </div>
+                                    <div class="ticket-file-dropzone-text">
+                                        <div class="ticket-file-dropzone-title">Drop files here or click to browse</div>
+                                        <div class="ticket-file-dropzone-hint">Supports images, PDFs, documents <strong>(Max 10MB each)</strong></div>
+                                    </div>
+                                </div>
+                                <div class="ticket-file-list" id="fileList"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Contact -->
+                    <div class="ticket-step-content" data-step="2">
+                        <div class="ticket-form-group">
+                            <label class="ticket-form-label" for="contactPhoneSelect">Contact Phone Number <span class="required">*</span></label>
+                            <div class="ticket-phone-select-wrapper">
+                                <select class="ticket-form-select ticket-phone-select" id="contactPhoneSelect" required aria-describedby="phoneError">
+                                    <option value="">Select a phone number...</option>
+                                    <option value="+1 (555) 123-4567">+1 (555) 123-4567 (Mobile)</option>
+                                    <option value="+1 (555) 987-6543">+1 (555) 987-6543 (Home)</option>
+                                    <option value="+1 (555) 456-7890">+1 (555) 456-7890 (Work)</option>
+                                </select>
+                                <div class="ticket-phone-select-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="ticket-form-hint">Select the phone number where we can reach you about this ticket</div>
+                            <div class="ticket-form-error" id="phoneError" role="alert"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12ZM12 8.25a.75.75 0 0 1 .75.75v3.75a.75.75 0 0 1-1.5 0V9a.75.75 0 0 1 .75-.75Zm0 8.25a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Z" clip-rule="evenodd"/></svg><span>Please select a contact phone number</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Review -->
+                    <div class="ticket-step-content" data-step="3">
+                        <div style="text-align: center; margin-bottom: 1.5rem;">
+                            <div style="width: 64px; height: 64px; background: linear-gradient(135deg, #0369A1 0%, #0284C7 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2Z"/></svg>
+                            </div>
+                            <h3 style="font-family: 'Poppins', sans-serif; font-size: 1.25rem; font-weight: 600; color: #0F172A; margin-bottom: 0.5rem;">Review Your Ticket</h3>
+                            <p style="font-size: 0.875rem; color: #64748B;">Please verify all information before submitting</p>
+                        </div>
+                        <div style="background: white; border: 1px solid #E2E8F0; border-radius: 16px; padding: 1.5rem;">
+                            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                                <div style="padding: 1rem; background: #F8FAFC; border-radius: 12px;">
+                                    <div style="font-size: 0.75rem; color: #64748B; font-weight: 500; margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.375rem;">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2Z"/></svg>
+                                        Subject
+                                    </div>
+                                    <div id="reviewSubject" style="font-size: 0.9375rem; font-weight: 500; color: #0F172A; word-break: break-word;">-</div>
+                                </div>
+                                <div style="padding: 1rem; background: #F8FAFC; border-radius: 12px;">
+                                    <div style="font-size: 0.75rem; color: #64748B; font-weight: 500; margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.375rem;">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3Z"/></svg>
+                                        Priority
+                                    </div>
+                                    <div id="reviewPriority" style="font-size: 0.9375rem; font-weight: 500; color: #0F172A;">-</div>
+                                </div>
+                                <div style="padding: 1rem; background: #F8FAFC; border-radius: 12px; grid-column: span 2;">
+                                    <div style="font-size: 0.75rem; color: #64748B; font-weight: 500; margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.375rem;">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21v-8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8"/><path d="M9 10h.01M15 10h.01M9 14h.01M15 14h.01M9 18h6"/></svg>
+                                        Service Location
+                                    </div>
+                                    <div id="reviewLocation" style="font-size: 0.9375rem; font-weight: 500; color: #0F172A;">-</div>
+                                </div>
+                                <div style="padding: 1rem; background: #F8FAFC; border-radius: 12px; grid-column: span 2;">
+                                    <div style="font-size: 0.75rem; color: #64748B; font-weight: 500; margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.375rem;">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"/></svg>
+                                        Contact Phone(s)
+                                    </div>
+                                    <div id="reviewPhones" style="font-size: 0.9375rem; font-weight: 500; color: #0F172A;">-</div>
+                                </div>
+                                <div style="padding: 1rem; background: #F8FAFC; border-radius: 12px; grid-column: span 2;">
+                                    <div style="font-size: 0.75rem; color: #64748B; font-weight: 500; margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.375rem;">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.25 15.75l5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"/></svg>
+                                        Attachments
+                                    </div>
+                                    <div id="reviewAttachments" style="font-size: 0.9375rem; font-weight: 500; color: #0F172A;">None</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Success Content -->
+                    <div class="ticket-success-content" id="successContent">
+                        <div class="ticket-success-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
+                        </div>
+                        <h3 class="ticket-success-title">Ticket Created Successfully!</h3>
+                        <p class="ticket-success-message">Your ticket has been submitted and will be reviewed by our team shortly.</p>
+                        <div class="ticket-success-ticket">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25ZM6.75 12h.008v.008H6.75V12Zm0 3h.008v.008H6.75V15Zm0 3h.008v.008H6.75V18Z" /></svg>
+                            <span id="successTicketId">TKT-COMPANY-001</span>
+                        </div>
+                        <div class="ticket-success-actions">
+                            <button type="button" class="ticket-btn ticket-btn-secondary" id="viewTicketBtn">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7Z"/></svg>
+                                View Ticket
+                            </button>
+                            <button type="button" class="ticket-btn ticket-btn-primary" id="createAnotherBtn">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                                Create Another
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Footer -->
+            <div class="ticket-modal-footer" id="modalFooter">
+                <div class="ticket-modal-footer-left">
+                    <button type="button" class="ticket-btn ticket-btn-secondary" id="prevStepBtn" style="display: none;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+                        Back
+                    </button>
+                </div>
+                <div class="ticket-modal-footer-right">
+                    <button type="button" class="ticket-btn ticket-btn-secondary" id="cancelBtn">Cancel</button>
+                    <button type="button" class="ticket-btn ticket-btn-primary" id="nextStepBtn">
+                        Continue
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                    </button>
+                    <button type="button" class="ticket-btn ticket-btn-primary" id="submitBtn" style="display: none;">
+                        Submit Ticket
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+            const MAX_SUBJECT_LENGTH = 100;
+            const MAX_DESC_LENGTH = 1000;
+            const MAX_FILE_SIZE = 10 * 1024 * 1024;
+            let currentStep = 1;
+            let uploadedFiles = [];
+
+            const modal = document.getElementById('createTicketModal');
+            const form = document.getElementById('createTicketForm');
+            const prevBtn = document.getElementById('prevStepBtn');
+            const nextBtn = document.getElementById('nextStepBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            const cancelBtn = document.getElementById('cancelBtn');
+            const closeBtn = document.getElementById('closeCreateTicketModal');
+
+            // Escape HTML for security
+            function escapeHtml(text) {
+                if (!text) return '';
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            // Open modal function (global)
+            window.openCreateTicketModal = function() {
+                modal.classList.add('show');
+                modal.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+                resetForm();
+            };
+
+            // Close modal function
+            window.closeCreateTicketModal = function() {
+                modal.classList.remove('show');
+                modal.classList.add('fade-out');
+                setTimeout(() => {
+                    modal.classList.remove('fade-out');
+                    modal.setAttribute('aria-hidden', 'true');
+                    document.body.style.overflow = '';
+                }, 250);
+            };
+
+            function resetForm() {
+                currentStep = 1;
+                uploadedFiles = [];
+                form.reset();
+                updateStepDisplay();
+                updateFileList();
+                updateReview();
+                document.getElementById('successContent').classList.remove('show');
+                document.getElementById('modalFooter').style.display = 'flex';
+                clearErrors();
+                // Reset character counters
+                document.getElementById('subjectCounter').textContent = '0 / ' + MAX_SUBJECT_LENGTH;
+                document.getElementById('descCounter').textContent = '0 / ' + MAX_DESC_LENGTH;
+            }
+
+            function clearErrors() {
+                document.querySelectorAll('.ticket-form-error').forEach(el => el.classList.remove('show'));
+                document.querySelectorAll('.ticket-form-input, .ticket-form-textarea, .ticket-form-select').forEach(el => el.classList.remove('error'));
+            }
+
+            function updateStepDisplay() {
+                document.querySelectorAll('.ticket-progress-step').forEach(step => {
+                    const stepNum = parseInt(step.dataset.step);
+                    step.classList.remove('active', 'completed');
+                    if (stepNum < currentStep) step.classList.add('completed');
+                    else if (stepNum === currentStep) step.classList.add('active');
+                });
+
+                document.querySelectorAll('.ticket-step-content').forEach(content => {
+                    content.classList.remove('active');
+                    if (parseInt(content.dataset.step) === currentStep) content.classList.add('active');
+                });
+
+                prevBtn.style.display = currentStep > 1 ? 'inline-flex' : 'none';
+                nextBtn.style.display = currentStep < 3 ? 'inline-flex' : 'none';
+                submitBtn.style.display = currentStep === 3 ? 'inline-flex' : 'none';
+
+                if (currentStep === 3) updateReview();
+            }
+
+            function validateCurrentStep() {
+                clearErrors();
+                let isValid = true;
+
+                if (currentStep === 1) {
+                    const subject = document.getElementById('ticketSubject');
+                    const description = document.getElementById('ticketDescription');
+                    const location = document.getElementById('ticketLocation');
+
+                    if (!subject.value.trim()) { showError('subjectError', subject); isValid = false; }
+                    if (!description.value.trim()) { showError('descError', description); isValid = false; }
+                    if (!location.value.trim()) { showError('locationError', location); isValid = false; }
+                } else if (currentStep === 2) {
+                    const phoneSelect = document.getElementById('contactPhoneSelect');
+                    if (!phoneSelect.value) {
+                        document.getElementById('phoneError').classList.add('show');
+                        phoneSelect.classList.add('error');
+                        isValid = false;
+                    }
+                }
+                return isValid;
+            }
+
+            function showError(errorId, inputEl) {
+                document.getElementById(errorId).classList.add('show');
+                if (inputEl) inputEl.classList.add('error');
+            }
+
+            function formatFileSize(bytes) {
+                if (bytes < 1024) return bytes + ' B';
+                if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+                return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+            }
+
+            function updateFileList() {
+                const list = document.getElementById('fileList');
+                list.innerHTML = uploadedFiles.map((file, index) => {
+                    const isImage = file.type.startsWith('image/');
+                    return `
+                        <div class="ticket-file-item">
+                            <div class="ticket-file-item-icon">
+                                ${isImage ? `<img src="${URL.createObjectURL(file)}" alt="Preview">` : `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>`}
+                            </div>
+                            <div class="ticket-file-item-content">
+                                <div class="ticket-file-item-name">${escapeHtml(file.name)}</div>
+                                <div class="ticket-file-item-size">${formatFileSize(file.size)}</div>
+                            </div>
+                            <button type="button" class="ticket-file-item-remove" onclick="window.removeTicketFile(${index})">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            window.removeTicketFile = function(index) {
+                uploadedFiles.splice(index, 1);
+                updateFileList();
+            };
+
+            function updateReview() {
+                const priorityMap = { low: 'Low', medium: 'Medium', high: 'High', critical: 'Critical' };
+                const selectedPriority = document.querySelector('input[name="priority"]:checked')?.value;
+                const phoneSelect = document.getElementById('contactPhoneSelect');
+                const selectedPhone = phoneSelect.options[phoneSelect.selectedIndex]?.text || 'None';
+                document.getElementById('reviewSubject').textContent = document.getElementById('ticketSubject').value || '-';
+                document.getElementById('reviewPriority').textContent = selectedPriority ? priorityMap[selectedPriority] : '-';
+                document.getElementById('reviewLocation').textContent = document.getElementById('ticketLocation').value || '-';
+                document.getElementById('reviewPhones').textContent = phoneSelect.value ? selectedPhone : 'None';
+                const attachmentsCount = uploadedFiles.length;
+                document.getElementById('reviewAttachments').textContent = attachmentsCount > 0 ? attachmentsCount + ' file' + (attachmentsCount > 1 ? 's' : '') + ' attached' : 'None';
+            }
+
+            // Event Listeners
+            closeBtn.addEventListener('click', window.closeCreateTicketModal);
+            cancelBtn.addEventListener('click', window.closeCreateTicketModal);
+            modal.addEventListener('click', (e) => { if (e.target === modal) window.closeCreateTicketModal(); });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && modal.classList.contains('show')) window.closeCreateTicketModal();
+            });
+
+            prevBtn.addEventListener('click', () => {
+                if (currentStep > 1) { currentStep--; updateStepDisplay(); }
+            });
+
+            nextBtn.addEventListener('click', () => {
+                if (validateCurrentStep()) { currentStep++; updateStepDisplay(); }
+            });
+
+            submitBtn.addEventListener('click', async () => {
+                if (!validateCurrentStep()) return;
+                submitBtn.classList.add('ticket-btn-loading');
+                submitBtn.disabled = true;
+
+                try {
+                    // TODO: Replace with your actual API endpoint
+                    console.log('Submitting ticket:', {
+                        subject: document.getElementById('ticketSubject').value,
+                        description: document.getElementById('ticketDescription').value,
+                        priority: document.querySelector('input[name="priority"]:checked').value,
+                        location: document.getElementById('ticketLocation').value,
+                        phone: document.getElementById('contactPhoneSelect').value,
+                        attachments: uploadedFiles.map(f => f.name)
+                    });
+
+                    // Simulate API call
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+
+                    // Show success
+                    document.getElementById('successTicketId').textContent = 'TKT-' + Date.now();
+                    document.getElementById('successContent').classList.add('show');
+                    document.getElementById('modalFooter').style.display = 'none';
+                } catch (error) {
+                    alert('Error: ' + error.message);
+                } finally {
+                    submitBtn.classList.remove('ticket-btn-loading');
+                    submitBtn.disabled = false;
+                }
+            });
+
+            // Character counters
+            document.getElementById('ticketSubject').addEventListener('input', function() {
+                const counter = document.getElementById('subjectCounter');
+                counter.textContent = this.value.length + ' / ' + MAX_SUBJECT_LENGTH;
+                counter.classList.remove('warning', 'danger');
+                if (this.value.length > MAX_SUBJECT_LENGTH * 0.9) counter.classList.add('warning');
+                if (this.value.length >= MAX_SUBJECT_LENGTH) counter.classList.add('danger');
+            });
+
+            document.getElementById('ticketDescription').addEventListener('input', function() {
+                const counter = document.getElementById('descCounter');
+                counter.textContent = this.value.length + ' / ' + MAX_DESC_LENGTH;
+                counter.classList.remove('warning', 'danger');
+                if (this.value.length > MAX_DESC_LENGTH * 0.9) counter.classList.add('warning');
+                if (this.value.length >= MAX_DESC_LENGTH) counter.classList.add('danger');
+            });
+
+            // Phone selection - clear error when phone is selected
+            document.getElementById('contactPhoneSelect').addEventListener('change', function() {
+                if (this.value) {
+                    document.getElementById('phoneError').classList.remove('show');
+                    this.classList.remove('error');
+                }
+            });
+
+            // File upload
+            const dropzone = document.getElementById('fileDropzone');
+            const fileInput = document.getElementById('fileInput');
+
+            dropzone.addEventListener('click', () => fileInput.click());
+            dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+            dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('dragover');
+                handleFiles(e.dataTransfer.files);
+            });
+            fileInput.addEventListener('change', (e) => { handleFiles(e.target.files); fileInput.value = ''; });
+
+            function handleFiles(files) {
+                for (const file of files) {
+                    if (file.size > MAX_FILE_SIZE) { alert(`File "${file.name}" is too large. Maximum size is 10MB.`); continue; }
+                    uploadedFiles.push(file);
+                }
+                updateFileList();
+            }
+
+            document.getElementById('viewTicketBtn').addEventListener('click', () => {
+                window.closeCreateTicketModal();
+            });
+
+            document.getElementById('createAnotherBtn').addEventListener('click', () => {
+                resetForm();
+            });
+        })();
+    </script>
+</body>
+</html>

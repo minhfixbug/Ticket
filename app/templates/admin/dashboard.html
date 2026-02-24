@@ -18,6 +18,9 @@
     <!-- Chart.js for dashboard charts -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
+    <!-- Socket.IO for real-time updates -->
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
     <style>
         :root {
             --bs-primary: #2563EB;
@@ -186,6 +189,193 @@
             border-radius: 6px;
         }
 
+        /* User Menu */
+        .user-menu-container {
+            position: relative;
+        }
+
+        .user-menu-trigger {
+            border: 1px solid transparent;
+            background: transparent;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.3rem 0.5rem 0.3rem 0.3rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+            color: var(--text-primary);
+        }
+
+        .user-menu-trigger:hover {
+            background: rgba(var(--bs-primary-rgb), 0.08);
+            border-color: rgba(var(--bs-primary-rgb), 0.25);
+        }
+
+        .user-menu-trigger:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(var(--bs-primary-rgb), 0.2);
+        }
+
+        .user-menu-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--bs-primary) 0%, #0284C7 100%);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.92rem;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .user-menu-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .user-menu-info {
+            text-align: left;
+            line-height: 1.15;
+        }
+
+        .user-menu-name {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+        }
+
+        .user-menu-role {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .user-menu-chevron {
+            width: 16px;
+            height: 16px;
+            color: var(--text-secondary);
+            transition: transform 0.2s ease;
+        }
+
+        .user-menu-trigger.open .user-menu-chevron {
+            transform: rotate(180deg);
+        }
+
+        .user-menu-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            min-width: 240px;
+            border-radius: 16px;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 18px 45px rgba(15, 23, 42, 0.18);
+            padding: 0.5rem;
+            display: none;
+            z-index: 1060;
+        }
+
+        .user-menu-dropdown.show {
+            display: block;
+            animation: userMenuDropdownIn 0.16s ease-out;
+        }
+
+        .user-menu-item {
+            border: none;
+            width: 100%;
+            background: transparent;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            padding: 0.6rem 0.7rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .user-menu-item:hover {
+            background: rgba(var(--bs-primary-rgb), 0.1);
+            color: var(--bs-primary);
+        }
+
+        .user-menu-item svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+
+        .user-menu-divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: 0.35rem 0;
+        }
+
+        .user-menu-toggle {
+            justify-content: space-between;
+        }
+
+        .user-menu-toggle-track {
+            width: 40px;
+            height: 22px;
+            border-radius: 999px;
+            background: #cbd5e1;
+            padding: 2px;
+            display: inline-flex;
+            align-items: center;
+            transition: background-color 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .user-menu-toggle-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease;
+        }
+
+        .user-menu-toggle-track.active {
+            background: var(--bs-primary);
+        }
+
+        .user-menu-toggle-track.active .user-menu-toggle-thumb {
+            transform: translateX(18px);
+        }
+
+        .user-menu-signout {
+            color: #dc2626;
+        }
+
+        .user-menu-signout:hover {
+            color: #b91c1c;
+            background: rgba(220, 38, 38, 0.12);
+        }
+
+        [data-theme="dark"] .user-menu-dropdown {
+            background: rgba(26, 29, 35, 0.92);
+            border-color: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+        }
+
+        [data-theme="dark"] .user-menu-divider {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        [data-theme="dark"] .user-menu-item:hover {
+            background: rgba(var(--bs-primary-rgb), 0.2);
+        }
+
         /* User Dropdown */
         .user-dropdown {
             display: flex;
@@ -212,6 +402,14 @@
             color: white;
             font-weight: 600;
             font-size: 0.875rem;
+        }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            display: block;
         }
 
         .user-info {
@@ -432,17 +630,6 @@
             color: #92400e;
         }
 
-        /* Service Type Badges */
-        .badge-software {
-            background: #dbeafe;
-            color: #1e40af;
-        }
-
-        .badge-hardware {
-            background: #fce7f3;
-            color: #9d174d;
-        }
-
         /* Priority Badges */
         .badge-priority-critical {
             background: #fee2e2;
@@ -466,38 +653,38 @@
 
         /* Status Badges */
         .badge-status-new {
-            background: #dbeafe;
-            color: #1e40af;
+            background-color: #d1e7dd;
+            color: #198754;
         }
 
         .badge-status-assigned {
-            background: #e0e7ff;
-            color: #3730a3;
+            background-color: #cfe2ff;
+            color: #0d6efd;
         }
 
         .badge-status-in_progress {
-            background: #fed7aa;
-            color: #9a3412;
+            background-color: #fff3cd;
+            color: #b4890a;
         }
 
         .badge-status-on_hold {
-            background: #fef3c7;
-            color: #92400e;
+            background-color: #ffe5d0;
+            color: #fd7e14;
         }
 
         .badge-status-pending_signoff {
-            background: #e9d5ff;
-            color: #6b21a8;
+            background-color: #e2d9f3;
+            color: #6f42c1;
         }
 
         .badge-status-closed {
-            background: #d1fae5;
-            color: #065f46;
+            background-color: #e9ecef;
+            color: #6c757d;
         }
 
         .badge-status-canceled {
-            background: #e5e7eb;
-            color: #374151;
+            background-color: #f8d7da;
+            color: #dc3545;
         }
 
         /* Action Buttons */
@@ -685,77 +872,119 @@
         }
 
         /* Notification Bell */
+        .notification-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
         .notification-bell {
             position: relative;
-            padding: 0.5rem;
-            margin-right: 0.25rem;
-            background: none;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: background-color 0.2s ease;
+            width: 44px;
+            height: 44px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--bg-card);
             color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
         }
 
         .notification-bell:hover {
-            background-color: var(--border-color);
+            color: var(--bs-primary);
+            border-color: rgba(var(--bs-primary-rgb), 0.35);
+            background: rgba(var(--bs-primary-rgb), 0.08);
+            transform: scale(1.02);
         }
 
-        .notification-bell svg {
-            width: 20px;
-            height: 20px;
+        .notification-bell:hover svg {
+            animation: bellRing 0.45s ease-in-out;
+            transform-origin: top center;
+        }
+
+        .notification-bell:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(var(--bs-primary-rgb), 0.2);
         }
 
         .notification-badge {
             position: absolute;
-            top: 4px;
-            right: 4px;
-            background-color: var(--bs-danger);
-            color: white;
-            font-size: 0.65rem;
-            font-weight: 700;
+            top: -5px;
+            right: -5px;
             min-width: 18px;
             height: 18px;
-            border-radius: 9px;
+            padding: 0 5px;
+            border-radius: 999px;
+            border: 2px solid var(--bg-card);
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: #fff;
+            font-size: 0.65rem;
+            font-weight: 700;
+            line-height: 1;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 0 4px;
+            box-shadow: 0 8px 18px rgba(220, 38, 38, 0.35);
         }
 
-        /* Notification Dropdown */
-        .notification-dropdown {
-            position: relative;
+        .notification-badge.bell-badge-pop {
+            animation: notificationBadgePop 0.22s ease-out;
         }
 
         .notification-menu {
             position: absolute;
-            top: 100%;
+            top: calc(100% + 8px);
             right: 0;
             width: 380px;
             max-width: 90vw;
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            box-shadow: 0 10px 40px var(--shadow-color);
-            margin-top: 0.5rem;
+            border-radius: 16px;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 18px 45px rgba(15, 23, 42, 0.18);
+            overflow: hidden;
             display: none;
             z-index: 1050;
-            transition: background-color 0.3s ease, border-color 0.3s ease;
         }
 
         .notification-menu.show {
             display: block;
+            animation: notificationDropdownIn 0.2s ease-out;
         }
 
         .notification-menu-header {
-            padding: 1rem 1.25rem;
-            border-bottom: 1px solid var(--border-color);
-            font-weight: 600;
-            font-size: 0.9375rem;
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.9rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .notification-menu-title {
+            font-size: 0.9375rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .notification-mark-read {
+            border: none;
+            background: none;
+            border-radius: 8px;
+            padding: 0.25rem 0.55rem;
+            color: var(--bs-primary);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .notification-mark-read:hover {
+            background: rgba(var(--bs-primary-rgb), 0.1);
+            color: var(--bs-primary-hover);
         }
 
         .notification-menu-list {
@@ -763,67 +992,240 @@
             overflow-y: auto;
         }
 
-        .notification-item {
-            padding: 0.875rem 1.25rem;
-            border-bottom: 1px solid var(--border-color);
-            cursor: pointer;
-            transition: background-color 0.15s ease;
+        .notification-menu-list::-webkit-scrollbar {
+            width: 6px;
         }
 
-        .notification-item:hover {
-            background-color: var(--bs-gray-100);
+        .notification-menu-list::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.4);
+            border-radius: 999px;
+        }
+
+        .notification-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.9rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            position: relative;
+            transition: background-color 0.2s ease;
         }
 
         .notification-item:last-child {
             border-bottom: none;
         }
 
+        .notification-item:hover {
+            background-color: rgba(var(--bs-primary-rgb), 0.06);
+        }
+
         .notification-item.unread {
-            background-color: #f0f7ff;
+            background: rgba(var(--bs-primary-rgb), 0.08);
         }
 
-        .notification-item.unread:hover {
-            background-color: #e0efff;
+        .notification-item.unread::before {
+            content: "";
+            position: absolute;
+            left: 8px;
+            top: 50%;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--bs-primary);
+            transform: translateY(-50%);
         }
 
-        .notification-title {
-            font-weight: 500;
+        .notification-item-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: rgba(100, 116, 139, 0.12);
+            color: #334155;
+        }
+
+        .notification-item-icon.ticket {
+            background: rgba(3, 105, 161, 0.14);
+            color: #0369a1;
+        }
+
+        .notification-item-icon.alert {
+            background: rgba(220, 38, 38, 0.14);
+            color: #dc2626;
+        }
+
+        .notification-item-icon.comment {
+            background: rgba(14, 165, 233, 0.14);
+            color: #0284c7;
+        }
+
+        .notification-item-icon.system {
+            background: rgba(16, 185, 129, 0.14);
+            color: #059669;
+        }
+
+        .notification-item-icon svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .notification-item-content {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .notification-item-title {
+            font-weight: 600;
             font-size: 0.875rem;
             color: var(--text-primary);
-            margin-bottom: 0.25rem;
+            margin-bottom: 0.2rem;
+            line-height: 1.35;
         }
 
-        .notification-message {
+        .notification-item-desc {
             font-size: 0.8125rem;
             color: var(--text-secondary);
-            margin-bottom: 0.375rem;
+            margin-bottom: 0.3rem;
+            line-height: 1.35;
         }
 
-        .notification-time {
+        .notification-item-time {
             font-size: 0.75rem;
             color: var(--text-muted);
         }
 
-        /* Dark theme notification text colors - better readability */
-        [data-theme="dark"] .notification-title {
-            color: #e2e8f0 !important;
+        .notification-empty {
+            padding: 1.5rem 1rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.875rem;
         }
 
-        [data-theme="dark"] .notification-message {
-            color: #cbd5e1 !important;
+        .notification-empty-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            margin: 0 auto 0.5rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(100, 116, 139, 0.12);
+            color: var(--text-muted);
         }
 
-        [data-theme="dark"] .notification-time {
-            color: #94a3b8 !important;
+        .notification-empty-icon svg {
+            width: 20px;
+            height: 20px;
         }
 
-        /* Dark theme notification item background */
+        [data-theme="dark"] .notification-menu {
+            background: rgba(26, 29, 35, 0.92);
+            border-color: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+        }
+
+        [data-theme="dark"] .notification-menu-header,
         [data-theme="dark"] .notification-item {
-            background-color: #0f284b !important;
+            border-color: rgba(255, 255, 255, 0.08);
         }
 
         [data-theme="dark"] .notification-item:hover {
-            background-color: #1a3a5c !important;
+            background: rgba(148, 163, 184, 0.12);
+        }
+
+        [data-theme="dark"] .notification-item.unread {
+            background: rgba(3, 105, 161, 0.2);
+        }
+
+        [data-theme="dark"] .notification-item-icon {
+            background: rgba(148, 163, 184, 0.14);
+        }
+
+        [data-theme="dark"] .notification-mark-read:hover {
+            background: rgba(var(--bs-primary-rgb), 0.2);
+        }
+
+        @keyframes notificationDropdownIn {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes notificationBadgePop {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.15);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes userMenuDropdownIn {
+            from {
+                opacity: 0;
+                transform: translateY(-6px) scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes bellRing {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            25% {
+                transform: rotate(12deg);
+            }
+
+            50% {
+                transform: rotate(-10deg);
+            }
+
+            75% {
+                transform: rotate(8deg);
+            }
+
+            100% {
+                transform: rotate(0deg);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .notification-menu {
+                width: calc(100vw - 24px);
+                right: -6px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .notification-bell,
+            .notification-item {
+                transition: none !important;
+            }
+
+            .notification-bell:hover svg {
+                animation: none !important;
+            }
         }
 
         /* Modal */
@@ -1341,6 +1743,158 @@
             color: var(--text-muted);
         }
 
+        .ticket-status-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .ticket-status-left {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .ticket-status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .ticket-status-dot.new {
+            background: var(--bs-primary);
+        }
+
+        .ticket-status-dot.assigned {
+            background: var(--bs-purple);
+        }
+
+        .ticket-status-dot.in_progress {
+            background: var(--bs-warning);
+        }
+
+        .ticket-status-dot.closed {
+            background: var(--bs-success);
+        }
+
+        .ticket-status-name {
+            font-size: 0.8125rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .ticket-status-count {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .ticket-status-group {
+            background: var(--bg-body);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .ticket-status-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1rem;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .ticket-status-tickets {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ticket-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.15s ease;
+        }
+
+        .ticket-item:last-child {
+            border-bottom: none;
+        }
+
+        .ticket-item:hover {
+            background: var(--bg-card);
+        }
+
+        .ticket-item-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .ticket-item-right {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .ticket-id {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--bs-primary);
+            background: rgba(37, 99, 235, 0.1);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+
+        .ticket-subject {
+            font-size: 0.8125rem;
+            color: var(--text-primary);
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .ticket-priority {
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .ticket-priority.priority-critical {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .ticket-priority.priority-high {
+            background: #fed7aa;
+            color: #9a3412;
+        }
+
+        .ticket-priority.priority-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .ticket-priority.priority-low {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .ticket-date {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
         .contact-info-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -1396,6 +1950,196 @@
             gap: 0.75rem;
         }
 
+        /* ============ Edit Modal Visuals (Prototype parity) ============ */
+        .modal-dashboard .company-logo-edit {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--bs-primary) 0%, #3b82f6 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .company-logo-small {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--bs-primary) 0%, #3b82f6 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: white;
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .company-logo-small img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .modal-dashboard .company-logo-edit img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 16px;
+        }
+
+        .btn-upload {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.375rem 0.75rem;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: var(--bs-primary);
+            background: rgba(37, 99, 235, 0.1);
+            border: 1px dashed var(--bs-primary);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-upload:hover {
+            background: var(--bs-primary);
+            color: white;
+        }
+
+        .btn-upload:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-remove-logo {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 24px;
+            height: 24px;
+            background: var(--bs-danger);
+            border: 2px solid white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: white;
+            transition: all 0.2s ease;
+            z-index: 2;
+        }
+
+        .btn-remove-logo:hover {
+            background: #DC2626;
+            transform: scale(1.1);
+        }
+
+        .user-avatar-edit {
+            position: relative;
+        }
+
+        #companyEditModal .modal-body,
+        #editCompanyModal .modal-body {
+            padding: 1.5rem;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .section-title svg {
+            color: var(--bs-primary);
+        }
+
+        .modal-dashboard .user-avatar-edit {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            margin: 0 auto;
+            border: 4px solid var(--bg-card);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+        }
+
+        #userEditModal .modal-body,
+        #editUserModalNew .modal-body {
+            padding: 1.5rem;
+        }
+
+        .category-icon-preview {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #F59E0B 0%, #EF4444 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin: 0 auto;
+            transition: all 0.3s ease;
+        }
+
+        .category-icon-preview.critical {
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+        }
+
+        .category-icon-preview.high {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+        }
+
+        .category-icon-preview.medium {
+            background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+        }
+
+        .category-icon-preview.low {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+        }
+
+        .color-option {
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .color-option input:checked+.color-swatch {
+            box-shadow: 0 0 0 3px var(--bs-primary), 0 0 0 5px rgba(37, 99, 235, 0.2);
+            transform: scale(1.1);
+        }
+
+        .color-swatch {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
         @media (max-width: 768px) {
             .dashboard-stats {
                 grid-template-columns: repeat(2, 1fr);
@@ -1449,132 +2193,110 @@
         <div class="container-fluid px-4">
             <div class="d-flex align-items-center justify-content-between w-100">
                 <!-- Logo -->
-                <a class="navbar-brand" href="/admin">
-                    <img src="{{ url_for('static', filename='images/Timpl.png') }}" alt="Timpl Logo" height="36">
+                <a class="navbar-brand d-flex align-items-center gap-2" href="/admin">
+                    <img src="{{ url_for('static', filename='images/teampl.png') }}" alt="Teampl Logo" height="36">
+                    <img src="{{ url_for('static', filename='images/Tempust.png') }}" alt="Tempust Logo" height="36">
                 </a>
 
                 <!-- Nav Links & User -->
                 <div class="d-flex align-items-center gap-3">
                     <!-- Notification Bell -->
                     <div class="notification-dropdown">
-                        <button class="notification-bell" id="notificationBell" aria-label="Notifications">
+                        <button class="notification-bell" id="notificationBell" aria-label="Notifications"
+                            aria-expanded="false" type="button">
                             <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
                                 stroke-linejoin="round">
                                 <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
                                 <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
                             </svg>
-                            <span class="notification-badge">5</span>
+                            <span class="notification-badge" id="notificationCount" style="display: none;">0</span>
                         </button>
                         <div class="notification-menu" id="notificationMenu">
                             <div class="notification-menu-header">
-                                <span>Notifications</span>
-                                <a href="#" class="text-primary" style="font-size: 0.8rem;">Mark all read</a>
+                                <span class="notification-menu-title">Notifications</span>
+                                <button class="notification-mark-read" id="markAllRead" type="button">Mark all
+                                    read</button>
                             </div>
-                            <div class="notification-menu-list">
-                                <div class="notification-item unread">
-                                    <div class="notification-title">New Organization Registered</div>
-                                    <div class="notification-message">Acme Corp has joined the platform</div>
-                                    <div class="notification-time">5 minutes ago</div>
-                                </div>
-                                <div class="notification-item unread">
-                                    <div class="notification-title">System Alert</div>
-                                    <div class="notification-message">Database backup completed successfully</div>
-                                    <div class="notification-time">1 hour ago</div>
-                                </div>
-                                <div class="notification-item">
-                                    <div class="notification-title">User Created</div>
-                                    <div class="notification-message">New technician John Smith added</div>
-                                    <div class="notification-time">2 hours ago</div>
-                                </div>
-                                <div class="notification-item">
-                                    <div class="notification-title">Category Updated</div>
-                                    <div class="notification-message">Emergency category priority changed</div>
-                                    <div class="notification-time">Yesterday</div>
-                                </div>
-                                <div class="notification-item">
-                                    <div class="notification-title">Settings Changed</div>
-                                    <div class="notification-message">Polling interval updated to 30s</div>
-                                    <div class="notification-time">Yesterday</div>
+                            <div class="notification-menu-list" id="notificationList">
+                                <div class="notification-empty">
+                                    <div class="notification-empty-icon">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="1.5">
+                                            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                                            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                                        </svg>
+                                    </div>
+                                    <div>No notifications</div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     <!-- User Menu -->
-                    <div class="dropdown">
-                        <div class="user-dropdown" data-bs-toggle="dropdown" tabindex="0" role="button"
-                            aria-haspopup="true" aria-expanded="false">
-                            <div class="user-avatar">{{ current_user.full_name[:2].upper() if current_user.full_name
-                                else 'SA' }}</div>
-                            <div class="user-info d-none d-md-block">
-                                <div class="user-name">{{ current_user.full_name }}</div>
-                                <div class="user-role">Administrator</div>
+                    <div class="user-menu-container">
+                        <button class="user-menu-trigger" id="userMenuTrigger" aria-haspopup="menu"
+                            aria-expanded="false" type="button">
+                            <div class="user-menu-avatar">
+                                {% if current_user.avatar_url %}
+                                <img src="{{ current_user.avatar_url }}" alt="Avatar">
+                                {% else %}
+                                {{ current_user.full_name[:2].upper() if current_user.full_name else 'SA' }}
+                                {% endif %}
                             </div>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round" aria-hidden="true">
+                            <div class="user-menu-info d-none d-md-block">
+                                <div class="user-menu-name">{{ current_user.full_name }}</div>
+                                <div class="user-menu-role">Administrator</div>
+                            </div>
+                            <svg class="user-menu-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="m6 9 6 6 6-6" />
                             </svg>
+                        </button>
+                        <div class="user-menu-dropdown" id="userMenuDropdown" role="menu" aria-label="User menu">
+                            <a class="user-menu-item" href="/profile" role="menuitem">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2">
+                                    <path d="M20 21a8 8 0 0 0-16 0" />
+                                    <circle cx="12" cy="7" r="4" />
+                                </svg>
+                                <span>My Profile</span>
+                            </a>
+                            <a class="user-menu-item" href="/settings" role="menuitem">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="3" />
+                                    <path
+                                        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                                </svg>
+                                <span>Settings</span>
+                            </a>
+                            <div class="user-menu-divider"></div>
+                            <button class="user-menu-item user-menu-toggle" id="userMenuThemeToggle" role="switch"
+                                aria-checked="false" type="button">
+                                <span class="d-inline-flex align-items-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2">
+                                        <path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" />
+                                    </svg>
+                                    <span id="userMenuThemeLabel">Dark Mode</span>
+                                </span>
+                                <span class="user-menu-toggle-track" id="userMenuThemeSwitch">
+                                    <span class="user-menu-toggle-thumb"></span>
+                                </span>
+                            </button>
+                            <div class="user-menu-divider"></div>
+                            <a class="user-menu-item user-menu-signout" href="{{ url_for('auth.logout') }}"
+                                role="menuitem">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                    <polyline points="16 17 21 12 16 7" />
+                                    <line x1="21" y1="12" x2="9" y2="12" />
+                                </svg>
+                                <span>Sign Out</span>
+                            </a>
                         </div>
-                        <ul class="dropdown-menu dropdown-menu-end shadow">
-                            <li><a class="dropdown-item" href="/profile">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                                        fill="none" stroke="currentColor" stroke-width="2" class="me-2">
-                                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-                                        <circle cx="12" cy="7" r="4" />
-                                    </svg>
-                                    My Profile
-                                </a></li>
-                            <li><a class="dropdown-item" href="/settings">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                                        fill="none" stroke="currentColor" stroke-width="2" class="me-2">
-                                        <path
-                                            d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
-                                        <circle cx="12" cy="12" r="3" />
-                                    </svg>
-                                    Settings
-                                </a></li>
-                            <li>
-                                <hr class="dropdown-divider">
-                            </li>
-                            <li>
-                                <button class="dropdown-item d-flex align-items-center gap-2" id="theme-toggle"
-                                    type="button">
-                                    <svg id="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                        class="me-2" style="display: none;">
-                                        <circle cx="12" cy="12" r="5" />
-                                        <line x1="12" y1="1" x2="12" y2="3" />
-                                        <line x1="12" y1="21" x2="12" y2="23" />
-                                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-                                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                                        <line x1="1" y1="12" x2="3" y2="12" />
-                                        <line x1="21" y1="12" x2="23" y2="12" />
-                                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-                                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-                                    </svg>
-                                    <svg id="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                        class="me-2">
-                                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                                    </svg>
-                                    <span id="theme-text">Dark Mode</span>
-                                </button>
-                            </li>
-                            <li>
-                                <hr class="dropdown-divider">
-                            </li>
-                            <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                                        fill="none" stroke="currentColor" stroke-width="2" class="me-2">
-                                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                                        <polyline points="16 17 21 12 16 7" />
-                                        <line x1="21" x2="9" y1="12" y2="12" />
-                                    </svg>
-                                    Sign Out
-                                </a></li>
-                        </ul>
                     </div>
 
                     <!-- Mobile Menu Toggle -->
@@ -1607,7 +2329,7 @@
                         <a class="nav-link" href="#" data-page="categories">Categories</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/manager/tickets">All Tickets</a>
+                        <a class="nav-link" href="/admin/tickets?tab=all-tickets">All Tickets</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="#" data-page="settings">Settings</a>
@@ -1633,7 +2355,9 @@
             <!-- Stats Cards -->
             <div class="row g-4 mb-4">
                 <div class="col-6 col-md-4 col-lg-2">
-                    <div class="stat-card">
+                    <!-- TODO-7: Clickable stat card for Companies navigation -->
+                    <div class="stat-card" onclick="navigateToPage('companies')" style="cursor: pointer;"
+                        title="Click to view Companies">
                         <div class="stat-icon primary">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -1650,7 +2374,9 @@
                     </div>
                 </div>
                 <div class="col-6 col-md-4 col-lg-2">
-                    <div class="stat-card">
+                    <!-- TODO-7: Clickable stat card for Users navigation -->
+                    <div class="stat-card" onclick="navigateToPage('users')" style="cursor: pointer;"
+                        title="Click to view Users">
                         <div class="stat-icon success">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -1667,7 +2393,9 @@
                     </div>
                 </div>
                 <div class="col-6 col-md-4 col-lg-2">
-                    <div class="stat-card">
+                    <!-- TODO-7: Clickable stat card for All Tickets navigation -->
+                    <div class="stat-card" onclick="window.location.href='/admin/tickets?tab=all-tickets'"
+                        style="cursor: pointer;" title="Click to view All Tickets">
                         <div class="stat-icon warning">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -1682,7 +2410,9 @@
                     </div>
                 </div>
                 <div class="col-6 col-md-4 col-lg-2">
-                    <div class="stat-card">
+                    <!-- TODO-7: Clickable stat card for Tickets Today navigation with date filter -->
+                    <div class="stat-card" onclick="navigateToTodaysTickets()" style="cursor: pointer;"
+                        title="Click to view Today's Tickets">
                         <div class="stat-icon info">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -1699,7 +2429,9 @@
                     </div>
                 </div>
                 <div class="col-6 col-md-4 col-lg-2">
-                    <div class="stat-card">
+                    <div class="stat-card"
+                        onclick="window.location.href='/admin/tickets?tab=all-tickets&priority=critical'"
+                        style="cursor: pointer;" title="Click to view Critical tickets">
                         <div class="stat-icon danger">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -1716,7 +2448,8 @@
                     </div>
                 </div>
                 <div class="col-6 col-md-4 col-lg-2">
-                    <div class="stat-card">
+                    <div class="stat-card" onclick="window.location.href='/admin/tickets?tab=all-tickets&status=closed'"
+                        style="cursor: pointer;" title="Click to view closed tickets">
                         <div class="stat-icon purple">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -1738,11 +2471,11 @@
                     <div class="card" style="height: 300.59px;">
                         <div class="card-header d-flex justify-content-between align-items-center">
                             <span>Tickets by Status</span>
-                            <select class="filter-select"
+                            <select class="filter-select" id="statusChartRangeFilter"
                                 style="padding: 0.25rem 2rem 0.25rem 0.5rem; font-size: 0.8rem;">
-                                <option>Last 7 days</option>
-                                <option>Last 30 days</option>
-                                <option>Last 90 days</option>
+                                <option value="7" selected>Last 7 days</option>
+                                <option value="30">Last 30 days</option>
+                                <option value="90">Last 90 days</option>
                             </select>
                         </div>
                         <div class="card-body" style="height: calc(100% - 57px);">
@@ -1760,18 +2493,19 @@
                 </div>
             </div>
 
-            <!-- Recent Audit Activity -->
+            <!-- Recent Activity (Ticket Activities Only) -->
             <div class="row">
                 <div class="col-12">
                     <div class="card">
                         <div class="card-header d-flex justify-content-between align-items-center">
-                            <span>Recent Audit Activity</span>
-                            <a href="#" data-page="audit" class="text-primary" style="font-size: 0.875rem;">View All</a>
+                            <span>Recent Activity</span>
+                            <a href="#" data-page="audit" class="text-primary" style="font-size: 0.875rem;">View All
+                                Audit Logs</a>
                         </div>
                         <div class="card-body">
-                            <div class="audit-timeline" id="auditTimeline">
-                                <!-- Populated by loadAuditLogs() -->
-                                <div class="p-3 text-center text-muted">Loading audit activity...</div>
+                            <div class="audit-timeline" id="recentActivityTimeline">
+                                <!-- Populated by loadRecentActivity() -->
+                                <div class="p-3 text-center text-muted">Loading recent activity...</div>
                             </div>
                         </div>
                     </div>
@@ -1786,14 +2520,23 @@
                     <h1 class="page-title">Companies</h1>
                     <p class="page-subtitle">Manage all companies on the platform</p>
                 </div>
-                <button class="btn-primary" onclick="showCreateOrgModal()">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" class="me-1">
-                        <line x1="12" y1="5" x2="12" y2="19" />
-                        <line x1="5" y1="12" x2="19" y2="12" />
-                    </svg>
-                    New Organization
-                </button>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-secondary btn-sm" onclick="navigateToPage('dashboard')">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" class="me-1">
+                            <path d="m15 18-6-6 6-6" />
+                        </svg>
+                        Back to Dashboard
+                    </button>
+                    <button class="btn-primary" onclick="showCreateOrgModal()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" class="me-1">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                        New Organization
+                    </button>
+                </div>
             </div>
 
             <!-- Filter Bar -->
@@ -1803,7 +2546,7 @@
                     <select class="filter-select" id="orgStatusFilter">
                         <option value="">All</option>
                         <option value="active">Active</option>
-                        <option value="suspended">Suspended</option>
+                        <option value="inactive">Inactive</option>
                     </select>
                 </div>
                 <div class="search-box">
@@ -1824,7 +2567,6 @@
                             <tr>
                                 <th>ID</th>
                                 <th>Name</th>
-                                <th>Service Type</th>
                                 <th>Contact</th>
                                 <th>Users</th>
                                 <th>Tickets</th>
@@ -1837,7 +2579,6 @@
                             <tr>
                                 <td>#1</td>
                                 <td><strong>Acme Corporation</strong></td>
-                                <td><span class="badge badge-software">Software</span></td>
                                 <td>contact@acme.com</td>
                                 <td>12</td>
                                 <td>45</td>
@@ -1868,7 +2609,6 @@
                             <tr>
                                 <td>#2</td>
                                 <td><strong>Tech Solutions Inc</strong></td>
-                                <td><span class="badge badge-hardware">Hardware</span></td>
                                 <td>info@techsol.com</td>
                                 <td>8</td>
                                 <td>32</td>
@@ -1899,7 +2639,6 @@
                             <tr>
                                 <td>#3</td>
                                 <td><strong>Global Services Ltd</strong></td>
-                                <td><span class="badge badge-software">Software</span></td>
                                 <td>admin@globalsvc.com</td>
                                 <td>15</td>
                                 <td>67</td>
@@ -1940,14 +2679,23 @@
                     <h1 class="page-title">Users</h1>
                     <p class="page-subtitle">Manage all users across companies</p>
                 </div>
-                <button class="btn-primary" onclick="showCreateUserModal()">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" class="me-1">
-                        <line x1="12" y1="5" x2="12" y2="19" />
-                        <line x1="5" y1="12" x2="19" y2="12" />
-                    </svg>
-                    New User
-                </button>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-secondary btn-sm" onclick="navigateToPage('dashboard')">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" class="me-1">
+                            <path d="m15 18-6-6 6-6" />
+                        </svg>
+                        Back to Dashboard
+                    </button>
+                    <button class="btn-primary" onclick="showCreateUserModal()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" class="me-1">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                        New User
+                    </button>
+                </div>
             </div>
 
             <!-- Filter Bar -->
@@ -2021,12 +2769,6 @@
                                 <td><span class="badge badge-active">Active</span></td>
                                 <td>Jan 15, 2026</td>
                                 <td>
-                                    <button class="btn-action btn-view" title="View"><svg
-                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
-                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                                            <circle cx="12" cy="12" r="3" />
-                                        </svg></button>
                                     <button class="btn-action btn-edit" title="Edit"><svg
                                             xmlns="http://www.w3.org/2000/svg" width="14" height="14"
                                             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -2057,12 +2799,6 @@
                                 <td><span class="badge badge-active">Active</span></td>
                                 <td>Jan 12, 2026</td>
                                 <td>
-                                    <button class="btn-action btn-view" title="View"><svg
-                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
-                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                                            <circle cx="12" cy="12" r="3" />
-                                        </svg></button>
                                     <button class="btn-action btn-edit" title="Edit"><svg
                                             xmlns="http://www.w3.org/2000/svg" width="14" height="14"
                                             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -2093,12 +2829,6 @@
                                 <td><span class="badge badge-active">Active</span></td>
                                 <td>Jan 1, 2026</td>
                                 <td>
-                                    <button class="btn-action btn-view" title="View"><svg
-                                            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
-                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                                            <circle cx="12" cy="12" r="3" />
-                                        </svg></button>
                                     <button class="btn-action btn-edit" title="Edit"><svg
                                             xmlns="http://www.w3.org/2000/svg" width="14" height="14"
                                             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -2128,14 +2858,52 @@
                     <h1 class="page-title">Categories</h1>
                     <p class="page-subtitle">Manage ticket categories and default priorities</p>
                 </div>
-                <button class="btn-primary" onclick="showCreateCategoryModal()">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" class="me-1">
-                        <line x1="12" y1="5" x2="12" y2="19" />
-                        <line x1="5" y1="12" x2="19" y2="12" />
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-secondary btn-sm" onclick="navigateToPage('dashboard')">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" class="me-1">
+                            <path d="m15 18-6-6 6-6" />
+                        </svg>
+                        Back to Dashboard
+                    </button>
+                    <button class="btn-primary" onclick="showCreateCategoryModal()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" class="me-1">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                        New Category
+                    </button>
+                </div>
+            </div>
+
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <label class="filter-label">Status:</label>
+                    <select class="filter-select" id="categoryStatusFilter">
+                        <option value="">All</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Priority:</label>
+                    <select class="filter-select" id="categoryPriorityFilter">
+                        <option value="">All</option>
+                        <option value="critical">Critical</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+                <div class="search-box">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.35-4.35" />
                     </svg>
-                    New Category
-                </button>
+                    <input type="text" placeholder="Search categories..." id="categorySearch">
+                </div>
             </div>
 
             <!-- Categories Table -->
@@ -2152,7 +2920,7 @@
                                 <th>Actions</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="categoriesTableBody">
                             <tr>
                                 <td>1</td>
                                 <td><strong>Emergency</strong></td>
@@ -2393,15 +3161,32 @@
                     <label class="filter-label">Action:</label>
                     <select class="filter-select" id="auditActionFilter">
                         <option value="">All Actions</option>
-                        <option value="user.created">User Created</option>
-                        <option value="user.updated">User Updated</option>
-                        <option value="user.deleted">User Deleted</option>
-                        <option value="org.created">Organization Created</option>
-                        <option value="org.updated">Organization Updated</option>
-                        <option value="org.suspended">Organization Suspended</option>
-                        <option value="category.created">Category Created</option>
-                        <option value="category.updated">Category Updated</option>
-                        <option value="settings.updated">Settings Modified</option>
+                        <optgroup label="Tickets">
+                            <option value="ticket.created">Ticket Created</option>
+                            <option value="ticket.claimed">Ticket Claimed</option>
+                            <option value="ticket.status_changed">Status Changed</option>
+                            <option value="ticket.priority_changed">Priority Changed</option>
+                            <option value="ticket.assigned">Ticket Assigned</option>
+                            <option value="ticket.closed">Ticket Closed</option>
+                            <option value="ticket.canceled">Ticket Canceled</option>
+                        </optgroup>
+                        <optgroup label="Users">
+                            <option value="user.registered">User Registered</option>
+                            <option value="user.created">User Created</option>
+                            <option value="user.updated">User Updated</option>
+                            <option value="user.deleted">User Deleted</option>
+                            <option value="user.deactivated">User Deactivated</option>
+                        </optgroup>
+                        <optgroup label="Companies">
+                            <option value="company.created">Company Created</option>
+                            <option value="company.updated">Company Updated</option>
+                            <option value="company.suspended">Company Suspended</option>
+                        </optgroup>
+                        <optgroup label="System">
+                            <option value="category.created">Category Created</option>
+                            <option value="category.updated">Category Updated</option>
+                            <option value="settings.updated">Settings Modified</option>
+                        </optgroup>
                     </select>
                 </div>
                 <div class="filter-group">
@@ -2410,7 +3195,7 @@
                         <option value="">All Time</option>
                         <option value="today">Today</option>
                         <option value="week">Last 7 Days</option>
-                        <option value="month" selected>Last 30 Days</option>
+                        <option value="month">Last 30 Days</option>
                         <option value="quarter">Last 90 Days</option>
                     </select>
                 </div>
@@ -2427,7 +3212,7 @@
             <!-- Audit Timeline -->
             <div class="card">
                 <div class="card-body">
-                    <div class="audit-timeline" id="auditTimeline">
+                    <div class="audit-timeline" id="auditLogTimeline">
                         <!-- BUG-014 FIX: Dynamically loaded from API -->
                         <div class="text-center py-4">
                             <div class="spinner-border text-primary" role="status">
@@ -2440,7 +3225,8 @@
 
             <!-- Load More -->
             <div class="text-center mt-4">
-                <button class="btn-secondary" onclick="loadMoreAuditLogs()">Load More</button>
+                <button class="btn-secondary" id="auditLoadMoreBtn" style="display: none;"
+                    onclick="loadMoreAuditLogs()">Load More</button>
             </div>
 
             <!-- Powered By Footer -->
@@ -2466,14 +3252,6 @@
                         <input type="text" class="form-control" name="name" required placeholder="Acme Corporation">
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Service Type *</label>
-                        <select class="form-select" name="service_type" required>
-                            <option value="">Select Service Type</option>
-                            <option value="software">Software Service</option>
-                            <option value="hardware">Hardware Service</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
                         <label class="form-label">Address</label>
                         <textarea class="form-control" name="address" rows="2"
                             placeholder="123 Business St, City, State, ZIP"></textarea>
@@ -2488,6 +3266,79 @@
             <div class="modal-footer">
                 <button class="btn-secondary" onclick="closeModal('createOrgModal')">Cancel</button>
                 <button class="btn-primary" onclick="createOrganization()">Create Company</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Company Modal -->
+    <div class="modal" id="editCompanyModal">
+        <div class="modal-content modal-dashboard">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Company</h5>
+                <button class="modal-close" onclick="closeModal('editCompanyModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="editCompanyForm">
+                    <input type="hidden" id="editCompanyId">
+                    <div class="text-center mb-4">
+                        <div class="company-logo-edit" id="editCompanyLogoPreview">
+                            <img id="editCompanyLogoImage" src="" alt="Company logo"
+                                style="display: none; width: 100%; height: 100%; object-fit: cover;">
+                            <span id="editCompanyLogoInitials">AC</span>
+                            <button type="button" class="btn-remove-logo d-none" id="removeCompanyLogoBtn"
+                                onclick="removeCompanyLogo()" title="Remove logo">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="18" y1="6" x2="6" y2="18" />
+                                    <line x1="6" y1="6" x2="18" y2="18" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="mt-2">
+                            <label for="editCompanyLogoUpload" class="btn-upload">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                    <polyline points="17 8 12 4 7 8" />
+                                    <line x1="12" y1="4" x2="12" y2="16" />
+                                </svg>
+                                Upload Logo
+                            </label>
+                            <input type="file" id="editCompanyLogoUpload" accept="image/*" class="d-none"
+                                onchange="handleCompanyLogoUpload(event)">
+                        </div>
+                        <small class="text-muted">PNG, JPG up to 2MB</small>
+                    </div>
+                    <h6 class="section-title mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <rect width="18" height="18" x="3" y="4" rx="2" />
+                            <path d="M16 2v4" />
+                            <path d="M8 2v4" />
+                            <path d="M3 10h18" />
+                        </svg>
+                        Company Information
+                    </h6>
+                    <div class="mb-3">
+                        <label class="form-label">Company Name *</label>
+                        <input type="text" class="form-control" id="editCompanyName" required
+                            placeholder="Acme Corporation">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Address</label>
+                        <textarea class="form-control" id="editCompanyAddress" rows="2"
+                            placeholder="123 Business St, City, State, ZIP"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Contact Info</label>
+                        <input type="text" class="form-control" id="editCompanyContact"
+                            placeholder="Phone: +1-234-567-8900">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('editCompanyModal')">Cancel</button>
+                <button class="btn-primary" onclick="saveCompanyChanges()">Save Changes</button>
             </div>
         </div>
     </div>
@@ -2517,12 +3368,9 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Company *</label>
-                        <select class="form-select" name="company_id" required>
-                            <option value="">Select Company</option>
-                            <option value="1">Acme Corporation</option>
-                            <option value="2">Tech Solutions Inc</option>
-                            <option value="3">Global Services Ltd</option>
-                        </select>
+                        <input type="text" class="form-control" name="company_name_input" id="createUserCompanyInput"
+                            list="companyNameSuggestions" required placeholder="Type company name">
+                        <datalist id="companyNameSuggestions"></datalist>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Role *</label>
@@ -2589,6 +3437,199 @@
         </div>
     </div>
 
+    <!-- Edit User Modal -->
+    <div class="modal" id="editUserModalNew">
+        <div class="modal-content modal-dashboard">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit User</h5>
+                <button class="modal-close" onclick="closeModal('editUserModalNew')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="editUserForm">
+                    <input type="hidden" id="editUserId">
+                    <div class="text-center mb-4">
+                        <div class="user-avatar-edit" id="editUserAvatarPreview">
+                            <img id="editUserAvatarImage" src="" alt="User avatar"
+                                style="display: none; width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                            <span id="editUserAvatarInitials">JD</span>
+                            <button type="button" class="btn-remove-logo d-none" id="removeUserAvatarBtn"
+                                onclick="removeUserAvatar()" title="Remove avatar">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="18" y1="6" x2="6" y2="18" />
+                                    <line x1="6" y1="6" x2="18" y2="18" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="mt-2">
+                            <label for="editUserAvatarUpload" class="btn-upload">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                    <polyline points="17 8 12 4 7 8" />
+                                    <line x1="12" y1="4" x2="12" y2="16" />
+                                </svg>
+                                Upload Avatar
+                            </label>
+                            <input type="file" id="editUserAvatarUpload" accept="image/*" class="d-none"
+                                onchange="handleUserAvatarUpload(event)">
+                        </div>
+                        <small class="text-muted">PNG, JPG up to 2MB</small>
+                    </div>
+                    <h6 class="section-title mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M12 8v8" />
+                            <path d="M8 12h8" />
+                        </svg>
+                        User Information
+                    </h6>
+                    <div class="mb-3">
+                        <label class="form-label">Full Name *</label>
+                        <input type="text" class="form-control" id="editUserFullName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="editUserEmail" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Company *</label>
+                        <input type="text" class="form-control" id="editUserCompanyName" list="companyNameSuggestions"
+                            placeholder="Type company name">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Role *</label>
+                        <select class="form-select" id="editUserRole" required>
+                            <option value="customer">Customer</option>
+                            <option value="technician">Technician</option>
+                            <option value="service_manager">Service Manager</option>
+                            <option value="system_admin">System Admin</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+                        <input type="tel" class="form-control" id="editUserPhone">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">New Password (optional)</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="editUserPassword"
+                                placeholder="Leave blank to keep current password">
+                            <button class="btn btn-outline-secondary" type="button" id="togglePasswordBtn"
+                                onclick="toggleEditUserPassword()">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" id="editUserStatus">
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('editUserModalNew')">Cancel</button>
+                <button class="btn-primary" onclick="saveUserChanges()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Category Modal -->
+    <div class="modal" id="editCategoryModalNew">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Category</h5>
+                <button class="modal-close" onclick="closeModal('editCategoryModalNew')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="editCategoryForm">
+                    <input type="hidden" id="editCategoryId">
+                    <div class="text-center mb-4">
+                        <div class="category-icon-preview medium" id="editCategoryIconPreview">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+                                <polyline points="14 2 14 8 20 8" />
+                            </svg>
+                        </div>
+                        <small class="text-muted">Category icon updates based on priority</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Category Name *</label>
+                        <input type="text" class="form-control" id="editCategoryName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" id="editCategoryDescription" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Default Priority *</label>
+                        <select class="form-select" id="editCategoryPriority" required
+                            onchange="updateCategoryIconPreview(this.value)">
+                            <option value="critical">Critical</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Sort Order</label>
+                        <input type="number" class="form-control" id="editCategorySortOrder" min="0" value="0">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" id="editCategoryStatus">
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Badge Color</label>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <label class="color-option">
+                                <input type="radio" name="editCategoryBadgeColor" value="primary" class="d-none">
+                                <span class="color-swatch bg-primary"></span>
+                            </label>
+                            <label class="color-option">
+                                <input type="radio" name="editCategoryBadgeColor" value="success" class="d-none">
+                                <span class="color-swatch bg-success"></span>
+                            </label>
+                            <label class="color-option">
+                                <input type="radio" name="editCategoryBadgeColor" value="info" class="d-none">
+                                <span class="color-swatch bg-info"></span>
+                            </label>
+                            <label class="color-option">
+                                <input type="radio" name="editCategoryBadgeColor" value="warning" class="d-none">
+                                <span class="color-swatch bg-warning"></span>
+                            </label>
+                            <label class="color-option">
+                                <input type="radio" name="editCategoryBadgeColor" value="danger" class="d-none">
+                                <span class="color-swatch bg-danger"></span>
+                            </label>
+                            <label class="color-option">
+                                <input type="radio" name="editCategoryBadgeColor" value="secondary" class="d-none">
+                                <span class="color-swatch bg-secondary"></span>
+                            </label>
+                        </div>
+                        <small class="text-muted">Used for category badge in ticket list</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('editCategoryModalNew')">Cancel</button>
+                <button class="btn-primary" onclick="saveCategoryChanges()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Company Dashboard Modal -->
     <div class="modal" id="companyDashboardModal">
         <div class="modal-content modal-dashboard">
@@ -2599,14 +3640,6 @@
                     <div class="company-name-section">
                         <h2 id="companyNameTitle">Acme Corporation</h2>
                         <div class="company-meta">
-                            <span class="company-meta-item">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
-                                    fill="none" stroke="currentColor" stroke-width="2">
-                                    <rect width="20" height="14" x="2" y="5" rx="2" />
-                                    <line x1="2" x2="22" y1="10" y2="10" />
-                                </svg>
-                                <span id="companyServiceType">Software</span>
-                            </span>
                             <span class="company-meta-item">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
                                     fill="none" stroke="currentColor" stroke-width="2">
@@ -2815,86 +3848,20 @@
                         </div>
                     </div>
 
-                    <!-- Recent Activity -->
+                    <!-- Ticket Status List -->
                     <div class="dashboard-section" style="margin-bottom: 0;">
                         <div class="dashboard-section-header">
                             <h3 class="dashboard-section-title">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
                                     fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M12 20h9" />
-                                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+                                    <polyline points="14 2 14 8 20 8" />
                                 </svg>
-                                Recent Activity
+                                Ticket Status Overview
                             </h3>
                         </div>
-                        <div class="activity-timeline" id="companyActivityTimeline">
-                            <div class="activity-item">
-                                <div class="activity-icon ticket">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                                        fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M15 5v2" />
-                                        <path d="M15 11v2" />
-                                        <path d="M15 17v2" />
-                                        <path
-                                            d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" />
-                                    </svg>
-                                </div>
-                                <div class="activity-content">
-                                    <div class="activity-text"><strong>John Doe</strong> created ticket
-                                        <strong>#TKT-0045</strong>
-                                    </div>
-                                    <div class="activity-time">2 hours ago</div>
-                                </div>
-                            </div>
-                            <div class="activity-item">
-                                <div class="activity-icon status">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                                        fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                                        <polyline points="22 4 12 14.01 9 11.01" />
-                                    </svg>
-                                </div>
-                                <div class="activity-content">
-                                    <div class="activity-text">Ticket <strong>#TKT-0043</strong> marked as
-                                        <strong>Resolved</strong>
-                                    </div>
-                                    <div class="activity-time">5 hours ago</div>
-                                </div>
-                            </div>
-                            <div class="activity-item">
-                                <div class="activity-icon user">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                                        fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                                        <circle cx="9" cy="7" r="4" />
-                                        <line x1="19" x2="19" y1="8" y2="14" />
-                                        <line x1="22" x2="16" y1="11" y2="11" />
-                                    </svg>
-                                </div>
-                                <div class="activity-content">
-                                    <div class="activity-text"><strong>Jane Smith</strong> was added to the company
-                                    </div>
-                                    <div class="activity-time">Yesterday</div>
-                                </div>
-                            </div>
-                            <div class="activity-item">
-                                <div class="activity-icon ticket">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                                        fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M15 5v2" />
-                                        <path d="M15 11v2" />
-                                        <path d="M15 17v2" />
-                                        <path
-                                            d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" />
-                                    </svg>
-                                </div>
-                                <div class="activity-content">
-                                    <div class="activity-text"><strong>Mike Tech</strong> assigned to ticket
-                                        <strong>#TKT-0042</strong>
-                                    </div>
-                                    <div class="activity-time">2 days ago</div>
-                                </div>
-                            </div>
+                        <div class="ticket-status-grid" id="companyTicketStatusList">
+                            <!-- Status items populated by JS -->
                         </div>
                     </div>
                 </div>
@@ -2902,24 +3869,6 @@
 
             <!-- Modal Footer -->
             <div class="modal-dashboard-footer">
-                <div class="footer-actions">
-                    <button class="btn-action btn-edit" onclick="editCompany()">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2">
-                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                        </svg>
-                        Edit Company
-                    </button>
-                    <button class="btn-action btn-suspend" id="btnToggleStatus" onclick="toggleCompanyStatus()">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="10" />
-                            <line x1="10" x2="14" y1="15" y2="15" />
-                        </svg>
-                        Suspend
-                    </button>
-                </div>
                 <button class="btn-secondary" onclick="closeModal('companyDashboardModal')">Close</button>
             </div>
         </div>
@@ -2943,15 +3892,81 @@
             loadCompanies();
             loadUsers();
             loadCategories();
-            loadAuditLogs();
+            loadRecentActivity();  // Dashboard: ticket activities only
             loadNotifications();
+            loadCompanyNameSuggestions();
             initWebSocket();
+
+            const userSearchInput = document.getElementById('userSearch');
+            if (userSearchInput) {
+                userSearchInput.addEventListener('input', debounce(() => loadUsers(), 300));
+            }
+            ['userOrgFilter', 'userRoleFilter', 'userStatusFilter'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('change', () => loadUsers());
+            });
+            const categorySearchInput = document.getElementById('categorySearch');
+            if (categorySearchInput) {
+                categorySearchInput.addEventListener('input', debounce(() => loadCategories(), 300));
+            }
+            ['categoryStatusFilter', 'categoryPriorityFilter'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('change', () => loadCategories());
+            });
+            const statusChartRangeFilter = document.getElementById('statusChartRangeFilter');
+            if (statusChartRangeFilter) {
+                statusChartRangeFilter.addEventListener('change', () => loadStats());
+            }
+            const companySearchInput = document.getElementById('orgSearch');
+            if (companySearchInput) {
+                companySearchInput.addEventListener('input', debounce(() => loadCompanies(), 300));
+            }
+            const companyStatusFilter = document.getElementById('orgStatusFilter');
+            if (companyStatusFilter) {
+                companyStatusFilter.addEventListener('change', () => loadCompanies());
+            }
+
+            const editCompanyNameInput = document.getElementById('editCompanyName');
+            if (editCompanyNameInput) {
+                editCompanyNameInput.addEventListener('input', function () {
+                    const logoImage = document.getElementById('editCompanyLogoImage');
+                    const logoInitials = document.getElementById('editCompanyLogoInitials');
+                    if (logoImage && logoInitials && logoImage.style.display === 'none') {
+                        logoInitials.textContent = getInitials(this.value || 'Company');
+                    }
+                });
+            }
+
+            const editUserFullNameInput = document.getElementById('editUserFullName');
+            if (editUserFullNameInput) {
+                editUserFullNameInput.addEventListener('input', function () {
+                    const avatarImage = document.getElementById('editUserAvatarImage');
+                    const avatarInitials = document.getElementById('editUserAvatarInitials');
+                    if (avatarImage && avatarInitials && avatarImage.style.display === 'none') {
+                        avatarInitials.textContent = getInitials(this.value || 'User');
+                    }
+                });
+            }
+
+            const editCategoryPriorityInput = document.getElementById('editCategoryPriority');
+            if (editCategoryPriorityInput) {
+                updateCategoryIconPreview(editCategoryPriorityInput.value || 'medium');
+            }
         });
 
         // ============ LOAD DASHBOARD STATS ============
         async function loadStats() {
             try {
-                const response = await fetch('/api/admin/stats');
+                const params = new URLSearchParams();
+                const rangeDays = parseInt(document.getElementById('statusChartRangeFilter')?.value || '7', 10);
+                if (!Number.isNaN(rangeDays) && rangeDays > 0) {
+                    const now = new Date();
+                    const from = new Date(now.getTime() - rangeDays * 24 * 60 * 60 * 1000);
+                    params.set('date_from', from.toISOString().split('T')[0]);
+                    params.set('date_to', now.toISOString().split('T')[0]);
+                }
+                const statsUrl = params.toString() ? `/api/admin/stats?${params.toString()}` : '/api/admin/stats';
+                const response = await fetch(statsUrl);
                 if (!response.ok) throw new Error('Failed to load stats');
                 const data = await response.json();
 
@@ -2960,21 +3975,22 @@
                 if (statCards.length >= 6) {
                     // Total Companies
                     statCards[0].querySelector('.stat-value').textContent = data.companies?.total || 0;
-                    // Active Users
+                    // Total Users
                     statCards[1].querySelector('.stat-value').textContent = data.users?.total || 0;
-                    // Total Tickets
-                    statCards[2].querySelector('.stat-value').textContent = data.tickets?.total || 0;
                     // Active Tickets
-                    statCards[3].querySelector('.stat-value').textContent = data.tickets?.active || 0;
+                    statCards[2].querySelector('.stat-value').textContent = data.tickets?.active || 0;
+                    // Tickets Today
+                    statCards[3].querySelector('.stat-value').textContent = data.tickets?.today || 0;
                     // Critical Tickets
-                    statCards[4].querySelector('.stat-value').textContent = data.by_priority?.critical || 0;
+                    statCards[4].querySelector('.stat-value').textContent =
+                        data.tickets?.by_priority_active?.critical || data.by_priority?.critical || 0;
                     // Total Closed
                     statCards[5].querySelector('.stat-value').textContent = data.tickets?.closed || 0;
                 }
 
                 // Update charts with real data
                 updateStatusChart(data.by_status || {});
-                updatePriorityChart(data.by_priority || {});
+                updatePriorityChart(data.tickets?.by_priority_active || data.by_priority || {});
 
             } catch (error) {
                 console.error('Error loading stats:', error);
@@ -3058,22 +4074,111 @@
             });
         }
 
-        // ============ LOAD AUDIT LOGS (BUG-014 FIX) ============
-        async function loadAuditLogs() {
+        // ============ LOAD RECENT ACTIVITY (Dashboard - Ticket Activities Only) ============
+        async function loadRecentActivity() {
             try {
-                const response = await fetch('/api/admin/audit-logs?limit=20');
-                if (!response.ok) throw new Error('Failed to load audit logs');
+                // Only load ticket-related activities for dashboard
+                const response = await fetch('/api/admin/audit-logs?limit=10&target_type=ticket');
+                if (!response.ok) throw new Error('Failed to load recent activity');
                 const result = await response.json();
 
-                const timeline = document.getElementById('auditTimeline');
+                const timeline = document.getElementById('recentActivityTimeline');
                 if (!timeline) return;
 
                 if (!result.data || result.data.length === 0) {
-                    timeline.innerHTML = '<div class="text-center text-muted py-4">No audit logs found</div>';
+                    timeline.innerHTML = '<div class="p-3 text-center text-muted">No recent activity</div>';
                     return;
                 }
 
                 timeline.innerHTML = result.data.map(log => {
+                    const actorLabel = log.actor_company_name
+                        ? `${log.actor_name || 'System'} (${log.actor_company_name})`
+                        : (log.actor_name || 'System');
+                    return `
+                        <div class="audit-item">
+                            <div class="audit-time">${formatTimeAgo(log.created_at)}</div>
+                            <div class="audit-action">${formatAuditAction(log.action)}</div>
+                            <div class="audit-details">${escapeHtml(actorLabel)} ${formatAuditDetails(log)}</div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Error loading recent activity:', error);
+                const timeline = document.getElementById('recentActivityTimeline');
+                if (timeline) {
+                    timeline.innerHTML = '<div class="p-3 text-center text-danger">Failed to load activity</div>';
+                }
+            }
+        }
+
+        // ============ LOAD AUDIT LOGS (Audit Log Page - All Logs with Filters) ============
+        let auditCurrentPage = 1;
+        let auditHasMore = false;
+        const auditPageSize = 50;
+
+        function updateAuditLoadMoreButton() {
+            const btn = document.getElementById('auditLoadMoreBtn');
+            if (!btn) return;
+            btn.style.display = auditHasMore ? 'inline-flex' : 'none';
+            btn.disabled = !auditHasMore;
+        }
+
+        async function loadAuditLogs(page = 1, append = false) {
+            try {
+                // Get filter values
+                const actionFilter = document.getElementById('auditActionFilter')?.value || '';
+                const dateFilter = document.getElementById('auditDateFilter')?.value || '';
+                const searchQuery = document.getElementById('auditSearch')?.value?.trim() || '';
+
+                // Build query params
+                let queryParams = `limit=${auditPageSize}&page=${page}`;
+
+                if (actionFilter) {
+                    queryParams += `&action=${encodeURIComponent(actionFilter)}`;
+                }
+
+                if (dateFilter) {
+                    const now = new Date();
+                    let dateFrom = '';
+                    if (dateFilter === 'today') {
+                        dateFrom = now.toISOString().split('T')[0];
+                    } else if (dateFilter === 'week') {
+                        const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                        dateFrom = weekAgo.toISOString().split('T')[0];
+                    } else if (dateFilter === 'month') {
+                        const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+                        dateFrom = monthAgo.toISOString().split('T')[0];
+                    }
+                    if (dateFrom) {
+                        queryParams += `&date_from=${dateFrom}`;
+                    }
+                }
+
+                const response = await fetch(`/api/admin/audit-logs?${queryParams}`);
+                if (!response.ok) throw new Error('Failed to load audit logs');
+                const result = await response.json();
+
+                const timeline = document.getElementById('auditLogTimeline');
+                if (!timeline) return;
+
+                // Filter by search query (client-side for note/actor_name)
+                let filteredData = result.data || [];
+                if (searchQuery) {
+                    const query = searchQuery.toLowerCase();
+                    filteredData = filteredData.filter(log =>
+                        (log.note && log.note.toLowerCase().includes(query)) ||
+                        (log.actor_name && log.actor_name.toLowerCase().includes(query)) ||
+                        (log.actor_company_name && log.actor_company_name.toLowerCase().includes(query)) ||
+                        (log.action && log.action.toLowerCase().includes(query)) ||
+                        (log.target_type && log.target_type.toLowerCase().includes(query))
+                    );
+                }
+
+                if (filteredData.length === 0 && !append) {
+                    timeline.innerHTML = '<div class="text-center text-muted py-4">No audit logs found</div>';
+                }
+
+                const renderedItems = filteredData.map(log => {
                     const date = new Date(log.created_at);
                     const timeStr = date.toLocaleDateString('en-US', {
                         month: 'short', day: 'numeric', year: 'numeric',
@@ -3096,31 +4201,107 @@
                         details = log.note + (details ? '<br>' + details : '');
                     }
 
+                    // BUG-023 FIX: Use formatted ticket ID if available
+                    let targetDisplay = '';
+                    if (log.target_type) {
+                        const displayId = log.target_display_id || `#${log.target_id}`;
+                        targetDisplay = `on ${escapeHtml(log.target_type)} ${escapeHtml(displayId)}`;
+                    }
+
+                    const actorLabel = log.actor_company_name
+                        ? `${log.actor_name || 'System'} (${log.actor_company_name})`
+                        : (log.actor_name || 'System');
+
                     return `
                         <div class="audit-item">
                             <div class="audit-time">${escapeHtml(timeStr)}</div>
                             <div class="audit-action">${escapeHtml(actionLabel)}</div>
                             <div class="audit-details">
-                                <strong>${escapeHtml(log.actor_name || 'System')}</strong> 
-                                ${log.target_type ? `on ${escapeHtml(log.target_type)} #${log.target_id}` : ''}
-                                ${details ? '<br>' + escapeHtml(details) : ''}
+                                <strong>${escapeHtml(actorLabel)}</strong>
+                                ${targetDisplay}
+                                ${details ? '<br>' + details : ''}
                             </div>
                         </div>
                     `;
                 }).join('');
+
+                if (filteredData.length > 0) {
+                    if (append) {
+                        timeline.insertAdjacentHTML('beforeend', renderedItems);
+                    } else {
+                        timeline.innerHTML = renderedItems;
+                    }
+                }
+
+                auditCurrentPage = page;
+                const total = Number(result.total || 0);
+                auditHasMore = (page * auditPageSize) < total;
+                updateAuditLoadMoreButton();
             } catch (error) {
                 console.error('Error loading audit logs:', error);
-                const timeline = document.getElementById('auditTimeline');
+                const timeline = document.getElementById('auditLogTimeline');
                 if (timeline) {
                     timeline.innerHTML = '<div class="text-center text-danger py-4">Failed to load audit logs</div>';
                 }
+                auditHasMore = false;
+                updateAuditLoadMoreButton();
             }
+        }
+
+        // Audit Log Filter Event Handlers
+        document.getElementById('auditActionFilter')?.addEventListener('change', () => loadAuditLogs(1));
+        document.getElementById('auditDateFilter')?.addEventListener('change', () => loadAuditLogs(1));
+        document.getElementById('auditSearch')?.addEventListener('input', debounce(() => loadAuditLogs(1), 300));
+
+        // Debounce helper for search
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // TODO-7: Navigation helper functions for stat card clicks
+        function navigateToPage(pageName) {
+            // Find and click the sidebar nav link for this page
+            const navLinks = document.querySelectorAll('.sidebar-nav .nav-link, .navbar-nav .nav-link');
+            for (const link of navLinks) {
+                if (link.getAttribute('data-page') === pageName ||
+                    link.textContent.trim().toLowerCase().includes(pageName.toLowerCase())) {
+                    link.click();
+                    return;
+                }
+            }
+            // Fallback: try to find page section directly
+            const pageSection = document.getElementById(`page-${pageName}`);
+            if (pageSection) {
+                document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+                pageSection.classList.add('active');
+            }
+        }
+
+        function navigateToTodaysTickets() {
+            // Navigate to All Tickets page with today's date filter
+            const today = new Date().toISOString().split('T')[0];
+            window.location.href = `/admin/tickets?tab=all-tickets&date_from=${today}&date_to=${today}`;
         }
 
         // ============ LOAD COMPANIES ============
         async function loadCompanies() {
             try {
-                const response = await fetch('/api/admin/companies');
+                const searchValue = document.getElementById('orgSearch')?.value?.trim() || '';
+                const statusValue = document.getElementById('orgStatusFilter')?.value || '';
+                const params = new URLSearchParams();
+                if (searchValue) params.set('search', searchValue);
+                if (statusValue) params.set('status', statusValue);
+                const query = params.toString();
+                const url = query ? `/api/admin/companies?${query}` : '/api/admin/companies';
+                const response = await fetch(url);
                 if (!response.ok) throw new Error('Failed to load companies');
                 const result = await response.json();
 
@@ -3131,7 +4312,6 @@
                     <tr>
                         <td>#${company.id}</td>
                         <td><strong>${escapeHtml(company.name)}</strong></td>
-                        <td><span class="badge badge-${company.service_type}">${capitalize(company.service_type)}</span></td>
                         <td>${escapeHtml(company.contact_info || '-')}</td>
                         <td>${company.users_count || 0}</td>
                         <td>${company.tickets_count || 0}</td>
@@ -3163,9 +4343,21 @@
         }
 
         // ============ LOAD USERS ============
-        async function loadUsers() {
+        // BUG-039 FIX: Added search parameter support
+        async function loadUsers(searchQuery = '') {
             try {
-                const response = await fetch('/api/admin/users');
+                const searchValue = searchQuery || document.getElementById('userSearch')?.value?.trim() || '';
+                const roleValue = document.getElementById('userRoleFilter')?.value || '';
+                const statusValue = document.getElementById('userStatusFilter')?.value || '';
+                const companyValue = document.getElementById('userOrgFilter')?.value || '';
+                const params = new URLSearchParams();
+                if (searchValue) params.set('search', searchValue);
+                if (roleValue) params.set('role', roleValue);
+                if (statusValue) params.set('status', statusValue);
+                if (companyValue) params.set('company_id', companyValue);
+                const query = params.toString();
+                const url = query ? `/api/admin/users?${query}` : '/api/admin/users';
+                const response = await fetch(url);
                 if (!response.ok) throw new Error('Failed to load users');
                 const result = await response.json();
 
@@ -3176,30 +4368,39 @@
                     <tr>
                         <td>#${user.id}</td>
                         <td>
-                            <strong>${escapeHtml(user.full_name)}</strong>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="user-avatar" style="width: 28px; height: 28px; font-size: 0.7rem;">
+                                    ${user.avatar_url
+                        ? `<img src="${escapeHtml(user.avatar_url)}" alt="Avatar">`
+                        : escapeHtml(getInitials(user.full_name || 'U'))}
+                                </div>
+                                <strong>${escapeHtml(user.full_name)}</strong>
+                            </div>
                         </td>
                         <td>${escapeHtml(user.email)}</td>
-                        <td><span class="badge badge-role-${user.role}">${formatRole(user.role)}</span></td>
                         <td>${escapeHtml(user.company_name || '-')}</td>
+                        <td><span class="badge badge-role-${user.role}">${formatRole(user.role)}</span></td>
                         <td><span class="badge badge-${user.is_active ? 'active' : 'inactive'}">${user.is_active ? 'Active' : 'Inactive'}</span></td>
                         <td>${formatDate(user.created_at)}</td>
                         <td>
-                            <button class="btn-action btn-view" title="View" onclick="viewUser(${user.id})">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
-                                </svg>
-                            </button>
-                            <button class="btn-action btn-edit" title="Edit" onclick="editUserModal(${user.id})">
+                            <button class="btn-action btn-edit" title="Edit" onclick="openEditUserModal(${user.id})">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
                                 </svg>
                             </button>
-                            ${user.is_active ? `
+                            ${user.is_active
+                        ? `
                             <button class="btn-action btn-delete" title="Deactivate" onclick="deactivateUserApi(${user.id})">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/>
                                 </svg>
-                            </button>` : ''}
+                            </button>`
+                        : `
+                            <button class="btn-action btn-activate" title="Activate" onclick="activateUserApi(${user.id})">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+                                </svg>
+                            </button>`}
                         </td>
                     </tr>
                 `).join('');
@@ -3212,7 +4413,15 @@
         // ============ LOAD CATEGORIES ============
         async function loadCategories() {
             try {
-                const response = await fetch('/api/admin/categories');
+                const search = document.getElementById('categorySearch')?.value?.trim() || '';
+                const status = document.getElementById('categoryStatusFilter')?.value || '';
+                const priority = document.getElementById('categoryPriorityFilter')?.value || '';
+                const params = new URLSearchParams();
+                if (search) params.set('search', search);
+                if (status) params.set('is_active', status);
+                if (priority) params.set('priority_default', priority);
+                const query = params.toString() ? `?${params.toString()}` : '';
+                const response = await fetch(`/api/admin/categories${query}`);
                 if (!response.ok) throw new Error('Failed to load categories');
                 const result = await response.json();
 
@@ -3221,14 +4430,13 @@
 
                 tbody.innerHTML = result.data.map(cat => `
                     <tr>
-                        <td>#${cat.id}</td>
+                        <td>${cat.sort_order ?? 0}</td>
                         <td><strong>${escapeHtml(cat.name)}</strong></td>
                         <td>${escapeHtml(cat.description || '-')}</td>
                         <td><span class="badge badge-priority-${cat.priority_default}">${capitalize(cat.priority_default)}</span></td>
-                        <td>${cat.sort_order}</td>
                         <td><span class="badge badge-${cat.is_active ? 'active' : 'inactive'}">${cat.is_active ? 'Active' : 'Inactive'}</span></td>
                         <td>
-                            <button class="btn-action btn-edit" title="Edit" onclick="editCategoryModal(${cat.id})">
+                            <button class="btn-action btn-edit" title="Edit" onclick="openEditCategoryModal(${cat.id})">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
                                 </svg>
@@ -3262,9 +4470,10 @@
             let details = '';
             const targetType = log.target_type || '';
             const targetId = log.target_id || '';
+            const displayId = log.target_display_id || log.display_id || `#${targetId}`;
 
             if (targetType === 'ticket') {
-                details = `on Ticket #${targetId}`;
+                details = `on Ticket ${displayId}`;
             } else if (targetType === 'user') {
                 details = `on User #${targetId}`;
             } else if (targetType === 'company') {
@@ -3283,41 +4492,64 @@
             return details;
         }
 
-        // ============ LOAD AUDIT LOGS ============
-        async function loadAuditLogs() {
-            console.log('[loadAuditLogs] Starting...');
-            try {
-                const response = await fetch('/api/admin/audit-logs?limit=10');
-                if (!response.ok) throw new Error('Failed to load audit logs');
-                const result = await response.json();
-                console.log('[loadAuditLogs] API returned:', result.data.length, 'logs');
-
-                // Use #auditTimeline which is the actual ID in HTML (line 2427)
-                const timeline = document.getElementById('auditTimeline');
-                console.log('[loadAuditLogs] Timeline element found:', !!timeline);
-                if (!timeline) {
-                    console.log('[loadAuditLogs] ERROR: #auditTimeline element not found');
-                    return;
-                }
-
-                if (result.data.length === 0) {
-                    timeline.innerHTML = '<div class="p-3 text-center text-muted">No recent activity</div>';
-                    console.log('[loadAuditLogs] No logs - showing empty state');
-                    return;
-                }
-
-                timeline.innerHTML = result.data.map(log => `
-                    <div class="audit-item">
-                        <div class="audit-time">${formatTimeAgo(log.created_at)}</div>
-                        <div class="audit-action">${formatAuditAction(log.action)}</div>
-                        <div class="audit-details">${escapeHtml(log.actor_name || 'System')} ${formatAuditDetails(log)}</div>
+        function getNotificationEmptyMarkup() {
+            return `
+                <div class="notification-empty">
+                    <div class="notification-empty-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                        </svg>
                     </div>
-                `).join('');
-                console.log('[loadAuditLogs] Updated timeline with', result.data.length, 'items');
+                    <div>No notifications</div>
+                </div>
+            `;
+        }
 
-            } catch (error) {
-                console.error('[loadAuditLogs] Error:', error);
+        function getNotificationVisual(notification) {
+            const typeHint = `${notification?.type || ''} ${notification?.notification_type || ''} ${notification?.title || ''} ${notification?.message || ''}`.toLowerCase();
+
+            if (typeHint.includes('comment') || typeHint.includes('note')) {
+                return {
+                    className: 'comment',
+                    icon: `
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3h6m6.75 1.5A2.25 2.25 0 0 1 18 15H9.53a2.25 2.25 0 0 0-1.59.66l-2.78 2.78V6.75A2.25 2.25 0 0 1 7.41 4.5H18A2.25 2.25 0 0 1 20.25 6.75v6Z" />
+                        </svg>
+                    `
+                };
             }
+
+            if (typeHint.includes('critical') || typeHint.includes('urgent') || typeHint.includes('overdue') || typeHint.includes('alert') || typeHint.includes('escalat')) {
+                return {
+                    className: 'alert',
+                    icon: `
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+                        </svg>
+                    `
+                };
+            }
+
+            if (typeHint.includes('ticket') || typeHint.includes('assign') || typeHint.includes('status')) {
+                return {
+                    className: 'ticket',
+                    icon: `
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5h9A2.25 2.25 0 0 1 19.5 6.75v10.5A2.25 2.25 0 0 1 17.25 19.5h-9A2.25 2.25 0 0 1 6 17.25V6.75A2.25 2.25 0 0 1 8.25 4.5Zm3 4.5h3m-3 3h4.5m-4.5 3h2.25" />
+                        </svg>
+                    `
+                };
+            }
+
+            return {
+                className: 'system',
+                icon: `
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                    </svg>
+                `
+            };
         }
 
         // ============ LOAD NOTIFICATIONS ============
@@ -3327,26 +4559,37 @@
                 if (!response.ok) throw new Error('Failed to load notifications');
                 const result = await response.json();
 
-                const badge = document.querySelector('.notification-badge');
-                const list = document.querySelector('.notification-menu-list');
+                const badge = document.getElementById('notificationCount');
+                const list = document.getElementById('notificationList');
 
                 if (badge) {
                     const unreadCount = result.data.filter(n => !n.is_read).length;
-                    badge.textContent = unreadCount;
+                    badge.textContent = unreadCount > 9 ? '9+' : unreadCount;
                     badge.style.display = unreadCount > 0 ? 'flex' : 'none';
+                    animateNotificationBadge(badge, unreadCount);
                 }
 
                 if (list) {
                     if (result.data.length === 0) {
-                        list.innerHTML = '<div class="p-3 text-center text-muted">No notifications</div>';
+                        list.innerHTML = getNotificationEmptyMarkup();
                     } else {
-                        list.innerHTML = result.data.slice(0, 10).map(notif => `
-                            <div class="notification-item ${notif.is_read ? '' : 'unread'}" onclick="markNotificationRead(${notif.id})">
-                                <div class="notification-title">${escapeHtml(notif.title)}</div>
-                                <div class="notification-message">${escapeHtml(notif.message)}</div>
-                                <div class="notification-time">${formatTimeAgo(notif.created_at)}</div>
-                            </div>
-                        `).join('');
+                        list.innerHTML = result.data.slice(0, 10).map(notif => {
+                            const visual = getNotificationVisual(notif);
+                            return `
+                                <div class="notification-item ${notif.is_read ? '' : 'unread'}"
+                                     data-notification-id="${notif.id}"
+                                     onclick="handleNotificationClick(this)">
+                                    <div class="notification-item-icon ${visual.className}" aria-hidden="true">
+                                        ${visual.icon}
+                                    </div>
+                                    <div class="notification-item-content">
+                                        <div class="notification-item-title">${escapeHtml(notif.title || 'Notification')}</div>
+                                        <div class="notification-item-desc">${escapeHtml(notif.message || 'No details available')}</div>
+                                        <div class="notification-item-time">${formatTimeAgo(notif.created_at)}</div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
                     }
                 }
 
@@ -3355,9 +4598,25 @@
             }
         }
 
-        async function markNotificationRead(id) {
+        async function handleNotificationClick(notificationElement) {
+            const notificationId = Number(notificationElement?.dataset?.notificationId || 0);
+            if (!notificationId) return;
+
+            notificationElement.classList.remove('unread');
+            const badge = document.getElementById('notificationCount');
+            const unreadCount = parseInt(String(badge?.textContent || '0'), 10) || 0;
+            if (badge) {
+                if (unreadCount > 1) {
+                    const nextCount = unreadCount - 1;
+                    badge.textContent = nextCount > 9 ? '9+' : nextCount;
+                } else {
+                    badge.style.display = 'none';
+                }
+                animateNotificationBadge(badge, Math.max(unreadCount - 1, 0));
+            }
+
             try {
-                await fetch(`/api/notifications/${id}/read`, { method: 'PUT' });
+                await fetch(`/api/notifications/${notificationId}/read`, { method: 'PUT' });
                 loadNotifications();
             } catch (error) {
                 console.error('Error marking notification read:', error);
@@ -3370,56 +4629,6 @@
                 loadNotifications();
             } catch (error) {
                 console.error('Error marking all notifications read:', error);
-            }
-        }
-
-        // ============ WEBSOCKET INITIALIZATION (BUG-014 FIX) ============
-        function initWebSocket() {
-            try {
-                socket = io();
-
-                socket.on('connect', () => {
-                    console.log('[WebSocket] Connected to server');
-                });
-
-                socket.on('connect_error', (error) => {
-                    console.error('[WebSocket] Connection error:', error);
-                });
-
-                // Listen for real-time audit log updates
-                socket.on('audit_log_created', (data) => {
-                    console.log('[WebSocket] New audit log received:', data);
-                    loadAuditLogs(); // Refresh audit logs
-                });
-
-                // Listen for company updates
-                socket.on('company_updated', () => {
-                    console.log('[WebSocket] Company updated');
-                    loadCompanies();
-                    loadStats();
-                });
-
-                // Listen for user updates
-                socket.on('user_updated', () => {
-                    console.log('[WebSocket] User updated');
-                    loadUsers();
-                    loadStats();
-                });
-
-                // Listen for category updates
-                socket.on('category_updated', () => {
-                    console.log('[WebSocket] Category updated');
-                    loadCategories();
-                });
-
-                // Listen for admin stats updates
-                socket.on('admin_stats_updated', () => {
-                    console.log('[WebSocket] Admin stats updated');
-                    loadStats();
-                });
-
-            } catch (error) {
-                console.error('[WebSocket] Init error:', error);
             }
         }
 
@@ -3455,8 +4664,8 @@
                 const response = await fetch(`/api/admin/users/${userId}`, { method: 'DELETE' });
 
                 if (!response.ok) {
-                    const error = await response.json();
-                    throw new Error(error.error || 'Failed to deactivate user');
+                    const message = await extractApiErrorMessage(response, 'Failed to deactivate user');
+                    throw new Error(message);
                 }
 
                 alert('User deactivated successfully!');
@@ -3465,6 +4674,55 @@
             } catch (error) {
                 alert('Error: ' + error.message);
             }
+        }
+
+        async function activateUserApi(userId) {
+            if (!confirm('Are you sure you want to activate this user?')) return;
+
+            try {
+                const response = await fetch(`/api/admin/users/${userId}/activate`, { method: 'PUT' });
+
+                if (!response.ok) {
+                    const message = await extractApiErrorMessage(response, 'Failed to activate user');
+                    throw new Error(message);
+                }
+
+                alert('User activated successfully!');
+                loadUsers();
+                loadStats();
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        async function extractApiErrorMessage(response, fallbackMessage) {
+            const contentType = response.headers.get('content-type') || '';
+
+            if (contentType.includes('application/json')) {
+                try {
+                    const errorJson = await response.json();
+                    return errorJson.error || errorJson.message || fallbackMessage;
+                } catch (_jsonParseError) {
+                    // Fall through to text parsing.
+                }
+            }
+
+            let responseText = '';
+            try {
+                responseText = await response.text();
+            } catch (_readError) {
+                responseText = '';
+            }
+
+            if (response.status === 401) {
+                return 'Session expired. Please log in again.';
+            }
+
+            if (responseText.trim().startsWith('<')) {
+                return fallbackMessage;
+            }
+
+            return responseText.trim() || fallbackMessage;
         }
 
         async function deleteCategoryApi(categoryId) {
@@ -3536,31 +4794,453 @@
         }
 
         function formatAuditDetails(log) {
+            const displayId = log.target_display_id || log.display_id || `#${log.target_id}`;
             if (log.target_type === 'company') return `modified company #${log.target_id}`;
             if (log.target_type === 'user') return `updated user #${log.target_id}`;
             if (log.target_type === 'category') return `changed category #${log.target_id}`;
-            if (log.target_type === 'ticket') return `action on ticket #${log.target_id}`;
+            if (log.target_type === 'ticket') return `action on ticket ${displayId}`;
             return log.note || '';
         }
 
-        function viewCompany(companyId) {
-            showCompanyDashboard(companyId);
+        function animateNotificationBadge(badgeElement, unreadCount) {
+            if (!badgeElement || Number(unreadCount) <= 0) return;
+            badgeElement.classList.remove('bell-badge-pop');
+            void badgeElement.offsetWidth;
+            badgeElement.classList.add('bell-badge-pop');
+        }
+
+        async function loadThemePreference() {
+            try {
+                const response = await fetch('/api/settings/preferences', {
+                    method: 'GET',
+                    credentials: 'include',
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (!response.ok) return null;
+                const payload = await response.json();
+                const theme = String(payload?.preferences?.theme || '').toLowerCase();
+                return theme === 'dark' ? 'dark' : 'light';
+            } catch (error) {
+                return null;
+            }
+        }
+
+        async function persistThemePreference(theme) {
+            try {
+                await fetch('/api/settings/preferences', {
+                    method: 'PUT',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ preferences: { theme } })
+                });
+            } catch (error) {
+                console.warn('Failed to persist theme preference', error);
+            }
+        }
+
+        // View company - fetch real data from API
+        async function viewCompany(companyId) {
+            try {
+                console.log('[viewCompany] Fetching company:', companyId);
+
+                // Fetch company details from API
+                const response = await fetch(`/api/admin/companies/${companyId}`);
+                if (!response.ok) throw new Error('Failed to load company details');
+                const company = await response.json();
+
+                console.log('[viewCompany] API response:', company);
+                console.log('[viewCompany] Users from API:', company.users);
+
+                // Representative contact only (BUG-042)
+                const representative = company.representative || null;
+                const companyEmail = representative?.email || '-';
+                const companyPhone = representative?.phone || '-';
+
+                // Transform API data to match showCompanyDashboard format
+                const companyData = {
+                    id: company.id,
+                    name: company.name,
+                    logo: getInitials(company.name),
+                    status: company.is_active ? 'active' : 'suspended',
+                    createdDate: formatDate(company.created_at),
+                    email: companyEmail,
+                    phone: companyPhone,
+                    address: company.address || '-',
+                    website: '-',
+                    stats: {
+                        users: company.users_count || 0,
+                        totalTickets: company.tickets_count || 0,
+                        openTickets: company.open_tickets_count || 0,
+                        resolutionRate: company.resolution_rate || 0
+                    },
+                    representative: representative,
+                    users: company.users || [],
+                    tickets: company.tickets || [],
+                    activities: company.recent_activities || [],
+                    ticketHistory: company.ticket_history || [0, 0, 0, 0, 0, 0]
+                };
+
+                console.log('[viewCompany] Transformed data:', companyData);
+                console.log('[viewCompany] Users to display:', companyData.users);
+
+                showCompanyDashboardWithData(companyData);
+            } catch (error) {
+                console.error('Error loading company:', error);
+                alert('Failed to load company details: ' + error.message);
+            }
+        }
+
+        // Show company dashboard with provided data (API or mock)
+        function showCompanyDashboardWithData(companyData) {
+            currentCompanyData = companyData;
+
+            // Update header
+            document.getElementById('companyLogo').textContent = companyData.logo;
+            document.getElementById('companyNameTitle').textContent = companyData.name;
+            document.getElementById('companyCreatedDate').textContent = 'Member since ' + companyData.createdDate;
+
+            // Update status badge
+            const statusBadge = document.getElementById('companyStatusBadge');
+            statusBadge.textContent = companyData.status.charAt(0).toUpperCase() + companyData.status.slice(1);
+            statusBadge.className = 'company-status-badge ' + companyData.status;
+
+            // Update stats
+            document.getElementById('statTotalUsers').textContent = companyData.stats.users;
+            document.getElementById('statTotalTickets').textContent = companyData.stats.totalTickets;
+            document.getElementById('statOpenTickets').textContent = companyData.stats.openTickets;
+            document.getElementById('statResolutionRate').textContent = companyData.stats.resolutionRate + '%';
+
+            // Update contact info
+            document.getElementById('companyEmail').textContent = companyData.email;
+            document.getElementById('companyPhone').textContent = companyData.phone;
+            document.getElementById('companyAddress').textContent = companyData.address;
+            document.getElementById('companyWebsite').textContent = companyData.website;
+
+            // Update toggle button
+            const toggleBtn = document.getElementById('btnToggleStatus');
+            if (toggleBtn) {
+                if (companyData.status === 'active') {
+                    toggleBtn.className = 'btn-action btn-suspend';
+                    toggleBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="10" x2="14" y1="15" y2="15"/></svg> Suspend';
+                } else {
+                    toggleBtn.className = 'btn-action btn-activate';
+                    toggleBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Activate';
+                }
+            }
+
+            // Update users table
+            const usersTable = document.getElementById('companyUsersTable');
+            if (companyData.users && companyData.users.length > 0) {
+                usersTable.innerHTML = companyData.users.map(user => `
+                    <tr>
+                        <td>
+                            <div class="user-cell">
+                                <div class="user-mini-avatar ${user.role || 'customer'}">
+                                    ${user.avatar_url
+                        ? `<img src="${escapeHtml(user.avatar_url)}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`
+                        : escapeHtml(user.initials || getInitials(user.full_name || user.name || 'U'))}
+                                </div>
+                                <span>${escapeHtml(user.full_name || user.name || 'Unknown')}</span>
+                            </div>
+                        </td>
+                        <td><span class="badge badge-role-${user.role || 'customer'}">${capitalize((user.role || 'customer').replace('_', ' '))}</span></td>
+                        <td>${user.tickets_count || user.tickets || 0}</td>
+                        <td><span class="badge badge-${user.is_active !== false ? 'active' : 'suspended'}">${user.is_active !== false ? 'Active' : 'Inactive'}</span></td>
+                    </tr>
+                `).join('');
+            } else {
+                usersTable.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No users found</td></tr>';
+            }
+
+            // Update ticket status overview
+            const statusContainer = document.getElementById('companyTicketStatusList');
+            const ticketStatusConfig = [
+                { status: 'new', name: 'New', class: 'new' },
+                { status: 'assigned', name: 'Assigned', class: 'assigned' },
+                { status: 'in_progress', name: 'In Progress', class: 'in_progress' },
+                { status: 'closed', name: 'Closed', class: 'closed' }
+            ];
+            const companyTickets = Array.isArray(companyData.tickets) ? companyData.tickets : [];
+
+            if (statusContainer) {
+                statusContainer.innerHTML = ticketStatusConfig.map(statusConfig => {
+                    const statusTickets = companyTickets.filter(t => (t.status || '').toLowerCase() === statusConfig.status);
+                    const ticketItems = statusTickets.map(ticket => {
+                        const displayId = ticket.ticket_id || ticket.display_id || `#${ticket.id}`;
+                        const subject = ticket.subject || 'No subject';
+                        const priority = (ticket.priority || 'medium').toLowerCase();
+                        const createdAt = ticket.created_at || ticket.createdAt || null;
+                        const createdDate = ticket.created_date || (createdAt ? formatDate(createdAt) : '-');
+                        return `
+                            <div class="ticket-item">
+                                <div class="ticket-item-left">
+                                    <span class="ticket-id">${escapeHtml(displayId)}</span>
+                                    <span class="ticket-subject">${escapeHtml(subject)}</span>
+                                </div>
+                                <div class="ticket-item-right">
+                                    <span class="ticket-priority priority-${escapeHtml(priority)}">${escapeHtml(priority)}</span>
+                                    <span class="ticket-date">${escapeHtml(createdDate)}</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    return `
+                        <div class="ticket-status-group">
+                            <div class="ticket-status-header">
+                                <div class="ticket-status-left">
+                                    <div class="ticket-status-dot ${statusConfig.class}"></div>
+                                    <span class="ticket-status-name">${statusConfig.name}</span>
+                                </div>
+                                <span class="ticket-status-count">${statusTickets.length}</span>
+                            </div>
+                            <div class="ticket-status-tickets">
+                                ${ticketItems || '<div class="ticket-item"><span class="text-muted">No tickets</span></div>'}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Initialize/update chart
+            initCompanyChart(companyData.ticketHistory);
+
+            // Show modal
+            document.getElementById('companyDashboardModal').classList.add('show');
+        }
+
+        // Legacy function for static data (keep for backward compatibility)
+        function showCompanyDashboard(companyId) {
+            const staticData = companiesData[companyId];
+            if (staticData) {
+                showCompanyDashboardWithData(staticData);
+            } else {
+                // If no static data, try to fetch from API
+                viewCompany(companyId);
+            }
         }
 
         function viewUser(userId) {
-            alert('View user #' + userId + ' - Feature coming soon');
+            openEditUserModal(userId);
         }
 
         function editCompanyModal(companyId) {
-            alert('Edit company #' + companyId + ' - Feature coming soon');
+            openEditCompanyModal(companyId);
         }
 
+        async function openEditUserModal(userId) {
+            try {
+                const response = await fetch(`/api/admin/users/${userId}`);
+                if (!response.ok) throw new Error('Failed to load user');
+                const user = await response.json();
+
+                document.getElementById('editUserId').value = user.id;
+                document.getElementById('editUserFullName').value = user.full_name || '';
+                document.getElementById('editUserEmail').value = user.email || '';
+                document.getElementById('editUserRole').value = user.role || 'customer';
+                document.getElementById('editUserPhone').value = user.phone || '';
+                document.getElementById('editUserStatus').value = user.is_active ? 'active' : 'inactive';
+                document.getElementById('editUserCompanyName').value = user.company_name || '';
+
+                const avatarImage = document.getElementById('editUserAvatarImage');
+                const avatarInitials = document.getElementById('editUserAvatarInitials');
+                const removeAvatarBtn = document.getElementById('removeUserAvatarBtn');
+                const avatarUpload = document.getElementById('editUserAvatarUpload');
+                if (avatarImage && avatarInitials) {
+                    if (user.avatar_url) {
+                        avatarImage.src = user.avatar_url;
+                        avatarImage.style.display = 'block';
+                        avatarInitials.style.display = 'none';
+                        removeAvatarBtn?.classList.remove('d-none');
+                    } else {
+                        avatarImage.src = '';
+                        avatarImage.style.display = 'none';
+                        avatarInitials.textContent = getInitials(user.full_name || 'User');
+                        avatarInitials.style.display = 'block';
+                        removeAvatarBtn?.classList.add('d-none');
+                    }
+                }
+                if (avatarUpload) avatarUpload.value = '';
+
+                const passwordInput = document.getElementById('editUserPassword');
+                if (passwordInput) {
+                    passwordInput.value = '';
+                    passwordInput.type = 'password';
+                }
+                const toggleBtn = document.getElementById('togglePasswordBtn');
+                if (toggleBtn) {
+                    toggleBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>';
+                }
+
+                await loadCompanyNameSuggestions();
+                document.getElementById('editUserModalNew').classList.add('show');
+            } catch (error) {
+                alert('Failed to load user: ' + error.message);
+            }
+        }
+
+        async function openEditCategoryModal(categoryId) {
+            try {
+                const response = await fetch('/api/admin/categories');
+                if (!response.ok) throw new Error('Failed to load categories');
+                const result = await response.json();
+                const category = (result.data || []).find(c => c.id === categoryId);
+                if (!category) throw new Error('Category not found');
+
+                document.getElementById('editCategoryId').value = category.id;
+                document.getElementById('editCategoryName').value = category.name || '';
+                document.getElementById('editCategoryDescription').value = category.description || '';
+                document.getElementById('editCategoryPriority').value = category.priority_default || 'medium';
+                document.getElementById('editCategorySortOrder').value = category.sort_order ?? 0;
+                document.getElementById('editCategoryStatus').value = category.is_active ? 'active' : 'inactive';
+                updateCategoryIconPreview(category.priority_default || 'medium');
+
+                const defaultColorByPriority = {
+                    critical: 'danger',
+                    high: 'warning',
+                    medium: 'info',
+                    low: 'success'
+                };
+                const badgeColor = defaultColorByPriority[category.priority_default || 'medium'] || 'primary';
+                const colorRadio = document.querySelector(`input[name="editCategoryBadgeColor"][value="${badgeColor}"]`);
+                if (colorRadio) colorRadio.checked = true;
+
+                document.getElementById('editCategoryModalNew').classList.add('show');
+            } catch (error) {
+                alert('Failed to load category: ' + error.message);
+            }
+        }
+
+        function handleCompanyLogoUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            if (file.size > 2 * 1024 * 1024) {
+                alert('File size must be less than 2MB');
+                event.target.value = '';
+                return;
+            }
+            if (!file.type.startsWith('image/')) {
+                alert('Please select an image file');
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const logoImage = document.getElementById('editCompanyLogoImage');
+                const logoInitials = document.getElementById('editCompanyLogoInitials');
+                const removeLogoBtn = document.getElementById('removeCompanyLogoBtn');
+                if (!logoImage || !logoInitials) return;
+
+                logoImage.src = e.target?.result || '';
+                logoImage.style.display = 'block';
+                logoInitials.style.display = 'none';
+                removeLogoBtn?.classList.remove('d-none');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeCompanyLogo() {
+            const logoImage = document.getElementById('editCompanyLogoImage');
+            const logoInitials = document.getElementById('editCompanyLogoInitials');
+            const removeLogoBtn = document.getElementById('removeCompanyLogoBtn');
+            const upload = document.getElementById('editCompanyLogoUpload');
+            const nameInput = document.getElementById('editCompanyName');
+            if (!logoImage || !logoInitials) return;
+
+            logoImage.src = '';
+            logoImage.style.display = 'none';
+            logoInitials.textContent = getInitials(nameInput?.value || 'Company');
+            logoInitials.style.display = 'block';
+            removeLogoBtn?.classList.add('d-none');
+            if (upload) upload.value = '';
+        }
+
+        function handleUserAvatarUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            if (file.size > 2 * 1024 * 1024) {
+                alert('File size must be less than 2MB');
+                event.target.value = '';
+                return;
+            }
+            if (!file.type.startsWith('image/')) {
+                alert('Please select an image file');
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const avatarImage = document.getElementById('editUserAvatarImage');
+                const avatarInitials = document.getElementById('editUserAvatarInitials');
+                const removeAvatarBtn = document.getElementById('removeUserAvatarBtn');
+                if (!avatarImage || !avatarInitials) return;
+
+                avatarImage.src = e.target?.result || '';
+                avatarImage.style.display = 'block';
+                avatarInitials.style.display = 'none';
+                removeAvatarBtn?.classList.remove('d-none');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeUserAvatar() {
+            const avatarImage = document.getElementById('editUserAvatarImage');
+            const avatarInitials = document.getElementById('editUserAvatarInitials');
+            const removeAvatarBtn = document.getElementById('removeUserAvatarBtn');
+            const upload = document.getElementById('editUserAvatarUpload');
+            const nameInput = document.getElementById('editUserFullName');
+            if (!avatarImage || !avatarInitials) return;
+
+            avatarImage.src = '';
+            avatarImage.style.display = 'none';
+            avatarInitials.textContent = getInitials(nameInput?.value || 'User');
+            avatarInitials.style.display = 'block';
+            removeAvatarBtn?.classList.add('d-none');
+            if (upload) upload.value = '';
+        }
+
+        function toggleEditUserPassword() {
+            const input = document.getElementById('editUserPassword');
+            const toggleBtn = document.getElementById('togglePasswordBtn');
+            if (!input || !toggleBtn) return;
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                toggleBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 2 20 20" /><path d="M10.58 10.58a2 2 0 1 0 2.83 2.83" /><path d="M9.88 5.09A10.94 10.94 0 0 1 12 5c7 0 10 7 10 7a17.2 17.2 0 0 1-2.17 2.94" /><path d="M6.61 6.61A16.7 16.7 0 0 0 2 12s3 7 10 7a9.73 9.73 0 0 0 5.39-1.61" /></svg>';
+            } else {
+                input.type = 'password';
+                toggleBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>';
+            }
+        }
+
+        function updateCategoryIconPreview(priority) {
+            const iconPreview = document.getElementById('editCategoryIconPreview');
+            if (!iconPreview) return;
+
+            iconPreview.className = `category-icon-preview ${priority || 'medium'}`;
+            const icons = {
+                critical: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 1-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>',
+                high: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 1-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" /><path d="M12 9v4" /></svg>',
+                medium: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" /><polyline points="14 2 14 8 20 8" /><path d="M12 18h.01" /><path d="M16 14h.01" /><path d="M8 14h.01" /></svg>',
+                low: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" /><polyline points="14 2 14 8 20 8" /><path d="M16 13h.01" /><path d="M16 17h.01" /><path d="M8 13h.01" /><path d="M8 17h.01" /></svg>'
+            };
+            iconPreview.innerHTML = icons[priority] || icons.medium;
+        }
+
+        // Backward-compatible wrappers
         function editUserModal(userId) {
-            alert('Edit user #' + userId + ' - Feature coming soon');
+            openEditUserModal(userId);
         }
 
         function editCategoryModal(categoryId) {
-            alert('Edit category #' + categoryId + ' - Feature coming soon');
+            openEditCategoryModal(categoryId);
         }
 
         // ============ WEBSOCKET INITIALIZATION ============
@@ -3570,8 +5250,6 @@
 
             socket.on('connect', function () {
                 console.log('[Admin Dashboard] WebSocket connected');
-                // Join admin room for admin-specific updates
-                socket.emit('join_admin_room');
             });
 
             socket.on('disconnect', function () {
@@ -3583,6 +5261,7 @@
                 console.log('[Admin Dashboard] Stats update received:', data);
                 loadStats();
                 loadAuditLogs();
+                loadRecentActivity();
             });
 
             // Listen for company updates - refresh companies table
@@ -3591,6 +5270,7 @@
                 loadCompanies();
                 loadStats();
                 loadAuditLogs();
+                loadRecentActivity();
             });
 
             // Listen for user updates - refresh users table
@@ -3599,6 +5279,7 @@
                 loadUsers();
                 loadStats();
                 loadAuditLogs();
+                loadRecentActivity();
             });
 
             // Listen for category updates - refresh categories table
@@ -3606,6 +5287,21 @@
                 console.log('[Admin Dashboard] Category update received:', data);
                 loadCategories();
                 loadAuditLogs();
+                loadRecentActivity();
+            });
+
+            // Listen for new audit log entries (admin room)
+            socket.on('audit_log_created', function (data) {
+                console.log('[Admin Dashboard] Audit log received:', data);
+                loadAuditLogs();
+                loadRecentActivity();
+            });
+
+            // Listen for ticket activity stream (managers/admins)
+            socket.on('ticket_activity', function (data) {
+                console.log('[Admin Dashboard] Ticket activity received:', data);
+                loadAuditLogs();
+                loadRecentActivity();
             });
 
             // Listen for ticket updates - refresh stats (ticket counts)
@@ -3613,6 +5309,7 @@
                 console.log('[Admin Dashboard] Ticket update received:', data);
                 loadStats();
                 loadAuditLogs();
+                loadRecentActivity();
             });
 
             // Listen for new ticket - refresh stats
@@ -3620,6 +5317,7 @@
                 console.log('[Admin Dashboard] New ticket received:', data);
                 loadStats();
                 loadAuditLogs();
+                loadRecentActivity();
             });
 
             // Listen for dashboard refresh signal
@@ -3629,6 +5327,7 @@
                 loadCompanies();
                 loadUsers();
                 loadAuditLogs();
+                loadRecentActivity();
             });
 
             // Listen for notification
@@ -3665,12 +5364,29 @@
                 e.preventDefault();
                 const page = this.getAttribute('data-page');
                 showPage(page);
+
+                // Load data when navigating to specific pages
+                if (page === 'audit') {
+                    loadAuditLogs();
+                } else if (page === 'companies') {
+                    loadCompanies();
+                } else if (page === 'users') {
+                    loadUsers();
+                } else if (page === 'categories') {
+                    loadCategories();
+                } else if (page === 'settings') {
+                    loadSystemSettingsPanel();
+                } else if (page === 'dashboard') {
+                    loadStats();
+                    loadRecentActivity();
+                }
             });
         });
 
         // ============ NOTIFICATION DROPDOWN ============
         const notificationBell = document.getElementById('notificationBell');
         const notificationMenu = document.getElementById('notificationMenu');
+        const markAllReadBtn = document.getElementById('markAllRead');
 
         if (notificationBell) {
             notificationBell.addEventListener('click', function (e) {
@@ -3678,6 +5394,9 @@
                 notificationMenu.classList.toggle('show');
                 const expanded = notificationMenu.classList.contains('show');
                 notificationBell.setAttribute('aria-expanded', expanded);
+                if (expanded) {
+                    loadNotifications();
+                }
             });
 
             // Close on outside click
@@ -3697,37 +5416,88 @@
             });
         }
 
-        // ============ THEME TOGGLE ============
-        const themeToggle = document.getElementById('theme-toggle');
-        const themeIconSun = document.getElementById('theme-icon-sun');
-        const themeIconMoon = document.getElementById('theme-icon-moon');
-        const themeText = document.getElementById('theme-text');
+        markAllReadBtn?.addEventListener('click', function (event) {
+            event.preventDefault();
+            markAllNotificationsRead();
+        });
 
-        const currentTheme = localStorage.getItem('theme') || 'light';
-        document.documentElement.setAttribute('data-theme', currentTheme);
+        // ============ USER MENU + THEME TOGGLE ============
+        const userMenuTrigger = document.getElementById('userMenuTrigger');
+        const userMenuDropdown = document.getElementById('userMenuDropdown');
+        const userMenuThemeToggle = document.getElementById('userMenuThemeToggle');
+        const userMenuThemeSwitch = document.getElementById('userMenuThemeSwitch');
+        const userMenuThemeLabel = document.getElementById('userMenuThemeLabel');
 
-        function updateThemeUI(theme) {
-            if (theme === 'dark') {
-                themeIconSun.style.display = 'block';
-                themeIconMoon.style.display = 'none';
-                themeText.textContent = 'Light Mode';
-            } else {
-                themeIconSun.style.display = 'none';
-                themeIconMoon.style.display = 'block';
-                themeText.textContent = 'Dark Mode';
+        function closeUserMenu() {
+            if (!userMenuDropdown || !userMenuTrigger) return;
+            userMenuDropdown.classList.remove('show');
+            userMenuTrigger.classList.remove('open');
+            userMenuTrigger.setAttribute('aria-expanded', 'false');
+        }
+
+        function setUserMenuThemeState(theme) {
+            const isDark = String(theme || '').toLowerCase() === 'dark';
+            if (userMenuThemeToggle) {
+                userMenuThemeToggle.setAttribute('aria-checked', isDark ? 'true' : 'false');
+            }
+            if (userMenuThemeSwitch) {
+                userMenuThemeSwitch.classList.toggle('active', isDark);
+            }
+            if (userMenuThemeLabel) {
+                userMenuThemeLabel.textContent = isDark ? 'Dark Mode (On)' : 'Dark Mode';
             }
         }
 
-        updateThemeUI(currentTheme);
+        if (userMenuTrigger && userMenuDropdown) {
+            userMenuTrigger.addEventListener('click', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                const willOpen = !userMenuDropdown.classList.contains('show');
+                userMenuDropdown.classList.toggle('show', willOpen);
+                userMenuTrigger.classList.toggle('open', willOpen);
+                userMenuTrigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            });
 
-        if (themeToggle) {
-            themeToggle.addEventListener('click', function () {
+            document.addEventListener('click', function (event) {
+                if (!userMenuTrigger.contains(event.target) && !userMenuDropdown.contains(event.target)) {
+                    closeUserMenu();
+                }
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    closeUserMenu();
+                }
+            });
+        }
+
+        function applyTheme(theme) {
+            const normalizedTheme = theme === 'dark' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', normalizedTheme);
+            localStorage.setItem('theme', normalizedTheme);
+            setUserMenuThemeState(normalizedTheme);
+            return normalizedTheme;
+        }
+
+        async function initializeTheme() {
+            const localTheme = localStorage.getItem('theme') || 'light';
+            applyTheme(localTheme);
+            const preferredTheme = await loadThemePreference();
+            if (preferredTheme && preferredTheme !== localTheme) {
+                applyTheme(preferredTheme);
+            }
+        }
+
+        initializeTheme();
+
+        if (userMenuThemeToggle) {
+            userMenuThemeToggle.addEventListener('click', async function (event) {
+                event.preventDefault();
+                event.stopPropagation();
                 const currentTheme = document.documentElement.getAttribute('data-theme');
                 const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-
-                document.documentElement.setAttribute('data-theme', newTheme);
-                localStorage.setItem('theme', newTheme);
-                updateThemeUI(newTheme);
+                applyTheme(newTheme);
+                await persistThemePreference(newTheme);
             });
         }
 
@@ -3737,6 +5507,8 @@
         }
 
         function showCreateUserModal() {
+            document.getElementById('createUserForm').reset();
+            loadCompanyNameSuggestions();
             document.getElementById('createUserModal').classList.add('show');
         }
 
@@ -3755,25 +5527,188 @@
         }
 
         function createUser() {
-            // In production, submit form data to API
-            alert('User created successfully!');
-            closeModal('createUserModal');
+            const form = document.getElementById('createUserForm');
+            const payload = {
+                full_name: form.full_name.value.trim(),
+                email: form.email.value.trim(),
+                password: form.password.value,
+                role: form.role.value,
+                phone: form.phone.value.trim(),
+                company_name_input: form.company_name_input.value.trim()
+            };
+            fetch('/api/admin/users', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).then(async response => {
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to create user');
+                }
+                closeModal('createUserModal');
+                loadUsers();
+                loadStats();
+                loadCompanies();
+                loadRecentActivity();
+            }).catch(error => alert('Error: ' + error.message));
         }
 
         function createCategory() {
-            // In production, submit form data to API
-            alert('Category created successfully!');
-            closeModal('createCategoryModal');
+            const form = document.getElementById('createCategoryForm');
+            const payload = {
+                name: form.name.value.trim(),
+                description: form.description.value.trim(),
+                priority_default: form.priority_default.value,
+                sort_order: parseInt(form.sort_order.value || '0', 10)
+            };
+            fetch('/api/admin/categories', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).then(async response => {
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to create category');
+                }
+                closeModal('createCategoryModal');
+                loadCategories();
+                loadRecentActivity();
+            }).catch(error => alert('Error: ' + error.message));
         }
 
-        function saveSettings() {
-            // In production, submit settings to API
-            alert('Settings saved successfully!');
+        async function saveUserChanges() {
+            const userId = document.getElementById('editUserId').value;
+            if (!userId) return;
+            const payload = {
+                full_name: document.getElementById('editUserFullName').value.trim(),
+                role: document.getElementById('editUserRole').value,
+                phone: document.getElementById('editUserPhone').value.trim(),
+                is_active: document.getElementById('editUserStatus').value === 'active',
+                company_name_input: document.getElementById('editUserCompanyName').value.trim()
+            };
+
+            try {
+                const response = await fetch(`/api/admin/users/${userId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to update user');
+                }
+                closeModal('editUserModalNew');
+                loadUsers();
+                loadStats();
+                loadCompanies();
+                loadRecentActivity();
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        async function saveCategoryChanges() {
+            const categoryId = document.getElementById('editCategoryId').value;
+            if (!categoryId) return;
+            const payload = {
+                name: document.getElementById('editCategoryName').value.trim(),
+                description: document.getElementById('editCategoryDescription').value.trim(),
+                priority_default: document.getElementById('editCategoryPriority').value,
+                sort_order: parseInt(document.getElementById('editCategorySortOrder').value || '0', 10),
+                is_active: document.getElementById('editCategoryStatus').value === 'active'
+            };
+
+            try {
+                const response = await fetch(`/api/admin/categories/${categoryId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to update category');
+                }
+                closeModal('editCategoryModalNew');
+                loadCategories();
+                loadRecentActivity();
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        async function loadCompanyNameSuggestions() {
+            try {
+                const response = await fetch('/api/admin/companies?limit=100');
+                if (!response.ok) return;
+                const result = await response.json();
+                const list = document.getElementById('companyNameSuggestions');
+                if (!list) return;
+
+                list.innerHTML = '';
+                (result.data || []).forEach(company => {
+                    const option = document.createElement('option');
+                    option.value = company.name;
+                    list.appendChild(option);
+                });
+
+                const orgFilter = document.getElementById('userOrgFilter');
+                if (orgFilter) {
+                    const currentValue = orgFilter.value;
+                    orgFilter.innerHTML = '<option value="">All Companies</option>';
+                    (result.data || []).forEach(company => {
+                        const option = document.createElement('option');
+                        option.value = String(company.id);
+                        option.textContent = company.name;
+                        orgFilter.appendChild(option);
+                    });
+                    orgFilter.value = currentValue;
+                }
+            } catch (error) {
+                console.error('Failed to load company suggestions:', error);
+            }
+        }
+
+        let hasLoadedSystemSettingsPanel = false;
+
+        async function loadSystemSettingsPanel(forceReload = false) {
+            if (hasLoadedSystemSettingsPanel && !forceReload) {
+                return;
+            }
+            try {
+                const response = await fetch('/api/admin/settings');
+                if (!response.ok) {
+                    throw new Error('Failed to load system settings');
+                }
+                hasLoadedSystemSettingsPanel = true;
+            } catch (error) {
+                console.error('Failed to load system settings panel:', error);
+            }
+        }
+
+        async function saveSettings() {
+            const payload = {};
+
+            try {
+                const response = await fetch('/api/admin/settings', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) {
+                    const err = await response.json().catch(() => ({}));
+                    throw new Error(err.error || 'Failed to save settings');
+                }
+
+                await loadSystemSettingsPanel(true);
+                alert('Settings saved successfully!');
+            } catch (error) {
+                alert(`Failed to save settings: ${error.message}`);
+            }
         }
 
         function loadMoreAuditLogs() {
-            // In production, fetch more audit logs
-            alert('Loading more audit logs...');
+            if (!auditHasMore) return;
+            loadAuditLogs(auditCurrentPage + 1, true);
         }
 
         // ============ COMPANY DASHBOARD MODAL ============
@@ -3786,7 +5721,6 @@
                 id: 1,
                 name: 'Acme Corporation',
                 logo: 'AC',
-                serviceType: 'Software',
                 status: 'active',
                 createdDate: 'Jan 15, 2026',
                 email: 'contact@acme.com',
@@ -3812,7 +5746,6 @@
                 id: 2,
                 name: 'Tech Solutions Inc',
                 logo: 'TS',
-                serviceType: 'Hardware',
                 status: 'active',
                 createdDate: 'Jan 10, 2026',
                 email: 'info@techsol.com',
@@ -3836,7 +5769,6 @@
                 id: 3,
                 name: 'Global Services Ltd',
                 logo: 'GS',
-                serviceType: 'Software',
                 status: 'suspended',
                 createdDate: 'Jan 5, 2026',
                 email: 'admin@globalsvc.com',
@@ -3867,7 +5799,6 @@
             // Update header
             document.getElementById('companyLogo').textContent = currentCompanyData.logo;
             document.getElementById('companyNameTitle').textContent = currentCompanyData.name;
-            document.getElementById('companyServiceType').textContent = currentCompanyData.serviceType;
             document.getElementById('companyCreatedDate').textContent = 'Member since ' + currentCompanyData.createdDate;
 
             // Update status badge
@@ -3889,12 +5820,14 @@
 
             // Update toggle button
             const toggleBtn = document.getElementById('btnToggleStatus');
-            if (currentCompanyData.status === 'active') {
-                toggleBtn.className = 'btn-action btn-suspend';
-                toggleBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="10" x2="14" y1="15" y2="15"/></svg> Suspend';
-            } else {
-                toggleBtn.className = 'btn-action btn-activate';
-                toggleBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Activate';
+            if (toggleBtn) {
+                if (currentCompanyData.status === 'active') {
+                    toggleBtn.className = 'btn-action btn-suspend';
+                    toggleBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="10" x2="14" y1="15" y2="15"/></svg> Suspend';
+                } else {
+                    toggleBtn.className = 'btn-action btn-activate';
+                    toggleBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Activate';
+                }
             }
 
             // Update users table
@@ -3913,24 +5846,48 @@
                 </tr>
             `).join('');
 
-            // Update activity timeline
-            const activityTimeline = document.getElementById('companyActivityTimeline');
-            const activityIcons = {
-                ticket: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5v2"/><path d="M15 11v2"/><path d="M15 17v2"/><path d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>',
-                status: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
-                user: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>'
-            };
-            activityTimeline.innerHTML = currentCompanyData.activities.map(activity => `
-                <div class="activity-item">
-                    <div class="activity-icon ${activity.type}">
-                        ${activityIcons[activity.type]}
-                    </div>
-                    <div class="activity-content">
-                        <div class="activity-text">${activity.text}</div>
-                        <div class="activity-time">${activity.time}</div>
-                    </div>
-                </div>
-            `).join('');
+            // Update ticket status overview
+            const statusContainer = document.getElementById('companyTicketStatusList');
+            const ticketStatusConfig = [
+                { status: 'new', name: 'New', class: 'new' },
+                { status: 'assigned', name: 'Assigned', class: 'assigned' },
+                { status: 'in_progress', name: 'In Progress', class: 'in_progress' },
+                { status: 'closed', name: 'Closed', class: 'closed' }
+            ];
+            const companyTickets = Array.isArray(currentCompanyData.tickets) ? currentCompanyData.tickets : [];
+
+            if (statusContainer) {
+                statusContainer.innerHTML = ticketStatusConfig.map(statusConfig => {
+                    const statusTickets = companyTickets.filter(t => (t.status || '').toLowerCase() === statusConfig.status);
+                    const ticketItems = statusTickets.map(ticket => `
+                        <div class="ticket-item">
+                            <div class="ticket-item-left">
+                                <span class="ticket-id">${ticket.ticket_id || ticket.id || '-'}</span>
+                                <span class="ticket-subject">${ticket.subject || 'No subject'}</span>
+                            </div>
+                            <div class="ticket-item-right">
+                                <span class="ticket-priority priority-${(ticket.priority || 'medium').toLowerCase()}">${(ticket.priority || 'medium').toLowerCase()}</span>
+                                <span class="ticket-date">${ticket.createdDate || ticket.created_date || '-'}</span>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    return `
+                        <div class="ticket-status-group">
+                            <div class="ticket-status-header">
+                                <div class="ticket-status-left">
+                                    <div class="ticket-status-dot ${statusConfig.class}"></div>
+                                    <span class="ticket-status-name">${statusConfig.name}</span>
+                                </div>
+                                <span class="ticket-status-count">${statusTickets.length}</span>
+                            </div>
+                            <div class="ticket-status-tickets">
+                                ${ticketItems || '<div class="ticket-item"><span class="text-muted">No tickets</span></div>'}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
 
             // Initialize/update chart
             initCompanyChart(currentCompanyData.ticketHistory);
@@ -3998,9 +5955,84 @@
         }
 
         function editCompany() {
-            if (currentCompanyData) {
-                alert('Edit company: ' + currentCompanyData.name);
-                // In production, open edit modal or navigate to edit page
+            if (currentCompanyData && currentCompanyData.id) {
+                closeModal('companyDashboardModal');
+                // Open edit modal with company data
+                openEditCompanyModal(currentCompanyData.id);
+            }
+        }
+
+        // Open edit company modal and populate with data
+        async function openEditCompanyModal(companyId) {
+            try {
+                const response = await fetch(`/api/admin/companies/${companyId}`);
+                if (!response.ok) throw new Error('Failed to load company');
+                const company = await response.json();
+
+                // Populate form fields
+                document.getElementById('editCompanyId').value = company.id;
+                document.getElementById('editCompanyName').value = company.name || '';
+                document.getElementById('editCompanyAddress').value = company.address || '';
+                document.getElementById('editCompanyContact').value = company.contact_info || '';
+
+                const logoImage = document.getElementById('editCompanyLogoImage');
+                const logoInitials = document.getElementById('editCompanyLogoInitials');
+                const removeLogoBtn = document.getElementById('removeCompanyLogoBtn');
+                const logoUploadInput = document.getElementById('editCompanyLogoUpload');
+                if (logoImage && logoInitials) {
+                    if (company.logo_url) {
+                        logoImage.src = company.logo_url;
+                        logoImage.style.display = 'block';
+                        logoInitials.style.display = 'none';
+                        removeLogoBtn?.classList.remove('d-none');
+                    } else {
+                        logoImage.src = '';
+                        logoImage.style.display = 'none';
+                        logoInitials.textContent = getInitials(company.name || 'Company');
+                        logoInitials.style.display = 'block';
+                        removeLogoBtn?.classList.add('d-none');
+                    }
+                }
+                if (logoUploadInput) logoUploadInput.value = '';
+
+                // Show modal
+                document.getElementById('editCompanyModal').classList.add('show');
+            } catch (error) {
+                alert('Failed to load company: ' + error.message);
+            }
+        }
+
+        // Save company changes
+        async function saveCompanyChanges() {
+            const companyId = document.getElementById('editCompanyId').value;
+            const data = {
+                name: document.getElementById('editCompanyName').value.trim(),
+                address: document.getElementById('editCompanyAddress').value.trim(),
+                contact_info: document.getElementById('editCompanyContact').value.trim()
+            };
+
+            if (!data.name) {
+                alert('Company name is required');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/admin/companies/${companyId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to update company');
+                }
+
+                alert('Company updated successfully');
+                closeModal('editCompanyModal');
+                loadCompanies(); // Refresh companies list
+            } catch (error) {
+                alert('Error: ' + error.message);
             }
         }
 
@@ -4027,6 +6059,7 @@
                 }
             });
         });
+
     </script>
 </body>
 

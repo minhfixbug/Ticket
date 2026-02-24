@@ -1,0 +1,497 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - Service Ticket System{% endblock %}
+{% block description %}Manage your account settings{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --bg-body: #f8f9fa;
+        --bg-card: #ffffff;
+        --bg-nav: #ffffff;
+        --text-primary: #212529;
+        --text-secondary: #6c757d;
+        --border-color: #e9ecef;
+    }
+
+    [data-theme="dark"] {
+        --bg-body: #0f1115;
+        --bg-card: #1a1d23;
+        --bg-nav: #1a1d23;
+        --text-primary: #f8f9fa;
+        --text-secondary: #adb5bd;
+        --border-color: #2d3139;
+    }
+
+    body {
+        font-family: 'Source Sans 3', -apple-system, BlinkMacSystemFont, sans-serif;
+        background-color: var(--bg-body);
+        color: var(--text-primary);
+    }
+
+    .navbar {
+        background: var(--bg-nav);
+        border-bottom: 1px solid var(--border-color);
+        padding: 0.75rem 0;
+    }
+
+    .navbar-brand img {
+        height: 40px;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-weight: 500;
+        margin-bottom: 1.5rem;
+    }
+
+    .back-link:hover {
+        color: var(--bs-primary);
+    }
+
+    .page-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 2rem;
+    }
+
+    .settings-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .section-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .section-desc {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        margin-bottom: 1rem;
+    }
+
+    .setting-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .setting-row:last-child {
+        border-bottom: none;
+    }
+
+    .setting-info {
+        flex: 1;
+    }
+
+    .setting-title {
+        font-weight: 500;
+        margin-bottom: 0.25rem;
+    }
+
+    .setting-desc {
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+    }
+
+    .form-check-input {
+        width: 48px;
+        height: 24px;
+        cursor: pointer;
+    }
+
+    .form-check-input:checked {
+        background-color: var(--bs-primary);
+        border-color: var(--bs-primary);
+    }
+
+    .theme-options {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .theme-option {
+        padding: 0.75rem 1.5rem;
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s;
+    }
+
+    .theme-option:hover {
+        border-color: var(--bs-primary);
+    }
+
+    .theme-option.active {
+        border-color: var(--bs-primary);
+        background-color: rgba(3, 105, 161, 0.1);
+    }
+
+    .btn-danger-outline {
+        border: 1px solid #dc3545;
+        color: #dc3545;
+        font-weight: 500;
+        padding: 0.625rem 1.25rem;
+        border-radius: 8px;
+        background: transparent;
+    }
+
+    .btn-danger-outline:hover {
+        background-color: #dc3545;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<!-- Navigation -->
+<nav class="navbar sticky-top">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand"
+            href="{% if current_user.role.value == 'service_manager' %}{{ url_for('pages.manager_dashboard') }}{% elif current_user.role.value == 'technician' %}{{ url_for('pages.technician_dashboard') }}{% else %}{{ url_for('pages.customer_dashboard') }}{% endif %}">
+            <img src="{{ url_for('static', filename='images/teampl.png') }}" alt="TEAMPL Logo"
+                onerror="this.style.display='none'">
+            <img src="{{ url_for('static', filename='images/Tempust.png') }}" alt="Tempust Logo"
+                onerror="this.style.display='none'">
+        </a>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<main class="container py-4" style="max-width: 800px;">
+    <a href="{% if current_user.role.value == 'service_manager' %}{{ url_for('pages.manager_dashboard') }}{% elif current_user.role.value == 'technician' %}{{ url_for('pages.technician_dashboard') }}{% else %}{{ url_for('pages.customer_dashboard') }}{% endif %}"
+        class="back-link">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <path d="m15 18-6-6 6-6" />
+        </svg>
+        Back to Dashboard
+    </a>
+
+    <h1 class="page-title">Settings</h1>
+
+    <!-- Appearance -->
+    <div class="settings-card">
+        <h3 class="section-title">Appearance</h3>
+        <p class="section-desc">Customize how the application looks</p>
+
+        <div class="setting-row">
+            <div class="setting-info">
+                <div class="setting-title">Theme</div>
+                <div class="setting-desc">Choose your preferred color theme</div>
+            </div>
+            <div class="theme-options">
+                <div class="theme-option" data-theme="light" onclick="setTheme('light')">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M12 2v2" />
+                        <path d="M12 20v2" />
+                        <path d="m4.93 4.93 1.41 1.41" />
+                        <path d="m17.66 17.66 1.41 1.41" />
+                        <path d="M2 12h2" />
+                        <path d="M20 12h2" />
+                        <path d="m6.34 17.66-1.41 1.41" />
+                        <path d="m19.07 4.93-1.41 1.41" />
+                    </svg>
+                    Light
+                </div>
+                <div class="theme-option" data-theme="dark" onclick="setTheme('dark')">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                    </svg>
+                    Dark
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="settings-card">
+        <h3 class="section-title">Notifications</h3>
+        <p class="section-desc">Configure how you receive notifications</p>
+
+        <div class="setting-row">
+            <div class="setting-info">
+                <div class="setting-title">In-app Notifications</div>
+                <div class="setting-desc">Receive notifications within the application</div>
+            </div>
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="inAppNotif" checked>
+            </div>
+        </div>
+
+        <div class="setting-row">
+            <div class="setting-info">
+                <div class="setting-title">Email Notifications</div>
+                <div class="setting-desc">Receive notifications via email (Coming soon)</div>
+            </div>
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="emailNotif" disabled>
+            </div>
+        </div>
+
+        <div class="setting-row">
+            <div class="setting-info">
+                <div class="setting-title">Ticket Updates</div>
+                <div class="setting-desc">Get notified when your tickets are updated</div>
+            </div>
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="ticketNotif" checked>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account -->
+    <div class="settings-card">
+        <h3 class="section-title">Account</h3>
+        <p class="section-desc">Manage your account</p>
+
+        <div class="setting-row">
+            <div class="setting-info">
+                <div class="setting-title">Sign Out</div>
+                <div class="setting-desc">Sign out from your account on this device</div>
+            </div>
+            <a href="{{ url_for('auth.logout_redirect') }}" class="btn btn-danger-outline">Sign Out</a>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-end mt-3">
+        <button type="button" class="btn btn-primary" id="saveSettingsBtn">Save Changes</button>
+    </div>
+    <div id="unsavedChangesNotice" class="small text-warning mt-2" style="display: none;" aria-live="polite">You have unsaved changes.</div>
+    <div id="settingsSaveMessage" class="text-muted small mt-2" aria-live="polite"></div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const SETTINGS_API_URL = '/api/settings/preferences';
+
+    const defaultPreferences = {
+        theme: 'light',
+        inAppNotif: true,
+        emailNotif: false,
+        ticketNotif: true
+    };
+    let persistedPreferences = { ...defaultPreferences };
+    let hasUnsavedChanges = false;
+
+    function normalizePreferences(preferences) {
+        return {
+            theme: preferences?.theme === 'dark' ? 'dark' : 'light',
+            inAppNotif: Boolean(preferences?.inAppNotif),
+            emailNotif: Boolean(preferences?.emailNotif),
+            ticketNotif: Boolean(preferences?.ticketNotif)
+        };
+    }
+
+    function preferencesEqual(a, b) {
+        return a.theme === b.theme
+            && a.inAppNotif === b.inAppNotif
+            && a.emailNotif === b.emailNotif
+            && a.ticketNotif === b.ticketNotif;
+    }
+
+    function updateThemeButtons() {
+        const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+        document.querySelectorAll('.theme-option').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.theme === currentTheme);
+        });
+    }
+
+    function cachePreferences(preferences) {
+        const normalized = normalizePreferences(preferences);
+        localStorage.setItem('theme', normalized.theme);
+        localStorage.setItem('setting_inAppNotif', String(normalized.inAppNotif));
+        localStorage.setItem('setting_emailNotif', String(normalized.emailNotif));
+        localStorage.setItem('setting_ticketNotif', String(normalized.ticketNotif));
+    }
+
+    function loadCachedPreferences() {
+        return normalizePreferences({
+            theme: localStorage.getItem('theme') || defaultPreferences.theme,
+            inAppNotif: localStorage.getItem('setting_inAppNotif') !== null
+                ? localStorage.getItem('setting_inAppNotif') === 'true'
+                : defaultPreferences.inAppNotif,
+            emailNotif: localStorage.getItem('setting_emailNotif') !== null
+                ? localStorage.getItem('setting_emailNotif') === 'true'
+                : defaultPreferences.emailNotif,
+            ticketNotif: localStorage.getItem('setting_ticketNotif') !== null
+                ? localStorage.getItem('setting_ticketNotif') === 'true'
+                : defaultPreferences.ticketNotif
+        });
+    }
+
+    function applyPreferences(preferences) {
+        const normalized = normalizePreferences(preferences);
+        document.documentElement.setAttribute('data-theme', normalized.theme);
+        updateThemeButtons();
+
+        const inApp = document.getElementById('inAppNotif');
+        const email = document.getElementById('emailNotif');
+        const ticket = document.getElementById('ticketNotif');
+
+        if (inApp) inApp.checked = normalized.inAppNotif;
+        if (email) email.checked = normalized.emailNotif;
+        if (ticket) ticket.checked = normalized.ticketNotif;
+    }
+
+    function readPreferencesFromUi() {
+        return normalizePreferences({
+            theme: document.documentElement.getAttribute('data-theme') || defaultPreferences.theme,
+            inAppNotif: document.getElementById('inAppNotif')?.checked ?? defaultPreferences.inAppNotif,
+            emailNotif: document.getElementById('emailNotif')?.checked ?? defaultPreferences.emailNotif,
+            ticketNotif: document.getElementById('ticketNotif')?.checked ?? defaultPreferences.ticketNotif
+        });
+    }
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+            return await fetch(url, { ...options, signal: controller.signal });
+        } finally {
+            clearTimeout(timeoutId);
+        }
+    }
+
+    async function savePreferences(preferences) {
+        try {
+            const response = await fetchWithTimeout(SETTINGS_API_URL, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ preferences })
+            }, 8000);
+            if (!response.ok) {
+                const err = await response.json().catch(() => ({}));
+                throw new Error(err.error || 'Failed to save settings');
+            }
+            const payload = await response.json();
+            return { ...defaultPreferences, ...payload.preferences };
+        } catch (error) {
+            console.error('Failed to save settings:', error);
+            return null;
+        }
+    }
+
+    async function saveCurrentPreferences() {
+        const current = readPreferencesFromUi();
+        const saved = await savePreferences(current);
+        if (saved) {
+            const normalizedSaved = normalizePreferences(saved);
+            applyPreferences(normalizedSaved);
+            cachePreferences(normalizedSaved);
+            persistedPreferences = normalizedSaved;
+            hasUnsavedChanges = false;
+            setUnsavedChangesNotice(false);
+            return true;
+        }
+        return false;
+    }
+
+    function setSaveMessage(message, type = 'muted') {
+        const messageEl = document.getElementById('settingsSaveMessage');
+        if (!messageEl) return;
+        messageEl.className = `small mt-2 text-${type}`;
+        messageEl.textContent = message;
+    }
+
+    function setUnsavedChangesNotice(show) {
+        const noticeEl = document.getElementById('unsavedChangesNotice');
+        if (!noticeEl) return;
+        noticeEl.style.display = show ? 'block' : 'none';
+    }
+
+    function refreshUnsavedState() {
+        hasUnsavedChanges = !preferencesEqual(readPreferencesFromUi(), persistedPreferences);
+        setUnsavedChangesNotice(hasUnsavedChanges);
+    }
+
+    function revertUnsavedPreviewIfNeeded() {
+        if (!hasUnsavedChanges) return;
+        applyPreferences(persistedPreferences);
+        hasUnsavedChanges = false;
+        setUnsavedChangesNotice(false);
+        setSaveMessage('', 'muted');
+    }
+
+    async function loadPreferences() {
+        const cached = loadCachedPreferences();
+        persistedPreferences = cached;
+        applyPreferences(cached);
+        hasUnsavedChanges = false;
+        setUnsavedChangesNotice(false);
+
+        try {
+            const response = await fetchWithTimeout(SETTINGS_API_URL, {}, 5000);
+            if (!response.ok) {
+                throw new Error('Failed to load settings');
+            }
+            const payload = await response.json();
+            const saved = normalizePreferences({ ...defaultPreferences, ...payload.preferences });
+            applyPreferences(saved);
+            cachePreferences(saved);
+            persistedPreferences = saved;
+            hasUnsavedChanges = false;
+            setUnsavedChangesNotice(false);
+        } catch (error) {
+            console.error('Using cached settings fallback:', error);
+        }
+    }
+
+    function setTheme(theme) {
+        const normalizedTheme = theme === 'dark' ? 'dark' : 'light';
+        const current = readPreferencesFromUi();
+        current.theme = normalizedTheme;
+        applyPreferences(current);
+        refreshUnsavedState();
+    }
+
+    async function saveSettingsManually() {
+        setSaveMessage('Saving settings...', 'muted');
+        const ok = await saveCurrentPreferences();
+        if (ok) {
+            setSaveMessage('Settings saved successfully.', 'success');
+        } else {
+            setSaveMessage('Could not save settings. Please try again.', 'danger');
+        }
+        refreshUnsavedState();
+    }
+
+    document.querySelectorAll('.form-check-input').forEach(checkbox => {
+        if (checkbox.disabled) return;
+        checkbox.addEventListener('change', () => {
+            refreshUnsavedState();
+        });
+    });
+
+    document.getElementById('saveSettingsBtn')?.addEventListener('click', () => {
+        void saveSettingsManually();
+    });
+
+    document.querySelector('.back-link')?.addEventListener('click', () => {
+        revertUnsavedPreviewIfNeeded();
+    });
+    window.addEventListener('beforeunload', () => {
+        revertUnsavedPreviewIfNeeded();
+    });
+
+    void loadPreferences();
+</script>
+{% endblock %}

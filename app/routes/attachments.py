@@ -12,18 +12,46 @@ from datetime import datetime
 
 from flask import Blueprint, jsonify, request, send_from_directory, current_app
 from flask_login import current_user, login_required
+from sqlalchemy.exc import OperationalError, ProgrammingError
 from werkzeug.utils import secure_filename
 
 from app import db
 from app.models import Attachment, AttachmentType, Ticket, Message, UserRole
 from app.models.notification import Notification
-from app.routes.socket_events import broadcast_notification
+from app.models.system_setting import SystemSetting
+from app.routes.socket_events import broadcast_message, broadcast_notification
+from app.services.notification_preference_service import (
+    should_send_ticket_activity_notification,
+)
 
 attachments_bp = Blueprint("attachments", __name__)
 
 # Allowed file extensions
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'txt', 'zip'}
-MAX_FILE_SIZE = 10 * 1024 * 1024  # 10MB
+DEFAULT_MAX_FILE_SIZE_MB = 10
+
+
+def get_max_upload_size_bytes() -> tuple[int, int]:
+    """
+    Resolve configured max attachment size in bytes and MB.
+
+    Returns:
+        Tuple of (max_bytes, max_mb)
+    """
+    fallback_mb = DEFAULT_MAX_FILE_SIZE_MB
+    try:
+        settings = SystemSetting.get_public_settings()
+        max_mb = settings.get("max_attachment_size_mb", fallback_mb)
+        if isinstance(max_mb, bool):
+            raise ValueError("invalid bool for max_attachment_size_mb")
+        max_mb = int(max_mb)
+        if max_mb < 1:
+            raise ValueError("max_attachment_size_mb must be positive")
+    except (OperationalError, ProgrammingError, TypeError, ValueError):
+        db.session.rollback()
+        max_mb = fallback_mb
+
+    return max_mb * 1024 * 1024, max_mb
 
 
 def allowed_file(filename):
@@ -71,8 +99,9 @@ def upload_attachment():
     file_size = file.tell()
     file.seek(0)
     
-    if file_size > MAX_FILE_SIZE:
-        return jsonify({"error": f"File too large. Maximum size: {MAX_FILE_SIZE // (1024*1024)}MB"}), 400
+    max_file_size_bytes, max_file_size_mb = get_max_upload_size_bytes()
+    if file_size > max_file_size_bytes:
+        return jsonify({"error": f"File too large. Maximum size: {max_file_size_mb}MB"}), 400
     
     # Get ticket
     ticket_id = request.form.get('ticket_id')
@@ -144,6 +173,11 @@ def upload_attachment():
     db.session.add(attachment)
     db.session.commit()
 
+    # BUG-062 FIX: Message-linked attachments must trigger a room update so
+    # all clients re-render with attachment metadata immediately.
+    if message_id is not None:
+        broadcast_message(ticket.id, message.to_dict(include_attachments=True))
+
     # BUG-015 FIX: Send notification when attachment is uploaded
     # Only send if NOT linked to a message (standalone attachment)
     # Message attachments are handled by the message notification
@@ -152,11 +186,11 @@ def upload_attachment():
 
         if current_user.role == UserRole.CUSTOMER:
             # Notify technician
-            if ticket.assigned_to:
+            if ticket.assigned_to and should_send_ticket_activity_notification(ticket.assigned_to):
                 if is_image:
-                    notification_msg = f"#{ticket.id} - Customer has sent you an image"
+                    notification_msg = f"{ticket.ticket_id} - Customer has sent you an image"
                 else:
-                    notification_msg = f"#{ticket.id} - Customer has sent you a file"
+                    notification_msg = f"{ticket.ticket_id} - Customer has sent you a file"
 
                 notification = Notification(
                     company_id=ticket.company_id,
@@ -185,27 +219,28 @@ def upload_attachment():
                 sender_label = current_user.full_name
 
             if is_image:
-                notification_msg = f"#{ticket.id} - {sender_label} has sent you an image"
+                notification_msg = f"{ticket.ticket_id} - {sender_label} has sent you an image"
             else:
-                notification_msg = f"#{ticket.id} - {sender_label} has sent you a file"
+                notification_msg = f"{ticket.ticket_id} - {sender_label} has sent you a file"
 
-            notification = Notification(
-                company_id=ticket.company_id,
-                user_id=ticket.customer_id,
-                ticket_id=ticket.id,
-                type="message_received",
-                title="New Attachment",
-                message=notification_msg,
-            )
-            db.session.add(notification)
-            db.session.commit()
+            if should_send_ticket_activity_notification(ticket.customer_id):
+                notification = Notification(
+                    company_id=ticket.company_id,
+                    user_id=ticket.customer_id,
+                    ticket_id=ticket.id,
+                    type="message_received",
+                    title="New Attachment",
+                    message=notification_msg,
+                )
+                db.session.add(notification)
+                db.session.commit()
 
-            broadcast_notification(ticket.customer_id, {
-                "type": "message_received",
-                "title": "New Attachment",
-                "message": notification_msg,
-                "ticket_id": ticket.id
-            })
+                broadcast_notification(ticket.customer_id, {
+                    "type": "message_received",
+                    "title": "New Attachment",
+                    "message": notification_msg,
+                    "ticket_id": ticket.id
+                })
 
     return jsonify(attachment.to_dict()), 201
 

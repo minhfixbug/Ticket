@@ -182,18 +182,290 @@
                 transition-duration: 0.01ms !important;
             }
         }
+
+        /* Shared navbar component enhancement animations */
+        @keyframes notificationDropdownIn {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes userMenuDropdownIn {
+            from {
+                opacity: 0;
+                transform: translateY(-6px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes notificationBadgePop {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.15);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .notification-menu.show {
+            animation: notificationDropdownIn 0.18s ease-out;
+        }
+
+        .dropdown-menu.show {
+            animation: userMenuDropdownIn 0.16s ease-out;
+            transform-origin: top right;
+        }
+
+        .notification-badge.bell-badge-pop {
+            animation: notificationBadgePop 0.22s ease-out;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .notification-menu.show,
+            .dropdown-menu.show,
+            .notification-badge.bell-badge-pop {
+                animation: none !important;
+            }
+        }
     </style>
 
     {% block extra_css %}{% endblock %}
 </head>
 
-<body>
+<body data-authenticated="{{ 'true' if current_user.is_authenticated else 'false' }}"
+    data-user-id="{{ current_user.id if current_user.is_authenticated else '' }}">
     {% block body %}
     {% block content %}{% endblock %}
     {% endblock %}
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () {
+            const THEME_KEY = 'theme';
+            const PREFERENCES_API = '/api/settings/preferences';
+            let cachedPreferences = {};
+            let hasLoadedPreferences = false;
+            let inFlightLoadPromise = null;
+
+            function normalizeTheme(themeCandidate) {
+                return String(themeCandidate || '').toLowerCase() === 'dark' ? 'dark' : 'light';
+            }
+
+            function applyTheme(theme) {
+                const normalizedTheme = normalizeTheme(theme);
+                document.documentElement.setAttribute('data-theme', normalizedTheme);
+                localStorage.setItem(THEME_KEY, normalizedTheme);
+                return normalizedTheme;
+            }
+
+            function isAuthenticatedSession() {
+                return document.body?.dataset?.authenticated === 'true';
+            }
+
+            async function safeParseJson(response) {
+                try {
+                    return await response.json();
+                } catch (error) {
+                    return null;
+                }
+            }
+
+            async function loadPreferences(force = false) {
+                if (!isAuthenticatedSession()) {
+                    hasLoadedPreferences = true;
+                    cachedPreferences = {};
+                    return cachedPreferences;
+                }
+
+                if (!force && hasLoadedPreferences) {
+                    return cachedPreferences;
+                }
+
+                if (!force && inFlightLoadPromise) {
+                    return inFlightLoadPromise;
+                }
+
+                inFlightLoadPromise = fetch(PREFERENCES_API, {
+                    method: 'GET',
+                    credentials: 'include',
+                    headers: { 'Accept': 'application/json' }
+                })
+                    .then(async (response) => {
+                        if (!response.ok) {
+                            return {};
+                        }
+                        const payload = await safeParseJson(response);
+                        if (!payload || typeof payload.preferences !== 'object') {
+                            return {};
+                        }
+                        return payload.preferences;
+                    })
+                    .catch(() => ({}))
+                    .then((preferences) => {
+                        cachedPreferences = { ...preferences };
+                        hasLoadedPreferences = true;
+                        return cachedPreferences;
+                    })
+                    .finally(() => {
+                        inFlightLoadPromise = null;
+                    });
+
+                return inFlightLoadPromise;
+            }
+
+            async function savePreferences(preferencePatch) {
+                if (!isAuthenticatedSession() || !preferencePatch || typeof preferencePatch !== 'object') {
+                    return { ok: false, preferences: cachedPreferences };
+                }
+
+                try {
+                    const response = await fetch(PREFERENCES_API, {
+                        method: 'PUT',
+                        credentials: 'include',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({ preferences: preferencePatch })
+                    });
+
+                    if (!response.ok) {
+                        return { ok: false, preferences: cachedPreferences };
+                    }
+
+                    const payload = await safeParseJson(response);
+                    if (payload && payload.preferences && typeof payload.preferences === 'object') {
+                        cachedPreferences = { ...payload.preferences };
+                        hasLoadedPreferences = true;
+                    } else {
+                        cachedPreferences = { ...cachedPreferences, ...preferencePatch };
+                    }
+                    return { ok: true, preferences: cachedPreferences };
+                } catch (error) {
+                    return { ok: false, preferences: cachedPreferences };
+                }
+            }
+
+            async function initTheme(options = {}) {
+                const localTheme = normalizeTheme(localStorage.getItem(THEME_KEY));
+                applyTheme(localTheme);
+
+                let finalTheme = localTheme;
+                try {
+                    const preferences = await loadPreferences();
+                    const serverTheme = normalizeTheme(preferences.theme);
+                    if (serverTheme !== localTheme) {
+                        finalTheme = applyTheme(serverTheme);
+                    } else {
+                        finalTheme = serverTheme;
+                    }
+                } catch (error) {
+                    finalTheme = localTheme;
+                }
+
+                if (typeof options.onApplied === 'function') {
+                    options.onApplied(finalTheme);
+                }
+                return finalTheme;
+            }
+
+            async function setTheme(theme, options = {}) {
+                const nextTheme = applyTheme(theme);
+                if (options.persist !== false) {
+                    await savePreferences({ theme: nextTheme });
+                }
+                if (typeof options.onApplied === 'function') {
+                    options.onApplied(nextTheme);
+                }
+                return nextTheme;
+            }
+
+            async function toggleTheme(options = {}) {
+                const currentTheme = normalizeTheme(document.documentElement.getAttribute('data-theme'));
+                const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                return setTheme(nextTheme, options);
+            }
+
+            function animateNotificationBadge(badgeElement, unreadCount) {
+                if (!badgeElement) {
+                    return;
+                }
+                const hasUnread = Number(unreadCount) > 0;
+                if (!hasUnread) {
+                    badgeElement.classList.remove('bell-badge-pop');
+                    return;
+                }
+                badgeElement.classList.remove('bell-badge-pop');
+                void badgeElement.offsetWidth;
+                badgeElement.classList.add('bell-badge-pop');
+            }
+
+            function enhanceNotificationDropdown(options = {}) {
+                const bellElement = document.getElementById(options.bellId || 'notificationBell');
+                const menuElement = document.getElementById(options.menuId || 'notificationMenu');
+                if (!bellElement || !menuElement) {
+                    return;
+                }
+
+                const closeMenu = () => {
+                    menuElement.classList.remove('show');
+                    bellElement.setAttribute('aria-expanded', 'false');
+                };
+
+                bellElement.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    const willOpen = !menuElement.classList.contains('show');
+                    menuElement.classList.toggle('show', willOpen);
+                    bellElement.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+                    if (willOpen && typeof options.onOpen === 'function') {
+                        options.onOpen();
+                    }
+                });
+
+                document.addEventListener('click', (event) => {
+                    if (!bellElement.contains(event.target) && !menuElement.contains(event.target)) {
+                        closeMenu();
+                    }
+                });
+
+                bellElement.addEventListener('keydown', (event) => {
+                    if (event.key === 'Escape') {
+                        closeMenu();
+                        bellElement.focus();
+                    }
+                });
+                menuElement.addEventListener('keydown', (event) => {
+                    if (event.key === 'Escape') {
+                        closeMenu();
+                        bellElement.focus();
+                    }
+                });
+            }
+
+            window.AppUI = {
+                loadPreferences,
+                savePreferences,
+                initTheme,
+                setTheme,
+                toggleTheme,
+                animateNotificationBadge,
+                enhanceNotificationDropdown
+            };
+        })();
+    </script>
     {% block extra_js %}{% endblock %}
 </body>
 

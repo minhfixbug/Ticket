@@ -1,0 +1,1439 @@
+<!--
+================================================================================
+  PROFESSIONAL ASSIGN TECHNICIAN MODAL COMPONENT - STANDALONE
+================================================================================
+  Features:
+  - Trust & Authority design pattern
+  - Professional blue + neutral grey color scheme
+  - Glassmorphism effects
+  - Technician cards with status badges, workload, ratings
+  - Smooth animations (150-300ms)
+  - Full keyboard accessibility with visible focus states
+  - Responsive design
+  - Dark/light theme support
+
+  Usage:
+  - Copy the CSS styles to your stylesheet
+  - Copy the HTML structure
+  - Copy the JavaScript for interactivity
+  - Customize technician data as needed
+================================================================================
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assign Technician Modal - Professional</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --bg-hover: #F1F5F9;
+            --border-color: #E2E8F0;
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-muted: #94A3B8;
+            --accent-color: #0369A1;
+            --accent-hover: #0284C7;
+            --accent-light: rgba(3, 105, 161, 0.1);
+            --success-color: #10B981;
+            --warning-color: #F59E0B;
+            --danger-color: #EF4444;
+            --shadow-color: rgba(15, 23, 42, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0F172A;
+            --bg-card: #1E293B;
+            --bg-hover: #334155;
+            --border-color: #334155;
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        /* Demo button */
+        .demo-btn {
+            padding: 1rem 2rem;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .demo-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow-color);
+        }
+
+        /* ============================================
+           MODAL OVERLAY
+           ============================================ */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1050;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            padding: 1rem;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* ============================================
+           MODAL CONTAINER
+           ============================================ */
+        .modal-container {
+            background: var(--bg-card);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 720px;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px var(--shadow-color);
+            transform: scale(0.95) translateY(10px);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.show .modal-container {
+            transform: scale(1) translateY(0);
+        }
+
+        /* ============================================
+           MODAL HEADER
+           ============================================ */
+        .modal-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1.5rem;
+        }
+
+        .modal-header-left {
+            flex: 1;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .modal-title svg {
+            width: 24px;
+            height: 24px;
+            color: var(--accent-color);
+            flex-shrink: 0;
+        }
+
+        .ticket-preview {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            background: var(--accent-light);
+            border-radius: 10px;
+            border: 1px solid rgba(3, 105, 161, 0.2);
+        }
+
+        .ticket-id-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            background: var(--bg-card);
+            padding: 0.25rem 0.625rem;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .ticket-subject {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 300px;
+        }
+
+        .modal-close-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--bg-hover);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+            color: var(--text-secondary);
+        }
+
+        .modal-close-btn:hover {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .modal-close-btn:focus {
+            outline: 2px solid var(--accent-color);
+            outline-offset: 2px;
+        }
+
+        .modal-close-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* ============================================
+           MODAL BODY
+           ============================================ */
+        .modal-body {
+            padding: 2rem;
+            overflow-y: auto;
+            max-height: calc(90vh - 180px);
+        }
+
+        /* Search & Filter Section */
+        .search-filter-section {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .search-wrapper {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 0.9375rem;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px var(--accent-light);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .filter-select {
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 0.9375rem;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 140px;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px var(--accent-light);
+        }
+
+        /* Section Title */
+        .section-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title svg {
+            width: 16px;
+            height: 16px;
+            color: var(--accent-color);
+        }
+
+        .technician-count {
+            margin-left: auto;
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+            text-transform: none;
+            letter-spacing: normal;
+        }
+
+        /* ============================================
+           TECHNICIAN CARDS GRID
+           ============================================ */
+        .technician-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .technician-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .technician-card:hover {
+            border-color: var(--accent-color);
+            box-shadow: 0 4px 12px var(--shadow-color);
+        }
+
+        .technician-card.selected {
+            border-color: var(--accent-color);
+            background: var(--accent-light);
+        }
+
+        .technician-card:focus {
+            outline: 2px solid var(--accent-color);
+            outline-offset: 2px;
+        }
+
+        .technician-card-radio {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .radio-indicator {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .technician-card.selected .radio-indicator {
+            border-color: var(--accent-color);
+            background: var(--accent-color);
+        }
+
+        .radio-indicator::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.15s ease;
+        }
+
+        .technician-card.selected .radio-indicator::after {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .technician-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .status-badge {
+            position: absolute;
+            bottom: -4px;
+            right: -4px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid var(--bg-card);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .status-badge.online {
+            background: var(--success-color);
+        }
+
+        .status-badge.busy {
+            background: var(--warning-color);
+        }
+
+        .status-badge.offline {
+            background: var(--text-muted);
+        }
+
+        .technician-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .technician-name {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .technician-role {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .technician-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .meta-item svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        .meta-item.workload-high {
+            color: var(--danger-color);
+        }
+
+        .meta-item.workload-medium {
+            color: var(--warning-color);
+        }
+
+        .meta-item.workload-low {
+            color: var(--success-color);
+        }
+
+        .meta-item.rating svg {
+            color: #F59E0B;
+        }
+
+        /* Workload Badge */
+        .workload-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .workload-badge.high {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .workload-badge.medium {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        .workload-badge.low {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        /* Skills Tags */
+        .skills-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.375rem;
+            margin-top: 0.5rem;
+        }
+
+        .skill-tag {
+            font-size: 0.6875rem;
+            padding: 0.25rem 0.5rem;
+            background: var(--bg-hover);
+            color: var(--text-secondary);
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        /* ============================================
+           SELECTED TECHNICIAN SUMMARY
+           ============================================ */
+        .selected-summary {
+            display: none;
+            padding: 1.25rem;
+            background: var(--accent-light);
+            border: 1px solid rgba(3, 105, 161, 0.2);
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+        }
+
+        .selected-summary.show {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .summary-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px var(--shadow-color);
+        }
+
+        .summary-info {
+            flex: 1;
+        }
+
+        .summary-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .summary-meta {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            flex-wrap: wrap;
+        }
+
+        .summary-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .summary-meta svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* ============================================
+           NOTES SECTION
+           ============================================ */
+        .notes-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .notes-textarea {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 0.9375rem;
+            font-family: inherit;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            resize: vertical;
+            min-height: 80px;
+            transition: all 0.2s ease;
+        }
+
+        .notes-textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px var(--accent-light);
+        }
+
+        .notes-textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .character-count {
+            text-align: right;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.375rem;
+        }
+
+        /* ============================================
+           MODAL FOOTER
+           ============================================ */
+        .modal-footer {
+            padding: 1.5rem 2rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .footer-info svg {
+            width: 16px;
+            height: 16px;
+            color: var(--text-muted);
+        }
+
+        .footer-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: inherit;
+        }
+
+        .btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .btn-secondary {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        .btn-secondary:focus {
+            outline: 2px solid var(--border-color);
+            outline-offset: 2px;
+        }
+
+        .btn-primary {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px var(--shadow-color);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary:focus {
+            outline: 2px solid var(--accent-color);
+            outline-offset: 2px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 0.9375rem;
+        }
+
+        /* Loading State */
+        .loading-state {
+            text-align: center;
+            padding: 3rem 2rem;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ============================================
+           RESPONSIVE DESIGN
+           ============================================ */
+        @media (max-width: 640px) {
+            .modal-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .ticket-subject {
+                max-width: none;
+            }
+
+            .modal-body {
+                padding: 1.5rem;
+            }
+
+            .search-filter-section {
+                flex-direction: column;
+            }
+
+            .search-wrapper,
+            .filter-select {
+                min-width: 100%;
+            }
+
+            .technician-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-footer {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .footer-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            .modal-overlay,
+            .modal-container,
+            .technician-card,
+            .btn,
+            .search-input,
+            .filter-select,
+            .notes-textarea {
+                transition: none;
+            }
+
+            .selected-summary {
+                animation: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Demo Button -->
+    <button class="demo-btn" id="openModalBtn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        Open Assign Technician Modal
+    </button>
+
+    <!-- ASSIGN TECHNICIAN MODAL -->
+    <div class="modal-overlay" id="assignTechnicianModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+        <div class="modal-container" role="document" tabindex="-1">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <div class="modal-header-left">
+                    <h2 class="modal-title" id="modalTitle">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                        Assign Technician
+                    </h2>
+                    <div class="ticket-preview">
+                        <span class="ticket-id-badge">#1004</span>
+                        <span class="ticket-subject">Production Line B - Complete System Failure</span>
+                    </div>
+                </div>
+                <button class="modal-close-btn" id="closeModalBtn" aria-label="Close modal" type="button">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 6 6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="modal-body">
+                <!-- Search & Filter -->
+                <div class="search-filter-section">
+                    <div class="search-wrapper">
+                        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/>
+                            <path d="m21 21-4.35-4.35"/>
+                        </svg>
+                        <input type="text" class="search-input" id="searchInput" placeholder="Search technicians by name or skill..." aria-label="Search technicians">
+                    </div>
+                    <select class="filter-select" id="statusFilter" aria-label="Filter by status">
+                        <option value="">All Status</option>
+                        <option value="online">Online</option>
+                        <option value="busy">Busy</option>
+                    </select>
+                    <select class="filter-select" id="availabilityFilter" aria-label="Filter by availability">
+                        <option value="">All Availability</option>
+                        <option value="available">Available Now</option>
+                        <option value="low">Low Workload</option>
+                    </select>
+                </div>
+
+                <!-- Available Technicians Section -->
+                <div class="section-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    Available Technicians
+                    <span class="technician-count" id="technicianCount">6 technicians</span>
+                </div>
+
+                <div class="technician-grid" id="technicianGrid">
+                    <!-- Technician Card 1 -->
+                    <div class="technician-card" tabindex="0" role="button" aria-pressed="false" data-technician-id="mike">
+                        <input type="radio" name="technician" class="technician-card-radio" value="mike">
+                        <div class="radio-indicator"></div>
+                        <div class="technician-avatar" style="background: linear-gradient(135deg, #3B82F6, #1D4ED8);">
+                            MT
+                            <span class="status-badge online"></span>
+                        </div>
+                        <div class="technician-info">
+                            <div class="technician-name">Mike Technician</div>
+                            <div class="technician-role">Senior Technician</div>
+                            <div class="technician-meta">
+                                <span class="meta-item workload-low">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                                    </svg>
+                                    3 active
+                                </span>
+                                <span class="meta-item rating">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006Z"/>
+                                    </svg>
+                                    4.8
+                                </span>
+                            </div>
+                            <div class="skills-tags">
+                                <span class="skill-tag">Hardware</span>
+                                <span class="skill-tag">Networking</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Technician Card 2 -->
+                    <div class="technician-card" tabindex="0" role="button" aria-pressed="false" data-technician-id="sarah">
+                        <input type="radio" name="technician" class="technician-card-radio" value="sarah">
+                        <div class="radio-indicator"></div>
+                        <div class="technician-avatar" style="background: linear-gradient(135deg, #8B5CF6, #6D28D9);">
+                            SE
+                            <span class="status-badge online"></span>
+                        </div>
+                        <div class="technician-info">
+                            <div class="technician-name">Sarah Engineer</div>
+                            <div class="technician-role">Lead Technician</div>
+                            <div class="technician-meta">
+                                <span class="meta-item workload-low">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                                    </svg>
+                                    2 active
+                                </span>
+                                <span class="meta-item rating">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006Z"/>
+                                    </svg>
+                                    4.9
+                                </span>
+                            </div>
+                            <div class="skills-tags">
+                                <span class="skill-tag">Systems</span>
+                                <span class="skill-tag">Cloud</span>
+                                <span class="skill-tag">Security</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Technician Card 3 -->
+                    <div class="technician-card" tabindex="0" role="button" aria-pressed="false" data-technician-id="john">
+                        <input type="radio" name="technician" class="technician-card-radio" value="john">
+                        <div class="radio-indicator"></div>
+                        <div class="technician-avatar" style="background: linear-gradient(135deg, #F59E0B, #D97706);">
+                            JS
+                            <span class="status-badge busy"></span>
+                        </div>
+                        <div class="technician-info">
+                            <div class="technician-name">John Specialist</div>
+                            <div class="technician-role">Technician</div>
+                            <div class="technician-meta">
+                                <span class="meta-item workload-high">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                                    </svg>
+                                    8 active
+                                </span>
+                                <span class="meta-item rating">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006Z"/>
+                                    </svg>
+                                    4.5
+                                </span>
+                            </div>
+                            <div class="skills-tags">
+                                <span class="skill-tag">Software</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Technician Card 4 -->
+                    <div class="technician-card" tabindex="0" role="button" aria-pressed="false" data-technician-id="emily">
+                        <input type="radio" name="technician" class="technician-card-radio" value="emily">
+                        <div class="radio-indicator"></div>
+                        <div class="technician-avatar" style="background: linear-gradient(135deg, #10B981, #059669);">
+                            EC
+                            <span class="status-badge online"></span>
+                        </div>
+                        <div class="technician-info">
+                            <div class="technician-name">Emily Chen</div>
+                            <div class="technician-role">Technician</div>
+                            <div class="technician-meta">
+                                <span class="meta-item workload-low">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                                    </svg>
+                                    4 active
+                                </span>
+                                <span class="meta-item rating">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006Z"/>
+                                    </svg>
+                                    4.7
+                                </span>
+                            </div>
+                            <div class="skills-tags">
+                                <span class="skill-tag">Hardware</span>
+                                <span class="skill-tag">Electrical</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Technician Card 5 -->
+                    <div class="technician-card" tabindex="0" role="button" aria-pressed="false" data-technician-id="david">
+                        <input type="radio" name="technician" class="technician-card-radio" value="david">
+                        <div class="radio-indicator"></div>
+                        <div class="technician-avatar" style="background: linear-gradient(135deg, #EC4899, #DB2777);">
+                            DK
+                            <span class="status-badge online"></span>
+                        </div>
+                        <div class="technician-info">
+                            <div class="technician-name">David Kim</div>
+                            <div class="technician-role">Technician</div>
+                            <div class="technician-meta">
+                                <span class="meta-item workload-medium">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                                    </svg>
+                                    6 active
+                                </span>
+                                <span class="meta-item rating">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006Z"/>
+                                    </svg>
+                                    4.6
+                                </span>
+                            </div>
+                            <div class="skills-tags">
+                                <span class="skill-tag">Networking</span>
+                                <span class="skill-tag">Security</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Technician Card 6 -->
+                    <div class="technician-card" tabindex="0" role="button" aria-pressed="false" data-technician-id="lisa">
+                        <input type="radio" name="technician" class="technician-card-radio" value="lisa">
+                        <div class="radio-indicator"></div>
+                        <div class="technician-avatar" style="background: linear-gradient(135deg, #6366F1, #4F46E5);">
+                            LM
+                            <span class="status-badge busy"></span>
+                        </div>
+                        <div class="technician-info">
+                            <div class="technician-name">Lisa Martinez</div>
+                            <div class="technician-role">Junior Technician</div>
+                            <div class="technician-meta">
+                                <span class="meta-item workload-high">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                                    </svg>
+                                    9 active
+                                </span>
+                                <span class="meta-item rating">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006Z"/>
+                                    </svg>
+                                    4.3
+                                </span>
+                            </div>
+                            <div class="skills-tags">
+                                <span class="skill-tag">Support</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty State (hidden by default) -->
+                <div class="empty-state" id="emptyState" style="display: none;">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.35-4.35"/>
+                    </svg>
+                    <p>No technicians match your search criteria</p>
+                </div>
+
+                <!-- Selected Technician Summary -->
+                <div class="selected-summary" id="selectedSummary">
+                    <div class="summary-avatar" id="summaryAvatar" style="background: linear-gradient(135deg, #3B82F6, #1D4ED8);">
+                        MT
+                    </div>
+                    <div class="summary-info">
+                        <div class="summary-name" id="summaryName">Mike Technician</div>
+                        <div class="summary-meta">
+                            <span id="summaryStatus">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                                    <circle cx="12" cy="12" r="10"/>
+                                </svg>
+                                Online
+                            </span>
+                            <span id="summaryWorkload">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                                </svg>
+                                3 active tickets
+                            </span>
+                            <span id="summaryRating">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006Z"/>
+                                </svg>
+                                4.8 rating
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Assignment Notes -->
+                <div class="notes-section">
+                    <div class="section-title">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                        </svg>
+                        Assignment Notes (Optional)
+                    </div>
+                    <textarea class="notes-textarea" id="assignmentNotes" placeholder="Add special instructions, context, or priority notes for the technician..." maxlength="500"></textarea>
+                    <div class="character-count"><span id="charCount">0</span>/500</div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="modal-footer">
+                <div class="footer-info">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 16v-4M12 8h.01"/>
+                    </svg>
+                    Technician will be notified immediately
+                </div>
+                <div class="footer-actions">
+                    <button class="btn btn-secondary" id="cancelBtn" type="button">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 6 6 18M6 6l12 12"/>
+                        </svg>
+                        Cancel
+                    </button>
+                    <button class="btn btn-primary" id="assignBtn" disabled type="button">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 13l4 4L19 7"/>
+                        </svg>
+                        Assign Ticket
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Modal elements
+        const modal = document.getElementById('assignTechnicianModal');
+        const openBtn = document.getElementById('openModalBtn');
+        const closeBtn = document.getElementById('closeModalBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const assignBtn = document.getElementById('assignBtn');
+        const searchInput = document.getElementById('searchInput');
+        const statusFilter = document.getElementById('statusFilter');
+        const availabilityFilter = document.getElementById('availabilityFilter');
+        const technicianGrid = document.getElementById('technicianGrid');
+        const emptyState = document.getElementById('emptyState');
+        const selectedSummary = document.getElementById('selectedSummary');
+        const assignmentNotes = document.getElementById('assignmentNotes');
+        const charCount = document.getElementById('charCount');
+        const technicianCount = document.getElementById('technicianCount');
+
+        // Technician data
+        const technicians = [
+            { id: 'mike', name: 'Mike Technician', role: 'Senior Technician', initials: 'MT', color: 'linear-gradient(135deg, #3B82F6, #1D4ED8)', status: 'online', workload: 3, rating: 4.8, skills: ['Hardware', 'Networking'] },
+            { id: 'sarah', name: 'Sarah Engineer', role: 'Lead Technician', initials: 'SE', color: 'linear-gradient(135deg, #8B5CF6, #6D28D9)', status: 'online', workload: 2, rating: 4.9, skills: ['Systems', 'Cloud', 'Security'] },
+            { id: 'john', name: 'John Specialist', role: 'Technician', initials: 'JS', color: 'linear-gradient(135deg, #F59E0B, #D97706)', status: 'busy', workload: 8, rating: 4.5, skills: ['Software'] },
+            { id: 'emily', name: 'Emily Chen', role: 'Technician', initials: 'EC', color: 'linear-gradient(135deg, #10B981, #059669)', status: 'online', workload: 4, rating: 4.7, skills: ['Hardware', 'Electrical'] },
+            { id: 'david', name: 'David Kim', role: 'Technician', initials: 'DK', color: 'linear-gradient(135deg, #EC4899, #DB2777)', status: 'online', workload: 6, rating: 4.6, skills: ['Networking', 'Security'] },
+            { id: 'lisa', name: 'Lisa Martinez', role: 'Junior Technician', initials: 'LM', color: 'linear-gradient(135deg, #6366F1, #4F46E5)', status: 'busy', workload: 9, rating: 4.3, skills: ['Support'] }
+        ];
+
+        let selectedTechnician = null;
+
+        // Open modal
+        openBtn.addEventListener('click', () => {
+            modal.classList.add('show');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+            searchInput.focus();
+        });
+
+        // Close modal
+        function closeModal() {
+            modal.classList.remove('show');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+            resetForm();
+        }
+
+        closeBtn.addEventListener('click', closeModal);
+        cancelBtn.addEventListener('click', closeModal);
+
+        // Close on overlay click
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        // Close on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('show')) {
+                closeModal();
+            }
+        });
+
+        // Reset form
+        function resetForm() {
+            searchInput.value = '';
+            statusFilter.value = '';
+            availabilityFilter.value = '';
+            selectedTechnician = null;
+            assignBtn.disabled = true;
+            selectedSummary.classList.remove('show');
+            assignmentNotes.value = '';
+            charCount.textContent = '0';
+            document.querySelectorAll('.technician-card').forEach(card => {
+                card.classList.remove('selected');
+                card.setAttribute('aria-pressed', 'false');
+            });
+        }
+
+        // Character count for notes
+        assignmentNotes.addEventListener('input', () => {
+            charCount.textContent = assignmentNotes.value.length;
+        });
+
+        // Technician card selection
+        technicianGrid.addEventListener('click', (e) => {
+            const card = e.target.closest('.technician-card');
+            if (!card) return;
+
+            selectTechnician(card);
+        });
+
+        // Keyboard selection
+        technicianGrid.addEventListener('keydown', (e) => {
+            const card = e.target.closest('.technician-card');
+            if (!card) return;
+
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                selectTechnician(card);
+            }
+        });
+
+        function selectTechnician(card) {
+            // Deselect all
+            document.querySelectorAll('.technician-card').forEach(c => {
+                c.classList.remove('selected');
+                c.setAttribute('aria-pressed', 'false');
+            });
+
+            // Select this one
+            card.classList.add('selected');
+            card.setAttribute('aria-pressed', 'true');
+            card.querySelector('.technician-card-radio').checked = true;
+
+            const techId = card.dataset.technicianId;
+            selectedTechnician = technicians.find(t => t.id === techId);
+
+            // Update summary
+            updateSummary(selectedTechnician);
+
+            // Enable assign button
+            assignBtn.disabled = false;
+        }
+
+        function updateSummary(tech) {
+            document.getElementById('summaryAvatar').textContent = tech.initials;
+            document.getElementById('summaryAvatar').style.background = tech.color;
+            document.getElementById('summaryName').textContent = tech.name;
+
+            const statusEl = document.getElementById('summaryStatus');
+            statusEl.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <circle cx="12" cy="12" r="10"/>
+                </svg>
+                ${tech.status.charAt(0).toUpperCase() + tech.status.slice(1)}
+            `;
+
+            document.getElementById('summaryWorkload').innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                </svg>
+                ${tech.workload} active tickets
+            `;
+
+            document.getElementById('summaryRating').innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006Z"/>
+                </svg>
+                ${tech.rating} rating
+            `;
+
+            selectedSummary.classList.add('show');
+        }
+
+        // Filter technicians
+        function filterTechnicians() {
+            const search = searchInput.value.toLowerCase();
+            const status = statusFilter.value;
+            const availability = availabilityFilter.value;
+
+            const cards = document.querySelectorAll('.technician-card');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const techId = card.dataset.technicianId;
+                const tech = technicians.find(t => t.id === techId);
+
+                let visible = true;
+
+                // Search filter
+                if (search && !tech.name.toLowerCase().includes(search) && !tech.skills.some(s => s.toLowerCase().includes(search))) {
+                    visible = false;
+                }
+
+                // Status filter
+                if (status && tech.status !== status) {
+                    visible = false;
+                }
+
+                // Availability filter
+                if (availability === 'available' && tech.status !== 'online') {
+                    visible = false;
+                }
+                if (availability === 'low' && tech.workload > 5) {
+                    visible = false;
+                }
+
+                if (visible) {
+                    card.style.display = '';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            // Show/hide empty state
+            emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+            technicianGrid.style.display = visibleCount === 0 ? 'none' : 'grid';
+            technicianCount.textContent = `${visibleCount} technician${visibleCount !== 1 ? 's' : ''}`;
+        }
+
+        searchInput.addEventListener('input', filterTechnicians);
+        statusFilter.addEventListener('change', filterTechnicians);
+        availabilityFilter.addEventListener('change', filterTechnicians);
+
+        // Assign button
+        assignBtn.addEventListener('click', () => {
+            if (!selectedTechnician) return;
+
+            const notes = assignmentNotes.value;
+            console.log('Assigning ticket:', {
+                ticketId: '#1004',
+                technician: selectedTechnician.name,
+                technicianId: selectedTechnician.id,
+                notes: notes
+            });
+
+            alert(`Ticket #1004 assigned to ${selectedTechnician.name}!\n\nTechnician: ${selectedTechnician.name} (${selectedTechnician.role})\nRating: ${selectedTechnician.rating} stars\nWorkload: ${selectedTechnician.workload} active tickets${notes ? '\n\nNotes: ' + notes : ''}`);
+
+            closeModal();
+        });
+
+        // Focus trap for accessibility
+        modal.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab') {
+                const focusableElements = modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+                const firstElement = focusableElements[0];
+                const lastElement = focusableElements[focusableElements.length - 1];
+
+                if (e.shiftKey && document.activeElement === firstElement) {
+                    e.preventDefault();
+                    lastElement.focus();
+                } else if (!e.shiftKey && document.activeElement === lastElement) {
+                    e.preventDefault();
+                    firstElement.focus();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

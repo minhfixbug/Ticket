@@ -1,0 +1,596 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - Service Ticket System{% endblock %}
+{% block description %}Manage your profile information{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --bg-body: #f8f9fa;
+        --bg-card: #ffffff;
+        --bg-nav: #ffffff;
+        --text-primary: #212529;
+        --text-secondary: #6c757d;
+        --border-color: #e9ecef;
+    }
+
+    [data-theme="dark"] {
+        --bg-body: #0f1115;
+        --bg-card: #1a1d23;
+        --bg-nav: #1a1d23;
+        --text-primary: #f8f9fa;
+        --text-secondary: #adb5bd;
+        --border-color: #2d3139;
+    }
+
+    body {
+        font-family: 'Source Sans 3', -apple-system, BlinkMacSystemFont, sans-serif;
+        background-color: var(--bg-body);
+        color: var(--text-primary);
+    }
+
+    .navbar {
+        background: var(--bg-nav);
+        border-bottom: 1px solid var(--border-color);
+        padding: 0.75rem 0;
+    }
+
+    .navbar-brand img {
+        height: 40px;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-weight: 500;
+        margin-bottom: 1.5rem;
+    }
+
+    .back-link:hover {
+        color: var(--bs-primary);
+    }
+
+    .page-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 2rem;
+    }
+
+    .profile-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .section-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        color: var(--text-primary);
+    }
+
+    .form-label {
+        font-weight: 500;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control {
+        padding: 0.75rem 1rem;
+        border: 1.5px solid var(--border-color);
+        border-radius: 8px;
+        background-color: var(--bg-card);
+        color: var(--text-primary);
+    }
+
+    .form-control:focus {
+        border-color: var(--bs-primary);
+        box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.15);
+    }
+
+    .btn-primary-custom {
+        background-color: var(--bs-primary);
+        color: white;
+        font-weight: 500;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        border: none;
+    }
+
+    .btn-primary-custom:hover {
+        background-color: #0284C7;
+    }
+
+    .btn-outline-custom {
+        border: 1px solid var(--border-color);
+        color: var(--text-secondary);
+        font-weight: 500;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        background: transparent;
+    }
+
+    .avatar-large {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, var(--bs-primary) 0%, #0284C7 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 2rem;
+        overflow: hidden;
+    }
+
+    .avatar-large img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .avatar-upload-section {
+        position: relative;
+    }
+
+    .avatar-edit-btn {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        background: var(--bs-primary);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .avatar-edit-btn:hover {
+        background: #0284C7;
+    }
+
+    #avatarInput {
+        display: none;
+    }
+
+    .info-row {
+        display: flex;
+        align-items: center;
+        padding: 1rem 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        flex: 0 0 140px;
+        font-weight: 500;
+        color: var(--text-secondary);
+    }
+
+    .info-value {
+        flex: 1;
+    }
+
+    .alert {
+        border-radius: 8px;
+    }
+
+    @media (max-width: 768px) {
+        .info-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.25rem;
+        }
+
+        .info-label {
+            flex: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<!-- Navigation -->
+<nav class="navbar sticky-top">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand"
+            href="{% if current_user.role.value == 'service_manager' %}{{ url_for('pages.manager_dashboard') }}{% elif current_user.role.value == 'technician' %}{{ url_for('pages.technician_dashboard') }}{% else %}{{ url_for('pages.customer_dashboard') }}{% endif %}">
+            <img src="{{ url_for('static', filename='images/teampl.png') }}" alt="TEAMPL Logo"
+                onerror="this.style.display='none'">
+        </a>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<main class="container py-4" style="max-width: 800px;">
+    <a href="{% if current_user.role.value == 'service_manager' %}{{ url_for('pages.manager_dashboard') }}{% elif current_user.role.value == 'technician' %}{{ url_for('pages.technician_dashboard') }}{% else %}{{ url_for('pages.customer_dashboard') }}{% endif %}"
+        class="back-link">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <path d="m15 18-6-6 6-6" />
+        </svg>
+        Back to Dashboard
+    </a>
+
+    <h1 class="page-title">My Profile</h1>
+
+    <!-- Alert -->
+    <div id="alertContainer"></div>
+
+    <!-- Profile Info -->
+    <div class="profile-card">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="avatar-upload-section">
+                <div class="avatar-large" id="avatarDisplay">
+                    {% if current_user.avatar_url %}
+                    <img src="{{ current_user.avatar_url }}" alt="Avatar" id="avatarImg">
+                    {% else %}
+                    <span id="avatarInitials">{{ current_user.full_name[:2] | upper }}</span>
+                    {% endif %}
+                </div>
+                <button type="button" class="avatar-edit-btn" onclick="document.getElementById('avatarInput').click()"
+                    title="Change avatar">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                </button>
+                <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/gif,image/webp"
+                    onchange="uploadAvatar(this)">
+            </div>
+            <div>
+                <h4 class="mb-1">{{ current_user.full_name }}</h4>
+                <p class="text-muted mb-0">{{ current_user.role.value | title }} • {{ current_user.email }}</p>
+                {% if current_user.avatar_url %}
+                <button type="button" class="btn btn-sm btn-link text-danger p-0 mt-1" onclick="deleteAvatar()">Remove
+                    avatar</button>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="info-row">
+            <div class="info-label">Email</div>
+            <div class="info-value">{{ current_user.email }}</div>
+        </div>
+        <div class="info-row">
+            <div class="info-label">Phone(s)</div>
+            <div class="info-value">
+                {% set phones = current_user._get_phones_list() %}
+                {% if phones %}
+                {{ phones | join(', ') }}
+                {% else %}
+                Not set
+                {% endif %}
+            </div>
+        </div>
+        <div class="info-row">
+            <div class="info-label">Address</div>
+            <div class="info-value">{{ current_user.address or 'Not set' }}</div>
+        </div>
+        <div class="info-row">
+            <div class="info-label">Role</div>
+            <div class="info-value">{{ current_user.role.value | title }}</div>
+        </div>
+        <div class="info-row">
+            <div class="info-label">Member since</div>
+            <div class="info-value">{{ current_user.created_at.strftime('%B %d, %Y') }}</div>
+        </div>
+    </div>
+
+    <!-- Edit Profile -->
+    <div class="profile-card">
+        <h3 class="section-title">Edit Profile</h3>
+        <form id="profileForm">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="fullName" class="form-label">Full Name</label>
+                    <input type="text" class="form-control" id="fullName" value="{{ current_user.full_name }}">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="address" class="form-label">Address</label>
+                    <input type="text" class="form-control" id="address" value="{{ current_user.address or '' }}">
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Phone Numbers <span class="text-muted">(up to 5)</span></label>
+                <div id="phoneList">
+                    <!-- First phone (required) -->
+                    <div class="input-group mb-2 phone-row">
+                        <input type="tel" class="form-control phone-input" value="{{ current_user.phone or '' }}"
+                            placeholder="Primary phone number" required>
+                        <span class="input-group-text bg-light text-muted" style="font-size: 0.75rem;">Primary</span>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="addPhoneBtn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" class="me-1">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Add Phone
+                </button>
+            </div>
+            <button type="submit" class="btn btn-primary-custom">Save Changes</button>
+        </form>
+    </div>
+
+    <!-- Change Password -->
+    <div class="profile-card">
+        <h3 class="section-title">Change Password</h3>
+        <form id="passwordForm">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="currentPassword" class="form-label">Current Password</label>
+                    <input type="password" class="form-control" id="currentPassword">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="newPassword" class="form-label">New Password</label>
+                    <input type="password" class="form-control" id="newPassword" minlength="8">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                    <input type="password" class="form-control" id="confirmPassword">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary-custom">Update Password</button>
+        </form>
+    </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function showAlert(message, type = 'success') {
+        document.getElementById('alertContainer').innerHTML = `
+            <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        `;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Multi-phone management
+    const MAX_PHONES = 5;
+    const phoneList = document.getElementById('phoneList');
+    const addPhoneBtn = document.getElementById('addPhoneBtn');
+
+    function getPhoneInputs() {
+        return phoneList.querySelectorAll('.phone-input');
+    }
+
+    function updateAddButton() {
+        addPhoneBtn.style.display = getPhoneInputs().length >= MAX_PHONES ? 'none' : 'inline-flex';
+    }
+
+    function addPhoneRow() {
+        if (getPhoneInputs().length >= MAX_PHONES) return;
+        const row = document.createElement('div');
+        row.className = 'input-group mb-2 phone-row';
+        row.innerHTML = `
+            <input type="tel" class="form-control phone-input" placeholder="Additional phone number">
+            <button type="button" class="btn btn-outline-danger remove-phone-btn" title="Remove">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 6 6 18M6 6l12 12"/>
+                </svg>
+            </button>
+        `;
+        row.querySelector('.remove-phone-btn').addEventListener('click', function () {
+            row.remove();
+            updateAddButton();
+        });
+        phoneList.appendChild(row);
+        updateAddButton();
+        row.querySelector('.phone-input').focus();
+    }
+
+    addPhoneBtn.addEventListener('click', addPhoneRow);
+
+    // Pre-populate existing phones from backend
+    const existingPhones = {{ current_user._get_phones_list() | tojson | safe }};
+    if (existingPhones && existingPhones.length > 1) {
+        // First phone is already in the form, add the rest
+        for (let i = 1; i < existingPhones.length; i++) {
+            const row = document.createElement('div');
+            row.className = 'input-group mb-2 phone-row';
+            row.innerHTML = `
+                <input type="tel" class="form-control phone-input" value="${existingPhones[i]}" placeholder="Additional phone number">
+                <button type="button" class="btn btn-outline-danger remove-phone-btn" title="Remove">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 6 6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            `;
+            row.querySelector('.remove-phone-btn').addEventListener('click', function () {
+                row.remove();
+                updateAddButton();
+            });
+            phoneList.appendChild(row);
+        }
+    }
+    updateAddButton();
+
+    // Profile form
+    document.getElementById('profileForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const fullName = document.getElementById('fullName').value.trim();
+        const address = document.getElementById('address').value.trim();
+        const phoneInputs = getPhoneInputs();
+        const phones = Array.from(phoneInputs).map(i => i.value.trim()).filter(v => v);
+
+        if (fullName.length < 2) {
+            showAlert('Name must be at least 2 characters', 'danger');
+            return;
+        }
+
+        if (phones.length === 0) {
+            showAlert('At least one phone number is required', 'danger');
+            return;
+        }
+
+        try {
+            const response = await fetch('/auth/profile', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ full_name: fullName, phones: phones, address: address })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Failed to update profile');
+            }
+
+            showAlert('Profile updated successfully!', 'success');
+            // Reload to reflect changes in read-only section
+            setTimeout(() => location.reload(), 1500);
+        } catch (error) {
+            showAlert(error.message, 'danger');
+        }
+    });
+
+    // Password form
+    document.getElementById('passwordForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const currentPassword = document.getElementById('currentPassword').value;
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+
+        if (!currentPassword) {
+            showAlert('Current password is required', 'danger');
+            return;
+        }
+
+        if (newPassword.length < 8) {
+            showAlert('New password must be at least 8 characters', 'danger');
+            return;
+        }
+
+        if (newPassword !== confirmPassword) {
+            showAlert('Passwords do not match', 'danger');
+            return;
+        }
+
+        try {
+            const response = await fetch('/auth/profile', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({
+                    current_password: currentPassword,
+                    new_password: newPassword
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Failed to update password');
+            }
+
+            showAlert('Password updated successfully!', 'success');
+            document.getElementById('passwordForm').reset();
+        } catch (error) {
+            showAlert(error.message, 'danger');
+        }
+    });
+
+    // Avatar upload
+    async function uploadAvatar(input) {
+        const file = input.files[0];
+        if (!file) return;
+
+        // Validate file type
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+        if (!allowedTypes.includes(file.type)) {
+            showAlert('Invalid file type. Please use JPG, PNG, GIF, or WebP', 'danger');
+            input.value = '';
+            return;
+        }
+
+        // Validate file size (5MB)
+        if (file.size > 5 * 1024 * 1024) {
+            showAlert('File too large. Maximum size is 5MB', 'danger');
+            input.value = '';
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('avatar', file);
+
+        try {
+            const response = await fetch('/auth/avatar', {
+                method: 'POST',
+                credentials: 'include',
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Failed to upload avatar');
+            }
+
+            // Update avatar display
+            const avatarDisplay = document.getElementById('avatarDisplay');
+            avatarDisplay.innerHTML = `<img src="${data.avatar_url}?t=${Date.now()}" alt="Avatar" id="avatarImg">`;
+
+            showAlert('Avatar uploaded successfully!', 'success');
+
+            // Reload page to show remove button
+            setTimeout(() => location.reload(), 1000);
+        } catch (error) {
+            showAlert(error.message, 'danger');
+        }
+
+        input.value = '';
+    }
+
+    async function deleteAvatar() {
+        if (!confirm('Are you sure you want to remove your avatar?')) return;
+
+        try {
+            const response = await fetch('/auth/avatar', {
+                method: 'DELETE',
+                credentials: 'include'
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Failed to delete avatar');
+            }
+
+            showAlert('Avatar removed!', 'success');
+            setTimeout(() => location.reload(), 1000);
+        } catch (error) {
+            showAlert(error.message, 'danger');
+        }
+    }
+
+    // Theme
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+</script>
+{% endblock %}

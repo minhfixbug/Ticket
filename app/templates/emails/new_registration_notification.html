@@ -1,0 +1,41 @@
+  <div style="font-family:Arial,Helvetica,sans-serif;line-height:1.5;color:#111827;">
+  <h2 style="margin:0 0 12px;">New User Registration</h2>
+  <p style="margin:0 0 12px;">A new account has been created in the ticket system.</p>
+
+  <table style="border-collapse:collapse;margin:12px 0;">
+    <tr>
+      <td style="padding:4px 12px 4px 0;"><strong>Full name:</strong></td>
+      <td>{{ user_name }}</td>
+    </tr>
+    <tr>
+      <td style="padding:4px 12px 4px 0;"><strong>Email:</strong></td>
+      <td>{{ user_email }}</td>
+    </tr>
+    <tr>
+      <td style="padding:4px 12px 4px 0;"><strong>Company:</strong></td>
+      <td>{{ company_name }}</td>
+    </tr>
+    <tr>
+      <td style="padding:4px 12px 4px 0;"><strong>Phone:</strong></td>
+      <td>{{ phone }}</td>
+    </tr>
+    <tr>
+      <td style="padding:4px 12px 4px 0;"><strong>Location:</strong></td>
+      <td>{{ location }}</td>
+    </tr>
+    <tr>
+      <td style="padding:4px 12px 4px 0;"><strong>Registered at:</strong></td>
+      <td>{{ registration_time }}</td>
+    </tr>
+  </table>
+
+  <p style="margin:18px 0 0;">
+    <a href="{{ admin_link }}"
+      style="background:#2563eb;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:6px;display:inline-block;">
+      Open Admin Portal
+    </a>
+  </p>
+  <p style="margin-top:12px;color:#6b7280;font-size:12px;">
+    System link: {{ app_url }}
+  </p>
+</div>

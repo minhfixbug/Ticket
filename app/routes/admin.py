@@ -13,6 +13,7 @@ Endpoints:
 - GET /api/admin/users/:id - Get user
 - PUT /api/admin/users/:id - Update user
 - DELETE /api/admin/users/:id - Deactivate user
+- PUT /api/admin/users/:id/activate - Activate user
 - GET /api/admin/categories - List categories
 - POST /api/admin/categories - Create category
 - PUT /api/admin/categories/:id - Update category
@@ -26,13 +27,14 @@ from functools import wraps
 
 from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
-from werkzeug.security import generate_password_hash
+from sqlalchemy.exc import OperationalError, ProgrammingError
 
 from app import db
 from app.models.audit_log import AuditLog, AuditVisibility
 from app.models.category import Category, PriorityDefault
 from app.models.company import Company
-from app.models.ticket import Ticket, TicketStatus
+from app.models.system_setting import DEFAULT_SYSTEM_SETTINGS, SystemSetting
+from app.models.ticket import Ticket, TicketPriority, TicketStatus
 from app.models.user import User, UserRole
 from app.routes.socket_events import (
     broadcast_company_updated,
@@ -86,6 +88,62 @@ def create_audit_log(
     return audit
 
 
+def _normalize_company_name(name: str) -> str:
+    """Normalize company name for case-insensitive matching."""
+    return " ".join((name or "").strip().split()).lower()
+
+
+def _generate_unique_company_code(company_name: str, exclude_company_id: int | None = None) -> str:
+    """Generate a unique company code derived from name."""
+    base_code = Company.generate_code(company_name)
+    code = base_code
+    suffix = 1
+    while True:
+        existing = Company.query.filter_by(code=code).first()
+        if not existing or existing.id == exclude_company_id:
+            break
+        suffix += 1
+        code = f"{base_code}{suffix}"
+    return code
+
+
+def _resolve_company_for_user(payload: dict, allow_create: bool = True) -> tuple[Company | None, str | None]:
+    """
+    Resolve company from payload using company_id or company_name_input.
+
+    Returns:
+        (company, error_message)
+    """
+    company_id = payload.get("company_id")
+    if company_id:
+        company = Company.query.get(company_id)
+        if not company:
+            return None, "Company not found"
+        return company, None
+
+    company_name_raw = payload.get("company_name_input", "")
+    normalized_name = _normalize_company_name(company_name_raw)
+    if not normalized_name:
+        return None, "Company is required"
+
+    for company in Company.query.all():
+        if _normalize_company_name(company.name) == normalized_name:
+            return company, None
+
+    if not allow_create:
+        return None, "Company not found"
+
+    clean_name = " ".join(company_name_raw.strip().split())
+    new_company = Company(
+        name=clean_name,
+        code=_generate_unique_company_code(clean_name),
+        is_active=True,
+    )
+    db.session.add(new_company)
+    db.session.flush()
+    return new_company, None
+
+
 # ====================
 # DASHBOARD STATS
 # ====================
@@ -116,18 +174,45 @@ def get_stats():
         ])
     ).count()
     closed_tickets = Ticket.query.filter_by(status=TicketStatus.CLOSED).count()
+    today_start = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
+    today_end = today_start + timedelta(days=1)
+    tickets_today = Ticket.query.filter(
+        Ticket.created_at >= today_start,
+        Ticket.created_at < today_end,
+    ).count()
     total_categories = Category.query.count()
     active_categories = Category.query.filter_by(is_active=True).count()
+
+    # Optional date filter used by status chart only
+    date_from = request.args.get("date_from", "").strip()
+    date_to = request.args.get("date_to", "").strip()
+    status_from_dt = None
+    status_to_dt = None
+    if date_from:
+        try:
+            status_from_dt = datetime.strptime(date_from, "%Y-%m-%d")
+        except ValueError:
+            status_from_dt = None
+    if date_to:
+        try:
+            status_to_dt = datetime.strptime(date_to, "%Y-%m-%d") + timedelta(days=1)
+        except ValueError:
+            status_to_dt = None
 
     # Users by role
     users_by_role = {}
     for role in UserRole:
         users_by_role[role.value] = User.query.filter_by(role=role).count()
 
-    # Tickets by status
+    # Tickets by status (date-filtered for status chart when params are provided)
     tickets_by_status = {}
+    status_query_base = Ticket.query
+    if status_from_dt:
+        status_query_base = status_query_base.filter(Ticket.created_at >= status_from_dt)
+    if status_to_dt:
+        status_query_base = status_query_base.filter(Ticket.created_at < status_to_dt)
     for status in TicketStatus:
-        tickets_by_status[status.value] = Ticket.query.filter_by(status=status).count()
+        tickets_by_status[status.value] = status_query_base.filter(Ticket.status == status).count()
 
     # Tickets by priority - ACTIVE tickets only (excluding closed/canceled)
     from app.models.ticket import TicketPriority
@@ -160,6 +245,8 @@ def get_stats():
             "active": open_tickets,
             "open": open_tickets,
             "closed": closed_tickets,
+            "today": tickets_today,
+            "by_priority_active": tickets_by_priority,
             "by_status": tickets_by_status
         },
         "by_status": tickets_by_status,
@@ -169,6 +256,25 @@ def get_stats():
             "active": active_categories
         }
     }), 200
+
+
+# ====================
+# TICKETS (ADMIN)
+# ====================
+
+
+@admin_bp.get("/tickets/all")
+@login_required
+@admin_required
+def list_all_tickets_admin():
+    """
+    Proxy admin all-tickets listing to the manager all-tickets implementation.
+
+    This keeps a single filtering/search/sort behavior while exposing an
+    admin-namespaced endpoint for frontend consistency.
+    """
+    from app.routes.manager import list_all_tickets
+    return list_all_tickets()
 
 
 # ====================
@@ -212,9 +318,9 @@ def list_companies():
     for c in companies:
         company_dict = c.to_dict()
         company_dict["users_count"] = User.query.filter_by(company_id=c.id).count()
-        company_dict["tickets_count"] = Ticket.query.filter_by(
-            company_id=c.id,
-            status=TicketStatus.CLOSED
+        company_dict["tickets_count"] = Ticket.query.filter(
+            Ticket.company_id == c.id,
+            db.or_(Ticket.status.is_(None), Ticket.status != TicketStatus.CLOSED)
         ).count()
         companies_data.append(company_dict)
 
@@ -236,7 +342,6 @@ def create_company():
     Request JSON:
         {
             "name": "Acme Corporation",
-            "service_type": "software|hardware",
             "address": "123 Main St",
             "contact_info": "Phone: +1234567890"
         }
@@ -246,9 +351,6 @@ def create_company():
     if not data.get("name"):
         return jsonify({"error": "Company name is required"}), 400
 
-    if not data.get("service_type") or data["service_type"] not in ["software", "hardware"]:
-        return jsonify({"error": "Valid service_type is required (software or hardware)"}), 400
-
     # Check for duplicate name
     existing = Company.query.filter(Company.name.ilike(data["name"])).first()
     if existing:
@@ -256,7 +358,6 @@ def create_company():
 
     company = Company(
         name=data["name"],
-        service_type=data["service_type"],
         address=data.get("address", ""),
         contact_info=data.get("contact_info", ""),
         is_active=True
@@ -269,7 +370,7 @@ def create_company():
         action="company.created",
         target_type="company",
         target_id=company.id,
-        new_values={"name": company.name, "service_type": company.service_type}
+        new_values={"name": company.name}
     )
 
     db.session.commit()
@@ -285,21 +386,154 @@ def create_company():
 @login_required
 @admin_required
 def get_company(company_id: int):
-    """Get company details with stats."""
+    """Get company details with stats, users, and recent activities."""
     company = Company.query.get(company_id)
     if not company:
         return jsonify({"error": "Company not found"}), 404
 
-    result = company.to_dict()
-    result["stats"] = {
-        "users": User.query.filter_by(company_id=company_id).count(),
-        "active_users": User.query.filter_by(company_id=company_id, is_active=True).count(),
-        "tickets": Ticket.query.filter_by(company_id=company_id).count(),
-        "open_tickets": Ticket.query.filter(
+    # Get users for this company
+    users = User.query.filter_by(company_id=company_id).order_by(User.created_at.desc()).limit(10).all()
+    users_data = []
+    for user in users:
+        # Use customer_id for customers, assigned_to_id for technicians
+        if user.role.value == 'customer':
+            user_tickets = Ticket.query.filter_by(customer_id=user.id).count()
+        else:
+            user_tickets = Ticket.query.filter_by(assigned_to_id=user.id).count()
+        users_data.append({
+            "id": user.id,
+            "full_name": user.full_name,
+            "email": user.email,
+            "phone": user.phone,
+            "role": user.role.value,
+            "is_active": user.is_active,
+            "tickets_count": user_tickets,
+            "avatar_url": user.avatar_url,
+            "initials": ''.join([n[0] for n in (user.full_name or 'U').split()[:2]]).upper()
+        })
+
+    # Representative contact = earliest active customer in this company.
+    representative = User.query.filter_by(
+        company_id=company_id,
+        role=UserRole.CUSTOMER,
+        is_active=True,
+    ).order_by(User.created_at.asc()).first()
+    if not representative:
+        representative = User.query.filter_by(
+            company_id=company_id,
+            is_active=True,
+        ).order_by(User.created_at.asc()).first()
+
+    # Get ticket stats
+    total_tickets = Ticket.query.filter_by(company_id=company_id).count()
+    open_tickets = Ticket.query.filter(
+        Ticket.company_id == company_id,
+        Ticket.status.in_([TicketStatus.NEW, TicketStatus.ASSIGNED, TicketStatus.IN_PROGRESS, TicketStatus.ON_HOLD])
+    ).count()
+    closed_tickets = Ticket.query.filter(
+        Ticket.company_id == company_id,
+        Ticket.status == TicketStatus.CLOSED
+    ).count()
+    resolution_rate = round((closed_tickets / total_tickets * 100) if total_tickets > 0 else 0)
+
+    # Get tickets for Company Dashboard status overview (prototype parity)
+    status_overview_tickets = Ticket.query.filter(
+        Ticket.company_id == company_id,
+        Ticket.status.in_([
+            TicketStatus.NEW,
+            TicketStatus.ASSIGNED,
+            TicketStatus.IN_PROGRESS,
+            TicketStatus.CLOSED,
+        ])
+    ).order_by(Ticket.created_at.desc()).all()
+    tickets_data = []
+    for ticket in status_overview_tickets:
+        ticket_status = ticket.status.value if isinstance(ticket.status, TicketStatus) else str(ticket.status)
+        ticket_priority = ticket.priority.value if isinstance(ticket.priority, TicketPriority) else str(ticket.priority)
+        display_id = ticket.ticket_id or f"#{ticket.id}"
+        tickets_data.append({
+            "id": ticket.id,
+            "ticket_id": display_id,
+            "display_id": display_id,
+            "subject": ticket.subject,
+            "priority": ticket_priority.lower() if ticket_priority else "medium",
+            "status": ticket_status.lower() if ticket_status else "new",
+            "created_at": ticket.created_at.isoformat() if ticket.created_at else None,
+            "created_date": ticket.created_at.strftime("%b %d, %Y") if ticket.created_at else "-",
+        })
+
+    # Get recent activities from audit logs
+    recent_activities = AuditLog.query.filter(
+        AuditLog.target_type == 'ticket',
+        AuditLog.target_id.in_(
+            db.session.query(Ticket.id).filter(Ticket.company_id == company_id)
+        )
+    ).order_by(AuditLog.created_at.desc()).limit(5).all()
+
+    activities_data = []
+    for activity in recent_activities:
+        activity_type = 'ticket'
+        if 'status' in activity.action:
+            activity_type = 'status'
+        elif 'user' in activity.action:
+            activity_type = 'user'
+
+        # BUG-023 FIX: Use formatted Ticket ID in activity text if it involves a ticket
+        text = activity.note or activity.action
+        if activity.target_type == 'ticket':
+            ticket = Ticket.query.get(activity.target_id)
+            if ticket:
+                # Replace "Ticket #123" or just append ID if not present
+                display_id = ticket.ticket_id or f"#{ticket.id}"
+                if f"#{ticket.id}" in text:
+                    text = text.replace(f"#{ticket.id}", display_id)
+                elif ticket.ticket_id not in text:
+                    # Append if context allows, or just use the display_id
+                    # For system actions, we often want to ensure the ID is visible
+                    pass
+
+                # Also ensure raw action maps use the formatted ID
+                if activity.action == 'ticket.created':
+                    text = f"Created ticket {display_id}"
+                elif activity.action == 'ticket.status_changed':
+                    text = f"Updated status for {display_id}"
+
+        activities_data.append({
+            "type": activity_type,
+            "text": text,
+            "time": activity.created_at.isoformat() if activity.created_at else None,
+            "created_at": activity.created_at.isoformat() if activity.created_at else None,
+            "ticket_id": activity.target_id if activity.target_type == 'ticket' else None
+        })
+
+    # Get ticket history (last 6 months)
+    ticket_history = []
+    for i in range(5, -1, -1):
+        month_start = datetime.now().replace(day=1) - timedelta(days=i*30)
+        month_end = month_start + timedelta(days=30)
+        count = Ticket.query.filter(
             Ticket.company_id == company_id,
-            Ticket.status.in_([TicketStatus.NEW, TicketStatus.ASSIGNED, TicketStatus.IN_PROGRESS])
+            Ticket.created_at >= month_start,
+            Ticket.created_at < month_end
         ).count()
-    }
+        ticket_history.append(count)
+
+    result = company.to_dict()
+    result["users_count"] = User.query.filter_by(company_id=company_id).count()
+    result["tickets_count"] = total_tickets
+    result["open_tickets_count"] = open_tickets
+    result["resolution_rate"] = resolution_rate
+    result["users"] = users_data
+    result["representative"] = {
+        "id": representative.id,
+        "full_name": representative.full_name,
+        "email": representative.email,
+        "phone": representative.phone,
+        "avatar_url": representative.avatar_url,
+    } if representative else None
+    result["tickets"] = tickets_data
+    result["recent_activities"] = activities_data
+    result["ticket_history"] = ticket_history
 
     return jsonify(result), 200
 
@@ -322,11 +556,12 @@ def update_company(company_id: int):
         company.name = data["name"]
         new_values["name"] = data["name"]
 
-    if "service_type" in data and data["service_type"] in ["software", "hardware"]:
-        if data["service_type"] != company.service_type:
-            old_values["service_type"] = company.service_type
-            company.service_type = data["service_type"]
-            new_values["service_type"] = data["service_type"]
+        # Keep ticket ID prefixes aligned with current company naming.
+        new_code = _generate_unique_company_code(company.name, exclude_company_id=company.id)
+        if new_code != company.code:
+            old_values["code"] = company.code
+            company.code = new_code
+            new_values["code"] = new_code
 
     if "address" in data:
         old_values["address"] = company.address
@@ -588,7 +823,7 @@ def create_user():
     """
     data = request.get_json()
 
-    required = ["full_name", "email", "password", "role", "company_id"]
+    required = ["full_name", "email", "password", "role"]
     for field in required:
         if not data.get(field):
             return jsonify({"error": f"Missing required field: {field}"}), 400
@@ -604,17 +839,20 @@ def create_user():
     if existing:
         return jsonify({"error": "Email already registered"}), 409
 
-    # Verify company exists
-    company = Company.query.get(data["company_id"])
-    if not company:
-        return jsonify({"error": "Company not found"}), 404
+    # Resolve company from either company_id or typed company name.
+    company = None
+    if role != UserRole.SYSTEM_ADMIN or data.get("company_id") or data.get("company_name_input"):
+        company, company_error = _resolve_company_for_user(data, allow_create=True)
+        if company_error:
+            status_code = 404 if company_error == "Company not found" else 400
+            return jsonify({"error": company_error}), status_code
 
     user = User(
         full_name=data["full_name"],
         email=data["email"].lower(),
-        password_hash=generate_password_hash(data["password"]),
+        password_hash=User.hash_password(data["password"]),  # BUG-037 FIX: Use bcrypt like auth
         role=role,
-        company_id=data["company_id"],
+        company_id=company.id if company else None,
         phone=data.get("phone", ""),
         is_active=True
     )
@@ -705,7 +943,19 @@ def update_user(user_id: int):
         except ValueError:
             pass
 
-    if "company_id" in data and data["company_id"] != user.company_id:
+    if "company_name_input" in data:
+        if str(data.get("company_name_input", "")).strip():
+            company, company_error = _resolve_company_for_user(
+                {"company_name_input": data["company_name_input"]},
+                allow_create=True,
+            )
+            if company_error:
+                return jsonify({"error": company_error}), 400
+            if company and company.id != user.company_id:
+                old_values["company_id"] = user.company_id
+                user.company_id = company.id
+                new_values["company_id"] = company.id
+    elif "company_id" in data and data["company_id"] != user.company_id:
         company = Company.query.get(data["company_id"])
         if company:
             old_values["company_id"] = user.company_id
@@ -771,6 +1021,38 @@ def deactivate_user(user_id: int):
     return jsonify({"message": "User deactivated successfully"}), 200
 
 
+@admin_bp.put("/users/<int:user_id>/activate")
+@login_required
+@admin_required
+def activate_user(user_id: int):
+    """Activate a previously deactivated user."""
+    user = User.query.get(user_id)
+    if not user:
+        return jsonify({"error": "User not found"}), 404
+
+    if user.is_active:
+        return jsonify({"message": "User is already active"}), 200
+
+    user.is_active = True
+
+    create_audit_log(
+        actor_id=current_user.id,
+        action="user.activated",
+        target_type="user",
+        target_id=user.id,
+        old_values={"is_active": False},
+        new_values={"is_active": True}
+    )
+
+    db.session.commit()
+
+    # Broadcast real-time update to admin dashboards
+    broadcast_user_updated()
+    broadcast_admin_stats_updated()
+
+    return jsonify({"message": "User activated successfully"}), 200
+
+
 # ====================
 # CATEGORIES CRUD
 # ====================
@@ -781,7 +1063,22 @@ def deactivate_user(user_id: int):
 @admin_required
 def list_categories():
     """List all categories."""
-    categories = Category.query.order_by(Category.sort_order.asc()).all()
+    search = request.args.get("search", "").strip()
+    is_active = request.args.get("is_active", "").strip().lower()
+    priority_default = request.args.get("priority_default", "").strip().lower()
+    query = Category.query
+    if search:
+        query = query.filter(Category.name.ilike(f"%{search}%"))
+    if is_active in {"active", "true", "1"}:
+        query = query.filter(Category.is_active.is_(True))
+    elif is_active in {"inactive", "false", "0"}:
+        query = query.filter(Category.is_active.is_(False))
+    if priority_default:
+        try:
+            query = query.filter(Category.priority_default == PriorityDefault(priority_default))
+        except ValueError:
+            pass
+    categories = query.order_by(Category.sort_order.asc()).all()
     return jsonify({
         "data": [c.to_dict() for c in categories],
         "total": len(categories)
@@ -981,8 +1278,43 @@ def list_audit_logs():
     total = query.count()
     logs = query.order_by(AuditLog.created_at.desc()).offset((page - 1) * limit).limit(limit).all()
 
+    # BUG-023 FIX: Format ticket IDs in audit logs
+    logs_data = []
+    for log in logs:
+        log_dict = log.to_dict()
+        actor = log.actor
+        log_dict["actor_company_name"] = actor.company.name if actor and actor.company else None
+
+        # If this log involves a ticket, add formatted ticket_id
+        if log.target_type == 'ticket':
+            ticket = Ticket.query.get(log.target_id)
+            if ticket:
+                log_dict['display_id'] = ticket.ticket_id or f"#{ticket.id}"
+
+                # Also update the note/action text to use formatted ID
+                if log.note:
+                    # Replace raw ID references with formatted ID
+                    if f"#{ticket.id}" in log.note:
+                        log_dict['note'] = log.note.replace(f"#{ticket.id}", log_dict['display_id'])
+
+                # Format action-specific text
+                if log.action == 'ticket.created':
+                    log_dict['formatted_action'] = f"Created ticket {log_dict['display_id']}"
+                elif log.action == 'ticket.status_changed':
+                    log_dict['formatted_action'] = f"Updated status for {log_dict['display_id']}"
+                elif log.action == 'ticket.assigned':
+                    log_dict['formatted_action'] = f"Assigned {log_dict['display_id']}"
+                elif log.action == 'ticket.updated':
+                    log_dict['formatted_action'] = f"Updated {log_dict['display_id']}"
+                elif log.action == 'ticket.closed':
+                    log_dict['formatted_action'] = f"Closed {log_dict['display_id']}"
+                else:
+                    log_dict['formatted_action'] = f"{log.action} for {log_dict['display_id']}"
+
+        logs_data.append(log_dict)
+
     return jsonify({
-        "data": [log.to_dict() for log in logs],
+        "data": logs_data,
         "total": total,
         "page": page,
         "limit": limit
@@ -993,21 +1325,47 @@ def list_audit_logs():
 # SYSTEM SETTINGS
 # ====================
 
-# In-memory settings (in production, use a Settings model/table)
-_SYSTEM_SETTINGS = {
-    "sla_response_hours_critical": 1,
-    "sla_response_hours_high": 2,
-    "sla_response_hours_medium": 4,
-    "sla_response_hours_low": 8,
-    "sla_resolution_hours_critical": 4,
-    "sla_resolution_hours_high": 24,
-    "sla_resolution_hours_medium": 48,
-    "sla_resolution_hours_low": 72,
-    "auto_assign_enabled": False,
-    "notification_email_enabled": True,
-    "session_timeout_minutes": 30,
-    "max_attachment_size_mb": 10,
+_SYSTEM_SETTINGS_BOUNDS = {
+    "max_attachment_size_mb": (1, 100),
+    "session_timeout_hours": (1, 168),
+    "session_timeout_minutes": (5, 10080),
 }
+
+
+def _validate_system_setting_value(key: str, value) -> tuple[bool, object]:
+    """Validate one system setting value against default type + bounds."""
+    if key not in DEFAULT_SYSTEM_SETTINGS:
+        return False, f"Unknown setting key: {key}"
+
+    default_value = DEFAULT_SYSTEM_SETTINGS[key]
+    expected_type = type(default_value)
+
+    if expected_type is bool:
+        if not isinstance(value, bool):
+            return False, f"Invalid type for {key}: expected bool"
+        return True, value
+
+    if expected_type is int:
+        if isinstance(value, bool):
+            return False, f"Invalid type for {key}: expected int"
+        try:
+            parsed = int(value)
+        except (TypeError, ValueError):
+            return False, f"Invalid type for {key}: expected int"
+
+        bounds = _SYSTEM_SETTINGS_BOUNDS.get(key)
+        if bounds:
+            min_value, max_value = bounds
+            if parsed < min_value or parsed > max_value:
+                return False, f"{key} must be between {min_value} and {max_value}"
+        return True, parsed
+
+    if expected_type is str:
+        if not isinstance(value, str):
+            return False, f"Invalid type for {key}: expected str"
+        return True, value.strip()
+
+    return False, f"Unsupported setting type for key: {key}"
 
 
 @admin_bp.get("/settings")
@@ -1020,8 +1378,14 @@ def get_settings():
     Returns:
         200: All settings as key-value pairs
     """
+    try:
+        settings = SystemSetting.get_all_merged()
+    except (OperationalError, ProgrammingError):
+        db.session.rollback()
+        settings = DEFAULT_SYSTEM_SETTINGS.copy()
+
     return jsonify({
-        "data": _SYSTEM_SETTINGS.copy(),
+        "data": settings,
         "message": "System settings retrieved"
     }), 200
 
@@ -1046,18 +1410,47 @@ def update_settings():
         400: Invalid value type
     """
     data = request.get_json() or {}
+    if not isinstance(data, dict):
+        return jsonify({"error": "Request payload must be an object"}), 400
+
+    try:
+        merged_settings = SystemSetting.get_all_merged()
+    except (OperationalError, ProgrammingError):
+        db.session.rollback()
+        return jsonify({"error": "Settings storage unavailable"}), 503
+
+    normalized_updates = {}
+    for key, incoming_value in data.items():
+        if key not in DEFAULT_SYSTEM_SETTINGS:
+            continue
+
+        is_valid, normalized_or_error = _validate_system_setting_value(key, incoming_value)
+        if not is_valid:
+            return jsonify({"error": normalized_or_error}), 400
+        normalized_updates[key] = normalized_or_error
+
+    # Keep legacy minutes key in sync for backward compatibility with older clients.
+    if "session_timeout_hours" in normalized_updates:
+        normalized_updates["session_timeout_minutes"] = max(
+            5, normalized_updates["session_timeout_hours"] * 60
+        )
+    elif "session_timeout_minutes" in normalized_updates:
+        normalized_updates["session_timeout_hours"] = max(
+            1, (normalized_updates["session_timeout_minutes"] + 59) // 60
+        )
 
     updated = {}
-    for key, value in data.items():
-        if key in _SYSTEM_SETTINGS:
-            # Type validation
-            expected_type = type(_SYSTEM_SETTINGS[key])
-            if not isinstance(value, expected_type):
-                return jsonify({
-                    "error": f"Invalid type for {key}: expected {expected_type.__name__}"
-                }), 400
-            _SYSTEM_SETTINGS[key] = value
-            updated[key] = value
+    old_values = {}
+    for key, new_value in normalized_updates.items():
+        old_value = merged_settings.get(key, DEFAULT_SYSTEM_SETTINGS.get(key))
+        if old_value == new_value:
+            continue
+        persisted_old, persisted_new = SystemSetting.upsert_value(
+            key, new_value, updated_by=current_user.id
+        )
+        old_values[key] = old_value if old_value is not None else persisted_old
+        updated[key] = persisted_new
+        merged_settings[key] = persisted_new
 
     if updated:
         create_audit_log(
@@ -1065,13 +1458,17 @@ def update_settings():
             action="settings.updated",
             target_type="settings",
             target_id=0,
-            old_values={k: _SYSTEM_SETTINGS[k] for k in updated.keys()},
+            old_values=old_values,
             new_values=updated
         )
+    try:
         db.session.commit()
+    except (OperationalError, ProgrammingError):
+        db.session.rollback()
+        return jsonify({"error": "Failed to persist settings"}), 503
 
     return jsonify({
-        "data": _SYSTEM_SETTINGS.copy(),
+        "data": merged_settings,
         "updated": list(updated.keys()),
         "message": f"Updated {len(updated)} setting(s)"
     }), 200

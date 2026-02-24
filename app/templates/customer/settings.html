@@ -165,6 +165,8 @@
             href="{% if current_user.role.value == 'service_manager' %}{{ url_for('pages.manager_dashboard') }}{% elif current_user.role.value == 'technician' %}{{ url_for('pages.technician_dashboard') }}{% else %}{{ url_for('pages.customer_dashboard') }}{% endif %}">
             <img src="{{ url_for('static', filename='images/teampl.png') }}" alt="TEAMPL Logo"
                 onerror="this.style.display='none'">
+            <img src="{{ url_for('static', filename='images/Tempust.png') }}" alt="Tempust Logo"
+                onerror="this.style.display='none'">
         </a>
     </div>
 </nav>
@@ -268,15 +270,42 @@
             <a href="{{ url_for('auth.logout_redirect') }}" class="btn btn-danger-outline">Sign Out</a>
         </div>
     </div>
+
+    <div class="d-flex justify-content-end mt-3">
+        <button type="button" class="btn btn-primary" id="saveSettingsBtn">Save Changes</button>
+    </div>
+    <div id="unsavedChangesNotice" class="small text-warning mt-2" style="display: none;" aria-live="polite">You have unsaved changes.</div>
+    <div id="settingsSaveMessage" class="text-muted small mt-2" aria-live="polite"></div>
 </main>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-    function setTheme(theme) {
-        document.documentElement.setAttribute('data-theme', theme);
-        localStorage.setItem('theme', theme);
-        updateThemeButtons();
+    const SETTINGS_API_URL = '/api/settings/preferences';
+
+    const defaultPreferences = {
+        theme: 'light',
+        inAppNotif: true,
+        emailNotif: false,
+        ticketNotif: true
+    };
+    let persistedPreferences = { ...defaultPreferences };
+    let hasUnsavedChanges = false;
+
+    function normalizePreferences(preferences) {
+        return {
+            theme: preferences?.theme === 'dark' ? 'dark' : 'light',
+            inAppNotif: Boolean(preferences?.inAppNotif),
+            emailNotif: Boolean(preferences?.emailNotif),
+            ticketNotif: Boolean(preferences?.ticketNotif)
+        };
+    }
+
+    function preferencesEqual(a, b) {
+        return a.theme === b.theme
+            && a.inAppNotif === b.inAppNotif
+            && a.emailNotif === b.emailNotif
+            && a.ticketNotif === b.ticketNotif;
     }
 
     function updateThemeButtons() {
@@ -286,22 +315,183 @@
         });
     }
 
-    // Initialize
-    const savedTheme = localStorage.getItem('theme') || 'light';
-    document.documentElement.setAttribute('data-theme', savedTheme);
-    updateThemeButtons();
+    function cachePreferences(preferences) {
+        const normalized = normalizePreferences(preferences);
+        localStorage.setItem('theme', normalized.theme);
+        localStorage.setItem('setting_inAppNotif', String(normalized.inAppNotif));
+        localStorage.setItem('setting_emailNotif', String(normalized.emailNotif));
+        localStorage.setItem('setting_ticketNotif', String(normalized.ticketNotif));
+    }
 
-    // Save notification preferences to localStorage
-    document.querySelectorAll('.form-check-input').forEach(checkbox => {
-        const key = 'setting_' + checkbox.id;
-        const saved = localStorage.getItem(key);
-        if (saved !== null) {
-            checkbox.checked = saved === 'true';
+    function loadCachedPreferences() {
+        return normalizePreferences({
+            theme: localStorage.getItem('theme') || defaultPreferences.theme,
+            inAppNotif: localStorage.getItem('setting_inAppNotif') !== null
+                ? localStorage.getItem('setting_inAppNotif') === 'true'
+                : defaultPreferences.inAppNotif,
+            emailNotif: localStorage.getItem('setting_emailNotif') !== null
+                ? localStorage.getItem('setting_emailNotif') === 'true'
+                : defaultPreferences.emailNotif,
+            ticketNotif: localStorage.getItem('setting_ticketNotif') !== null
+                ? localStorage.getItem('setting_ticketNotif') === 'true'
+                : defaultPreferences.ticketNotif
+        });
+    }
+
+    function applyPreferences(preferences) {
+        const normalized = normalizePreferences(preferences);
+        document.documentElement.setAttribute('data-theme', normalized.theme);
+        updateThemeButtons();
+
+        const inApp = document.getElementById('inAppNotif');
+        const email = document.getElementById('emailNotif');
+        const ticket = document.getElementById('ticketNotif');
+
+        if (inApp) inApp.checked = normalized.inAppNotif;
+        if (email) email.checked = normalized.emailNotif;
+        if (ticket) ticket.checked = normalized.ticketNotif;
+    }
+
+    function readPreferencesFromUi() {
+        return normalizePreferences({
+            theme: document.documentElement.getAttribute('data-theme') || defaultPreferences.theme,
+            inAppNotif: document.getElementById('inAppNotif')?.checked ?? defaultPreferences.inAppNotif,
+            emailNotif: document.getElementById('emailNotif')?.checked ?? defaultPreferences.emailNotif,
+            ticketNotif: document.getElementById('ticketNotif')?.checked ?? defaultPreferences.ticketNotif
+        });
+    }
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+            return await fetch(url, { ...options, signal: controller.signal });
+        } finally {
+            clearTimeout(timeoutId);
         }
+    }
 
-        checkbox.addEventListener('change', function () {
-            localStorage.setItem(key, this.checked);
+    async function savePreferences(preferences) {
+        try {
+            const response = await fetchWithTimeout(SETTINGS_API_URL, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ preferences })
+            }, 8000);
+            if (!response.ok) {
+                const err = await response.json().catch(() => ({}));
+                throw new Error(err.error || 'Failed to save settings');
+            }
+            const payload = await response.json();
+            return { ...defaultPreferences, ...payload.preferences };
+        } catch (error) {
+            console.error('Failed to save settings:', error);
+            return null;
+        }
+    }
+
+    async function saveCurrentPreferences() {
+        const current = readPreferencesFromUi();
+        const saved = await savePreferences(current);
+        if (saved) {
+            const normalizedSaved = normalizePreferences(saved);
+            applyPreferences(normalizedSaved);
+            cachePreferences(normalizedSaved);
+            persistedPreferences = normalizedSaved;
+            hasUnsavedChanges = false;
+            setUnsavedChangesNotice(false);
+            return true;
+        }
+        return false;
+    }
+
+    function setSaveMessage(message, type = 'muted') {
+        const messageEl = document.getElementById('settingsSaveMessage');
+        if (!messageEl) return;
+        messageEl.className = `small mt-2 text-${type}`;
+        messageEl.textContent = message;
+    }
+
+    function setUnsavedChangesNotice(show) {
+        const noticeEl = document.getElementById('unsavedChangesNotice');
+        if (!noticeEl) return;
+        noticeEl.style.display = show ? 'block' : 'none';
+    }
+
+    function refreshUnsavedState() {
+        hasUnsavedChanges = !preferencesEqual(readPreferencesFromUi(), persistedPreferences);
+        setUnsavedChangesNotice(hasUnsavedChanges);
+    }
+
+    function revertUnsavedPreviewIfNeeded() {
+        if (!hasUnsavedChanges) return;
+        applyPreferences(persistedPreferences);
+        hasUnsavedChanges = false;
+        setUnsavedChangesNotice(false);
+        setSaveMessage('', 'muted');
+    }
+
+    async function loadPreferences() {
+        const cached = loadCachedPreferences();
+        persistedPreferences = cached;
+        applyPreferences(cached);
+        hasUnsavedChanges = false;
+        setUnsavedChangesNotice(false);
+
+        try {
+            const response = await fetchWithTimeout(SETTINGS_API_URL, {}, 5000);
+            if (!response.ok) {
+                throw new Error('Failed to load settings');
+            }
+            const payload = await response.json();
+            const saved = normalizePreferences({ ...defaultPreferences, ...payload.preferences });
+            applyPreferences(saved);
+            cachePreferences(saved);
+            persistedPreferences = saved;
+            hasUnsavedChanges = false;
+            setUnsavedChangesNotice(false);
+        } catch (error) {
+            console.error('Using cached settings fallback:', error);
+        }
+    }
+
+    function setTheme(theme) {
+        const normalizedTheme = theme === 'dark' ? 'dark' : 'light';
+        const current = readPreferencesFromUi();
+        current.theme = normalizedTheme;
+        applyPreferences(current);
+        refreshUnsavedState();
+    }
+
+    async function saveSettingsManually() {
+        setSaveMessage('Saving settings...', 'muted');
+        const ok = await saveCurrentPreferences();
+        if (ok) {
+            setSaveMessage('Settings saved successfully.', 'success');
+        } else {
+            setSaveMessage('Could not save settings. Please try again.', 'danger');
+        }
+        refreshUnsavedState();
+    }
+
+    document.querySelectorAll('.form-check-input').forEach(checkbox => {
+        if (checkbox.disabled) return;
+        checkbox.addEventListener('change', () => {
+            refreshUnsavedState();
         });
     });
+
+    document.getElementById('saveSettingsBtn')?.addEventListener('click', () => {
+        void saveSettingsManually();
+    });
+
+    document.querySelector('.back-link')?.addEventListener('click', () => {
+        revertUnsavedPreviewIfNeeded();
+    });
+    window.addEventListener('beforeunload', () => {
+        revertUnsavedPreviewIfNeeded();
+    });
+
+    void loadPreferences();
 </script>
 {% endblock %}

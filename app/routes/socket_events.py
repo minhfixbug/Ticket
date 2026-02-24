@@ -131,7 +131,9 @@ def can_access_ticket(user, ticket) -> bool:
             ticket.assigned_to is None and ticket.company_id == user.company_id
         )
     elif user.role in [UserRole.SERVICE_MANAGER, UserRole.SYSTEM_ADMIN]:
-        return ticket.company_id == user.company_id
+        # Managers/admins are system-owner roles in this codebase and can open
+        # ticket rooms for any ticket surfaced in their dashboards.
+        return True
     return False
 
 
@@ -274,10 +276,22 @@ def broadcast_admin_stats_updated():
 def broadcast_audit_log(audit_log_data: dict = None):
     """
     Broadcast new audit log entry to all system admins for real-time updates.
-    
+
+    BUG-023 FIX: Adds target_display_id for ticket targets to show formatted
+    ticket IDs (e.g., TKT-GOOGLE-001) instead of numeric IDs in the frontend.
+
     Args:
         audit_log_data: Serialized audit log data dict
     """
+    if audit_log_data and audit_log_data.get('target_type') == 'ticket':
+        # Query the ticket to get formatted ticket_id
+        target_id = audit_log_data.get('target_id')
+        if target_id:
+            ticket = db.session.get(Ticket, target_id)
+            if ticket and ticket.ticket_id:
+                audit_log_data['target_display_id'] = ticket.ticket_id
+                print(f"[BROADCAST] Added target_display_id: {ticket.ticket_id} for ticket #{target_id}", flush=True)
+
     print(f"[BROADCAST] Emitting 'audit_log_created' to room 'admins'", flush=True)
     socketio.emit("audit_log_created", audit_log_data or {}, room="admins")
 
@@ -310,3 +324,6 @@ def broadcast_ticket_activity(activity_data: dict = None):
     """
     print(f"[BROADCAST] Emitting 'ticket_activity' to room 'managers'", flush=True)
     socketio.emit("ticket_activity", activity_data or {}, room="managers")
+    # Also emit to admins for System Admin Recent Activity
+    print(f"[BROADCAST] Emitting 'ticket_activity' to room 'admins'", flush=True)
+    socketio.emit("ticket_activity", activity_data or {}, room="admins")

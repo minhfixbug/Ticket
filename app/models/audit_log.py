@@ -69,12 +69,15 @@ class AuditLog(db.Model):
         """
         Serialize audit log to dictionary.
 
+        BUG-023 FIX: Adds target_display_id for ticket targets to show formatted
+        ticket IDs (e.g., TKT-GOOGLE-001) instead of numeric IDs in the frontend.
+
         Returns:
             AuditLog data dictionary
         """
         import json
 
-        return {
+        result = {
             "id": self.id,
             "action": self.action,
             "actor_id": self.actor_id,
@@ -86,6 +89,15 @@ class AuditLog(db.Model):
             "note": self.note,
             "created_at": self.created_at.isoformat() + "Z" if self.created_at else None,
         }
+
+        # BUG-023 FIX: Add formatted ticket ID for ticket targets
+        if self.target_type == "ticket" and self.target_id:
+            from app.models.ticket import Ticket
+            ticket = db.session.get(Ticket, self.target_id)
+            if ticket and ticket.ticket_id:
+                result["target_display_id"] = ticket.ticket_id
+
+        return result
 
     def __repr__(self) -> str:
         return f"<AuditLog {self.id} {self.action}>"

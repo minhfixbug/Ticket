@@ -1363,6 +1363,194 @@
             gap: 0.75rem;
         }
 
+        /* ============ Company Edit Modal ============ */
+        .modal-dashboard .company-logo-edit {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--bs-primary) 0%, #3b82f6 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .company-logo-small {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--bs-primary) 0%, #3b82f6 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: white;
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .company-logo-small img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .modal-dashboard .company-logo-edit img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .btn-upload {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.375rem 0.75rem;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: var(--bs-primary);
+            background: rgba(37, 99, 235, 0.1);
+            border: 1px dashed var(--bs-primary);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-upload:hover {
+            background: var(--bs-primary);
+            color: white;
+        }
+
+        .btn-upload:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-remove-logo {
+            position: absolute;
+            bottom: -8px;
+            right: -8px;
+            width: 24px;
+            height: 24px;
+            background: var(--bs-danger);
+            border: 2px solid white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: white;
+            transition: all 0.2s ease;
+        }
+
+        .btn-remove-logo:hover {
+            background: #DC2626;
+            transform: scale(1.1);
+        }
+
+        .user-avatar-edit {
+            position: relative;
+        }
+
+        #companyEditModal .modal-body {
+            padding: 1.5rem;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .section-title svg {
+            color: var(--bs-primary);
+        }
+
+        /* ============ User Edit Modal ============ */
+        .modal-dashboard .user-avatar-edit {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            margin: 0 auto;
+            border: 4px solid var(--bg-card);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+        }
+
+        #userEditModal .modal-body {
+            padding: 1.5rem;
+        }
+
+        /* ============ Category Edit Modal ============ */
+        .category-icon-preview {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #F59E0B 0%, #EF4444 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin: 0 auto;
+            transition: all 0.3s ease;
+        }
+
+        .category-icon-preview.critical {
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+        }
+
+        .category-icon-preview.high {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+        }
+
+        .category-icon-preview.medium {
+            background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+        }
+
+        .category-icon-preview.low {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+        }
+
+        .color-option {
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .color-option input:checked + .color-swatch {
+            box-shadow: 0 0 0 3px var(--bs-primary), 0 0 0 5px rgba(37, 99, 235, 0.2);
+            transform: scale(1.1);
+        }
+
+        .color-swatch {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
         @media (max-width: 768px) {
             .dashboard-stats {
                 grid-template-columns: repeat(2, 1fr);
@@ -1462,6 +1650,15 @@
                         </div>
                     </div>
 
+                    <!-- Mobile Menu Toggle -->
+                    <button class="navbar-toggler d-lg-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mobileMenu" aria-controls="mobileMenu" aria-expanded="false" aria-label="Toggle navigation">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+
                     <!-- User Menu -->
                     <div class="dropdown">
                         <div class="user-dropdown" data-bs-toggle="dropdown" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">
@@ -1510,15 +1707,6 @@
                             </a></li>
                         </ul>
                     </div>
-
-                    <!-- Mobile Menu Toggle -->
-                    <button class="navbar-toggler d-lg-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mobileMenu" aria-controls="mobileMenu" aria-expanded="false" aria-label="Toggle navigation">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <line x1="3" y1="12" x2="21" y2="12"></line>
-                            <line x1="3" y1="6" x2="21" y2="6"></line>
-                            <line x1="3" y1="18" x2="21" y2="18"></line>
-                        </svg>
-                    </button>
                 </div>
             </div>
 
@@ -1766,7 +1954,12 @@
                         <tbody id="companiesTableBody">
                             <tr>
                                 <td>#1</td>
-                                <td><strong>Acme Corporation</strong></td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="company-logo-small" id="companyLogoTable_1">AC</div>
+                                        <strong>Acme Corporation</strong>
+                                    </div>
+                                </td>
                                 <td><span class="badge badge-software">Software</span></td>
                                 <td>contact@acme.com</td>
                                 <td>12</td>
@@ -1775,13 +1968,18 @@
                                 <td>Jan 15, 2026</td>
                                 <td>
                                     <button class="btn-action btn-view" title="View" onclick="showCompanyDashboard(1)"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
-                                    <button class="btn-action btn-edit" title="Edit"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                                    <button class="btn-action btn-edit" title="Edit" onclick="openEditCompanyModal(1)"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
                                     <button class="btn-action btn-suspend" title="Suspend"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="10" x2="14" y1="15" y2="15"/></svg></button>
                                 </td>
                             </tr>
                             <tr>
                                 <td>#2</td>
-                                <td><strong>Tech Solutions Inc</strong></td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="company-logo-small" id="companyLogoTable_2">TS</div>
+                                        <strong>Tech Solutions Inc</strong>
+                                    </div>
+                                </td>
                                 <td><span class="badge badge-hardware">Hardware</span></td>
                                 <td>info@techsol.com</td>
                                 <td>8</td>
@@ -1790,13 +1988,18 @@
                                 <td>Jan 10, 2026</td>
                                 <td>
                                     <button class="btn-action btn-view" title="View" onclick="showCompanyDashboard(2)"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
-                                    <button class="btn-action btn-edit" title="Edit"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                                    <button class="btn-action btn-edit" title="Edit" onclick="openEditCompanyModal(2)"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
                                     <button class="btn-action btn-suspend" title="Suspend"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="10" x2="14" y1="15" y2="15"/></svg></button>
                                 </td>
                             </tr>
                             <tr>
                                 <td>#3</td>
-                                <td><strong>Global Services Ltd</strong></td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="company-logo-small" id="companyLogoTable_3">GS</div>
+                                        <strong>Global Services Ltd</strong>
+                                    </div>
+                                </td>
                                 <td><span class="badge badge-software">Software</span></td>
                                 <td>admin@globalsvc.com</td>
                                 <td>15</td>
@@ -1805,7 +2008,7 @@
                                 <td>Jan 5, 2026</td>
                                 <td>
                                     <button class="btn-action btn-view" title="View" onclick="showCompanyDashboard(3)"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
-                                    <button class="btn-action btn-edit" title="Edit"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                                    <button class="btn-action btn-edit" title="Edit" onclick="openEditCompanyModal(3)"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
                                     <button class="btn-action btn-activate" title="Activate"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></button>
                                 </td>
                             </tr>
@@ -1901,7 +2104,7 @@
                                 <td>Jan 15, 2026</td>
                                 <td>
                                     <button class="btn-action btn-view" title="View"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
-                                    <button class="btn-action btn-edit" title="Edit"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                                    <button class="btn-action btn-edit" title="Edit" onclick="openEditUserModal(1)"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
                                     <button class="btn-action btn-delete" title="Delete"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
                                 </td>
                             </tr>
@@ -1920,7 +2123,7 @@
                                 <td>Jan 12, 2026</td>
                                 <td>
                                     <button class="btn-action btn-view" title="View"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
-                                    <button class="btn-action btn-edit" title="Edit"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                                    <button class="btn-action btn-edit" title="Edit" onclick="openEditUserModal(2)"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
                                     <button class="btn-action btn-delete" title="Delete"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
                                 </td>
                             </tr>
@@ -1939,7 +2142,7 @@
                                 <td>Jan 1, 2026</td>
                                 <td>
                                     <button class="btn-action btn-view" title="View"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
-                                    <button class="btn-action btn-edit" title="Edit"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                                    <button class="btn-action btn-edit" title="Edit" onclick="openEditUserModal(3)"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
                                     <button class="btn-action btn-delete disabled" title="Cannot delete" style="opacity: 0.5; cursor: not-allowed;"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
                                 </td>
                             </tr>
@@ -1965,6 +2168,35 @@
                 </button>
             </div>
 
+            <!-- Filter Bar -->
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <label class="filter-label">Status:</label>
+                    <select class="filter-select" id="categoryStatusFilter">
+                        <option value="">All</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Priority:</label>
+                    <select class="filter-select" id="categoryPriorityFilter">
+                        <option value="">All Priorities</option>
+                        <option value="critical">Critical</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+                <div class="search-box">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.35-4.35"/>
+                    </svg>
+                    <input type="text" placeholder="Search categories..." id="categorySearch">
+                </div>
+            </div>
+
             <!-- Categories Table -->
             <div class="data-table-card">
                 <div class="table-responsive">
@@ -1979,70 +2211,70 @@
                                 <th>Actions</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            <tr>
+                        <tbody id="categoriesTableBody">
+                            <tr data-category-id="1" data-name="Emergency" data-description="Critical system failure requiring immediate attention" data-priority="critical" data-status="active">
                                 <td>1</td>
                                 <td><strong>Emergency</strong></td>
                                 <td>Critical system failure requiring immediate attention</td>
                                 <td><span class="badge badge-priority-critical">Critical</span></td>
                                 <td><span class="badge badge-active">Active</span></td>
                                 <td>
-                                    <button class="btn-action btn-edit" title="Edit"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                                    <button class="btn-action btn-edit" title="Edit" onclick="openEditCategoryModal(1)"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
                                     <button class="btn-action btn-delete" title="Delete"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
                                 </td>
                             </tr>
-                            <tr>
+                            <tr data-category-id="2" data-name="Equipment Failure" data-description="Non-critical equipment malfunction" data-priority="high" data-status="active">
                                 <td>2</td>
                                 <td><strong>Equipment Failure</strong></td>
                                 <td>Non-critical equipment malfunction</td>
                                 <td><span class="badge badge-priority-high">High</span></td>
                                 <td><span class="badge badge-active">Active</span></td>
                                 <td>
-                                    <button class="btn-action btn-edit" title="Edit"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                                    <button class="btn-action btn-edit" title="Edit" onclick="openEditCategoryModal(2)"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
                                     <button class="btn-action btn-delete" title="Delete"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
                                 </td>
                             </tr>
-                            <tr>
+                            <tr data-category-id="3" data-name="Maintenance" data-description="Scheduled or preventive maintenance" data-priority="medium" data-status="active">
                                 <td>3</td>
                                 <td><strong>Maintenance</strong></td>
                                 <td>Scheduled or preventive maintenance</td>
                                 <td><span class="badge badge-priority-medium">Medium</span></td>
                                 <td><span class="badge badge-active">Active</span></td>
                                 <td>
-                                    <button class="btn-action btn-edit" title="Edit"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                                    <button class="btn-action btn-edit" title="Edit" onclick="openEditCategoryModal(3)"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
                                     <button class="btn-action btn-delete" title="Delete"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
                                 </td>
                             </tr>
-                            <tr>
+                            <tr data-category-id="4" data-name="Installation" data-description="New equipment or system installation" data-priority="medium" data-status="active">
                                 <td>4</td>
                                 <td><strong>Installation</strong></td>
                                 <td>New equipment or system installation</td>
                                 <td><span class="badge badge-priority-medium">Medium</span></td>
                                 <td><span class="badge badge-active">Active</span></td>
                                 <td>
-                                    <button class="btn-action btn-edit" title="Edit"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                                    <button class="btn-action btn-edit" title="Edit" onclick="openEditCategoryModal(4)"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
                                     <button class="btn-action btn-delete" title="Delete"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
                                 </td>
                             </tr>
-                            <tr>
+                            <tr data-category-id="5" data-name="Inspection" data-description="Routine inspection or audit" data-priority="low" data-status="active">
                                 <td>5</td>
                                 <td><strong>Inspection</strong></td>
                                 <td>Routine inspection or audit</td>
                                 <td><span class="badge badge-priority-low">Low</span></td>
                                 <td><span class="badge badge-active">Active</span></td>
                                 <td>
-                                    <button class="btn-action btn-edit" title="Edit"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                                    <button class="btn-action btn-edit" title="Edit" onclick="openEditCategoryModal(5)"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
                                     <button class="btn-action btn-delete" title="Delete"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
                                 </td>
                             </tr>
-                            <tr>
+                            <tr data-category-id="6" data-name="Consultation" data-description="Technical advice or consultation" data-priority="low" data-status="active">
                                 <td>6</td>
                                 <td><strong>Consultation</strong></td>
                                 <td>Technical advice or consultation</td>
                                 <td><span class="badge badge-priority-low">Low</span></td>
                                 <td><span class="badge badge-active">Active</span></td>
                                 <td>
-                                    <button class="btn-action btn-edit" title="Edit"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                                    <button class="btn-action btn-edit" title="Edit" onclick="openEditCategoryModal(6)"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
                                     <button class="btn-action btn-delete" title="Delete"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
                                 </td>
                             </tr>
@@ -2642,6 +2874,491 @@
         </div>
     </div>
 
+    <!-- Company Edit Modal -->
+    <div class="modal" id="companyEditModal">
+        <div class="modal-content modal-dashboard">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title">Edit Company Profile</h5>
+                    <small class="text-muted">Update company information and settings</small>
+                </div>
+                <button class="modal-close" onclick="closeModal('companyEditModal')">&times;</button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="modal-body">
+                <form id="companyEditForm">
+                    <input type="hidden" id="editCompanyId" name="id">
+
+                    <!-- Company Logo Preview -->
+                    <div class="text-center mb-4">
+                        <div class="company-logo-edit" id="editCompanyLogoPreview">
+                            <img id="editCompanyLogoImage" src="" alt="" style="display: none; width: 100%; height: 100%; object-fit: cover; border-radius: 16px;">
+                            <span id="editCompanyLogoInitials">AC</span>
+                        </div>
+                        <div class="mt-2">
+                            <label for="editCompanyLogoUpload" class="btn-upload">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 4 7 4"/><line x1="12" y1="4" x2="12" y2="16"/>
+                                </svg>
+                                Upload Logo
+                            </label>
+                            <input type="file" id="editCompanyLogoUpload" name="logo" accept="image/*" class="d-none" onchange="handleCompanyLogoUpload(event)">
+                            <button type="button" class="btn-remove-logo d-none" onclick="removeCompanyLogo()" title="Remove logo">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <small class="text-muted">PNG, JPG up to 2MB</small>
+                    </div>
+
+                    <!-- Company Information -->
+                    <h6 class="section-title mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect width="18" height="18" x="3" y="4" rx="2"/>
+                            <path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>
+                        </svg>
+                        Company Information
+                    </h6>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Company Name *</label>
+                            <input type="text" class="form-control" id="editCompanyName" name="name" required placeholder="Enter company name">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Service Type *</label>
+                            <select class="form-select" id="editServiceType" name="serviceType" required>
+                                <option value="">Select service type</option>
+                                <option value="Software">Software</option>
+                                <option value="Hardware">Hardware</option>
+                                <option value="Telecommunications">Telecommunications</option>
+                                <option value="Consulting">Consulting</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email Address *</label>
+                            <input type="email" class="form-control" id="editCompanyEmail" name="email" required placeholder="contact@company.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="editCompanyPhone" name="phone" placeholder="+1 (555) 000-0000">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Business Address</label>
+                            <textarea class="form-control" id="editCompanyAddress" name="address" rows="2" placeholder="Enter full business address"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Website</label>
+                            <input type="text" class="form-control" id="editCompanyWebsite" name="website" placeholder="www.example.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Account Status</label>
+                            <select class="form-select" id="editCompanyStatus" name="status">
+                                <option value="active">Active</option>
+                                <option value="suspended">Suspended</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Account Settings -->
+                    <h6 class="section-title mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 6v6l4 2"/>
+                        </svg>
+                        Account Settings
+                    </h6>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Maximum Users</label>
+                            <input type="number" class="form-control" id="editMaxUsers" name="maxUsers" min="1" placeholder="Enter user limit">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Contract Expiry</label>
+                            <input type="date" class="form-control" id="editContractExpiry" name="contractExpiry">
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" id="editAutoAssign" name="autoAssign">
+                                <label class="form-check-label" for="editAutoAssign">
+                                    Auto-assign technicians to new tickets
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" id="editEmailNotifications" name="emailNotifications">
+                                <label class="form-check-label" for="editEmailNotifications">
+                                    Enable email notifications for ticket updates
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('companyEditModal')">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveCompanyBtn" onclick="saveCompanyEdit()">
+                    <span class="btn-text">Save Changes</span>
+                    <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Edit Modal -->
+    <div class="modal" id="userEditModal">
+        <div class="modal-content modal-dashboard">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title">Edit User Profile</h5>
+                    <small class="text-muted">Update user information and settings</small>
+                </div>
+                <button class="modal-close" onclick="closeModal('userEditModal')">&times;</button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="modal-body">
+                <form id="userEditForm">
+                    <input type="hidden" id="editUserId" name="id">
+
+                    <!-- User Avatar Preview -->
+                    <div class="text-center mb-4">
+                        <div class="user-avatar-edit" id="editUserAvatarPreview">
+                            <img id="editUserAvatarImage" src="" alt="" style="display: none; width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                            <span id="editUserAvatarInitials">JD</span>
+                        </div>
+                        <div class="mt-2">
+                            <label for="editUserAvatarUpload" class="btn-upload">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 4 7 4"/><line x1="12" y1="4" x2="12" y2="16"/>
+                                </svg>
+                                Upload Avatar
+                            </label>
+                            <input type="file" id="editUserAvatarUpload" name="avatar" accept="image/*" class="d-none" onchange="handleUserAvatarUpload(event)">
+                            <button type="button" class="btn-remove-logo d-none" onclick="removeUserAvatar()" title="Remove avatar">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <small class="text-muted">PNG, JPG up to 2MB</small>
+                    </div>
+
+                    <!-- Personal Information -->
+                    <h6 class="section-title mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 8v8"/><path d="M8 12h8"/>
+                        </svg>
+                        Personal Information
+                    </h6>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name *</label>
+                            <input type="text" class="form-control" id="editUserName" name="name" required placeholder="John Doe">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email Address *</label>
+                            <input type="email" class="form-control" id="editUserEmail" name="email" required placeholder="john.doe@example.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="editUserPhone" name="phone" placeholder="+1 (555) 000-0000">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Location</label>
+                            <select class="form-select" id="editUserLocation" name="location">
+                                <option value="">Select Location</option>
+                                <option value="ho-chi-minh">Ho Chi Minh City</option>
+                                <option value="hanoi">Hanoi</option>
+                                <option value="da-nang">Da Nang</option>
+                                <option value="hai-phong">Hai Phong</option>
+                                <option value="can-tho">Can Tho</option>
+                                <option value="binh-duong">Binh Duong</option>
+                                <option value="dong-nai">Dong Nai</option>
+                                <option value="ba-ria-vung-tau">Ba Ria - Vung Tau</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Account Information -->
+                    <h6 class="section-title mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect width="18" height="18" x="3" y="4" rx="2"/>
+                            <path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>
+                        </svg>
+                        Account Information
+                    </h6>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Company *</label>
+                            <select class="form-select" id="editUserCompany" name="companyId" required>
+                                <option value="">Select Company</option>
+                                <option value="1">Acme Corporation</option>
+                                <option value="2">Tech Solutions Inc</option>
+                                <option value="3">Global Services Ltd</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Role *</label>
+                            <select class="form-select" id="editUserRole" name="role" required>
+                                <option value="">Select Role</option>
+                                <option value="customer">Customer</option>
+                                <option value="technician">Technician</option>
+                                <option value="service_manager">Service Manager</option>
+                                <option value="system_admin">System Admin</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Account Status</label>
+                            <select class="form-select" id="editUserStatus" name="status">
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                                <option value="suspended">Suspended</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Service Type</label>
+                            <select class="form-select" id="editUserServiceType" name="serviceType">
+                                <option value="">Select Service Type</option>
+                                <option value="software">Software Service</option>
+                                <option value="hardware">Hardware Service</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Security Settings -->
+                    <h6 class="section-title mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                        Security Settings
+                    </h6>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <div class="form-check mb-2">
+                                <input type="checkbox" class="form-check-input" id="editForcePasswordChange" name="forcePasswordChange">
+                                <label class="form-check-label" for="editForcePasswordChange">
+                                    Require user to change password on next login
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">New Password (leave blank to keep current)</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="editUserPassword" name="password" placeholder="Enter new password">
+                                <button class="btn btn-outline-secondary" type="button" id="togglePasswordBtn" onclick="toggleEditUserPassword()">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10-7-10-7-10-7Z"/>
+                                        <circle cx="12" cy="12" r="3"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notifications -->
+                    <h6 class="section-title mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+                            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+                        </svg>
+                        Notification Preferences
+                    </h6>
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" id="editEmailNotifications" name="emailNotifications" checked>
+                                <label class="form-check-label" for="editEmailNotifications">
+                                    Email notifications for ticket updates
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" id="editSmsNotifications" name="smsNotifications">
+                                <label class="form-check-label" for="editSmsNotifications">
+                                    SMS notifications for urgent tickets
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" id="editWeeklyDigest" name="weeklyDigest" checked>
+                                <label class="form-check-label" for="editWeeklyDigest">
+                                    Weekly activity digest email
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('userEditModal')">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveUserBtn" onclick="saveUserEdit()">
+                    <span class="btn-text">Save Changes</span>
+                    <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Edit Modal -->
+    <div class="modal" id="categoryEditModal">
+        <div class="modal-content">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title">Edit Category</h5>
+                    <small class="text-muted">Update category details and settings</small>
+                </div>
+                <button class="modal-close" onclick="closeModal('categoryEditModal')">&times;</button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="modal-body">
+                <form id="categoryEditForm">
+                    <input type="hidden" id="editCategoryId" name="id">
+
+                    <!-- Category Icon Preview -->
+                    <div class="text-center mb-4">
+                        <div class="category-icon-preview" id="editCategoryIconPreview">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M15 5v2"/><path d="M15 11v2"/><path d="M15 17v2"/><path d="M5 5h14"/><path d="M5 12h14"/><path d="M5 19h14"/>
+                            </svg>
+                        </div>
+                        <small class="text-muted">Category Icon (Auto-selected based on priority)</small>
+                    </div>
+
+                    <!-- Category Information -->
+                    <h6 class="section-title mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect width="18" height="18" x="3" y="4" rx="2"/>
+                            <path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>
+                        </svg>
+                        Category Information
+                    </h6>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-8">
+                            <label class="form-label">Category Name *</label>
+                            <input type="text" class="form-control" id="editCategoryName" name="name" required placeholder="e.g., Emergency">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Sort Order</label>
+                            <input type="number" class="form-control" id="editCategorySort" name="sortOrder" min="0" value="0">
+                            <small class="text-muted">Lower = appears first</small>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" id="editCategoryDescription" name="description" rows="2" placeholder="Brief description of this category"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Ticket Settings -->
+                    <h6 class="section-title mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                        </svg>
+                        Ticket Settings
+                    </h6>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Default Priority *</label>
+                            <select class="form-select" id="editCategoryPriority" name="priority" required>
+                                <option value="">Select Priority</option>
+                                <option value="critical">Critical</option>
+                                <option value="high">High</option>
+                                <option value="medium">Medium</option>
+                                <option value="low">Low</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Status *</label>
+                            <select class="form-select" id="editCategoryStatus" name="status" required>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Color Theme -->
+                    <h6 class="section-title mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+                            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+                            <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+                            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+                            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c1.426 0 2.77-.3 4-.858"/>
+                        </svg>
+                        Display Color
+                    </h6>
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Badge Color</label>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <label class="color-option">
+                                    <input type="radio" name="badgeColor" value="primary" class="d-none">
+                                    <span class="color-swatch bg-primary"></span>
+                                </label>
+                                <label class="color-option">
+                                    <input type="radio" name="badgeColor" value="success" class="d-none">
+                                    <span class="color-swatch bg-success"></span>
+                                </label>
+                                <label class="color-option">
+                                    <input type="radio" name="badgeColor" value="info" class="d-none">
+                                    <span class="color-swatch bg-info"></span>
+                                </label>
+                                <label class="color-option">
+                                    <input type="radio" name="badgeColor" value="warning" class="d-none">
+                                    <span class="color-swatch bg-warning"></span>
+                                </label>
+                                <label class="color-option">
+                                    <input type="radio" name="badgeColor" value="danger" class="d-none">
+                                    <span class="color-swatch bg-danger"></span>
+                                </label>
+                                <label class="color-option">
+                                    <input type="radio" name="badgeColor" value="secondary" class="d-none">
+                                    <span class="color-swatch bg-secondary"></span>
+                                </label>
+                            </div>
+                            <small class="text-muted">Used for category badge in ticket list</small>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('categoryEditModal')">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveCategoryBtn" onclick="saveCategoryEdit()">
+                    <span class="btn-text">Save Changes</span>
+                    <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
@@ -2792,6 +3509,7 @@
                 id: 1,
                 name: 'Acme Corporation',
                 logo: 'AC',
+                logoImage: null,
                 serviceType: 'Software',
                 status: 'active',
                 createdDate: 'Jan 15, 2026',
@@ -2818,6 +3536,7 @@
                 id: 2,
                 name: 'Tech Solutions Inc',
                 logo: 'TS',
+                logoImage: null,
                 serviceType: 'Hardware',
                 status: 'active',
                 createdDate: 'Jan 10, 2026',
@@ -2842,6 +3561,7 @@
                 id: 3,
                 name: 'Global Services Ltd',
                 logo: 'GS',
+                logoImage: null,
                 serviceType: 'Software',
                 status: 'suspended',
                 createdDate: 'Jan 5, 2026',
@@ -2860,6 +3580,125 @@
                     { type: 'status', text: 'Company <strong>suspended</strong> due to payment issues', time: '1 week ago' },
                     { type: 'ticket', text: 'All open tickets transferred to admin', time: '1 week ago' }
                 ]
+            }
+        };
+
+        // Mock user data
+        const usersData = {
+            1: {
+                id: 1,
+                name: 'John Doe',
+                initials: 'JD',
+                avatarImage: null,
+                email: 'john.doe@acme.com',
+                phone: '+1 (555) 111-2222',
+                location: 'ho-chi-minh',
+                companyId: 1,
+                companyName: 'Acme Corporation',
+                role: 'service_manager',
+                status: 'active',
+                serviceType: 'software',
+                createdDate: 'Jan 15, 2026',
+                forcePasswordChange: false,
+                emailNotifications: true,
+                smsNotifications: false,
+                weeklyDigest: true
+            },
+            2: {
+                id: 2,
+                name: 'Jane Smith',
+                initials: 'JS',
+                avatarImage: null,
+                email: 'jane.smith@techsol.com',
+                phone: '+1 (555) 333-4444',
+                location: 'hanoi',
+                companyId: 2,
+                companyName: 'Tech Solutions Inc',
+                role: 'technician',
+                status: 'active',
+                serviceType: 'hardware',
+                createdDate: 'Jan 12, 2026',
+                forcePasswordChange: false,
+                emailNotifications: true,
+                smsNotifications: true,
+                weeklyDigest: true
+            },
+            3: {
+                id: 3,
+                name: 'System Admin',
+                initials: 'SA',
+                avatarImage: null,
+                email: 'admin@ticketsystem.com',
+                phone: '+1 (555) 000-0000',
+                location: '',
+                companyId: null,
+                companyName: null,
+                role: 'system_admin',
+                status: 'active',
+                serviceType: '',
+                createdDate: 'Jan 1, 2026',
+                forcePasswordChange: false,
+                emailNotifications: true,
+                smsNotifications: false,
+                weeklyDigest: true
+            }
+        };
+
+        // Mock category data
+        const categoriesData = {
+            1: {
+                id: 1,
+                name: 'Emergency',
+                description: 'Critical system failure requiring immediate attention',
+                priority: 'critical',
+                status: 'active',
+                sortOrder: 1,
+                badgeColor: 'danger'
+            },
+            2: {
+                id: 2,
+                name: 'Equipment Failure',
+                description: 'Non-critical equipment malfunction',
+                priority: 'high',
+                status: 'active',
+                sortOrder: 2,
+                badgeColor: 'warning'
+            },
+            3: {
+                id: 3,
+                name: 'Maintenance',
+                description: 'Scheduled or preventive maintenance',
+                priority: 'medium',
+                status: 'active',
+                sortOrder: 3,
+                badgeColor: 'info'
+            },
+            4: {
+                id: 4,
+                name: 'Installation',
+                description: 'New equipment or system installation',
+                priority: 'medium',
+                status: 'active',
+                sortOrder: 4,
+                badgeColor: 'primary'
+            },
+            5: {
+                id: 5,
+                name: 'Inspection',
+                description: 'Routine inspection or audit',
+                priority: 'low',
+                status: 'active',
+                sortOrder: 5,
+                badgeColor: 'success'
+            },
+            6: {
+                id: 6,
+                name: 'Consultation',
+                description: 'Technical advice or consultation',
+                priority: 'low',
+                status: 'active',
+                sortOrder: 6,
+                badgeColor: 'secondary'
             }
         };
 
@@ -3005,10 +3844,565 @@
 
         function editCompany() {
             if (currentCompanyData) {
-                alert('Edit company: ' + currentCompanyData.name);
-                // In production, open edit modal or navigate to edit page
+                openEditCompanyModal(currentCompanyData.id);
             }
         }
+
+        // Open Company Edit Modal and populate with company data
+        function openEditCompanyModal(companyId) {
+            const companyData = companiesData[companyId];
+            if (!companyData) {
+                alert('Company not found');
+                return;
+            }
+
+            // Populate form fields
+            document.getElementById('editCompanyId').value = companyData.id;
+            document.getElementById('editCompanyName').value = companyData.name;
+            document.getElementById('editServiceType').value = companyData.serviceType;
+            document.getElementById('editCompanyEmail').value = companyData.email;
+            document.getElementById('editCompanyPhone').value = companyData.phone || '';
+            document.getElementById('editCompanyAddress').value = companyData.address || '';
+            document.getElementById('editCompanyWebsite').value = companyData.website || '';
+            document.getElementById('editCompanyStatus').value = companyData.status;
+
+            // Update logo preview
+            const logoPreview = document.getElementById('editCompanyLogoPreview');
+            const logoImage = document.getElementById('editCompanyLogoImage');
+            const logoInitials = document.getElementById('editCompanyLogoInitials');
+            const removeLogoBtn = document.querySelector('.btn-remove-logo[onclick="removeCompanyLogo()"]');
+
+            if (companyData.logoImage) {
+                logoImage.src = companyData.logoImage;
+                logoImage.style.display = 'block';
+                logoInitials.style.display = 'none';
+                removeLogoBtn.classList.remove('d-none');
+            } else {
+                logoImage.style.display = 'none';
+                logoImage.src = '';
+                logoInitials.style.display = 'block';
+                logoInitials.textContent = companyData.logo;
+                removeLogoBtn.classList.add('d-none');
+            }
+
+            // Show modal
+            document.getElementById('companyEditModal').classList.add('show');
+        }
+
+        // Handle company logo upload
+        function handleCompanyLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Validate file size (2MB max)
+            if (file.size > 2 * 1024 * 1024) {
+                alert('File size must be less than 2MB');
+                event.target.value = '';
+                return;
+            }
+
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                alert('Please select an image file');
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const logoImage = document.getElementById('editCompanyLogoImage');
+                const logoInitials = document.getElementById('editCompanyLogoInitials');
+                const removeLogoBtn = document.querySelector('.btn-remove-logo[onclick="removeCompanyLogo()"]');
+
+                logoImage.src = e.target.result;
+                logoImage.style.display = 'block';
+                logoInitials.style.display = 'none';
+                removeLogoBtn.classList.remove('d-none');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Remove company logo
+        function removeCompanyLogo() {
+            const logoImage = document.getElementById('editCompanyLogoImage');
+            const logoInitials = document.getElementById('editCompanyLogoInitials');
+            const removeLogoBtn = document.querySelector('.btn-remove-logo[onclick="removeCompanyLogo()"]');
+            const logoUpload = document.getElementById('editCompanyLogoUpload');
+
+            logoImage.style.display = 'none';
+            logoImage.src = '';
+            logoInitials.style.display = 'block';
+            removeLogoBtn.classList.add('d-none');
+            logoUpload.value = '';
+        }
+
+        // Save Company Edit
+        function saveCompanyEdit() {
+            const form = document.getElementById('companyEditForm');
+            const saveBtn = document.getElementById('saveCompanyBtn');
+            const companyId = document.getElementById('editCompanyId').value;
+
+            // Basic validation
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            // Show loading state
+            saveBtn.disabled = true;
+            saveBtn.querySelector('.btn-text').classList.add('d-none');
+            saveBtn.querySelector('.spinner-border').classList.remove('d-none');
+
+            // Collect form data
+            const formData = {
+                id: parseInt(companyId),
+                name: document.getElementById('editCompanyName').value,
+                serviceType: document.getElementById('editServiceType').value,
+                email: document.getElementById('editCompanyEmail').value,
+                phone: document.getElementById('editCompanyPhone').value,
+                address: document.getElementById('editCompanyAddress').value,
+                website: document.getElementById('editCompanyWebsite').value,
+                status: document.getElementById('editCompanyStatus').value,
+                maxUsers: document.getElementById('editMaxUsers').value,
+                contractExpiry: document.getElementById('editContractExpiry').value,
+                autoAssign: document.getElementById('editAutoAssign').checked,
+                emailNotifications: document.getElementById('editEmailNotifications').checked
+            };
+
+            // Simulate API call
+            setTimeout(function() {
+                // Get logo image if uploaded
+                const logoImage = document.getElementById('editCompanyLogoImage');
+                const savedLogoImage = logoImage.style.display !== 'none' ? logoImage.src : null;
+
+                // Update company data in memory
+                companiesData[companyId] = {
+                    ...companiesData[companyId],
+                    name: formData.name,
+                    logo: formData.name.split(' ').map((n, i, a) => i === 0 || i === a.length - 1 ? n[0] : '').join('').toUpperCase().substring(0, 2),
+                    logoImage: savedLogoImage,
+                    serviceType: formData.serviceType,
+                    email: formData.email,
+                    phone: formData.phone,
+                    address: formData.address,
+                    website: formData.website,
+                    status: formData.status
+                };
+
+                // Update table row if exists
+                const tableBody = document.getElementById('companiesTableBody');
+                const rows = tableBody.querySelectorAll('tr');
+                rows.forEach(row => {
+                    const idCell = row.cells[0];
+                    if (idCell && idCell.textContent === '#' + companyId) {
+                        // Update name column with logo
+                        const logoElement = document.getElementById('companyLogoTable_' + companyId);
+                        const nameWords = formData.name.split(' ');
+                        const initials = nameWords.length > 1
+                            ? (nameWords[0][0] + nameWords[nameWords.length - 1][0]).toUpperCase()
+                            : formData.name.substring(0, 2).toUpperCase();
+
+                        if (savedLogoImage) {
+                            logoElement.innerHTML = `<img src="${savedLogoImage}" alt="${formData.name}">`;
+                        } else {
+                            logoElement.innerHTML = initials;
+                        }
+                        row.cells[1].innerHTML = `
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="company-logo-small" id="companyLogoTable_${companyId}">${savedLogoImage ? `<img src="${savedLogoImage}" alt="${formData.name}">` : initials}</div>
+                                <strong>${formData.name}</strong>
+                            </div>
+                        `;
+                        row.cells[2].innerHTML = `<span class="badge badge-${formData.serviceType.toLowerCase()}">${formData.serviceType}</span>`;
+                        row.cells[3].textContent = formData.email;
+                        row.cells[6].innerHTML = `<span class="badge badge-${formData.status}">${formData.status.charAt(0).toUpperCase() + formData.status.slice(1)}</span>`;
+                    }
+                });
+
+                // Reset button state
+                saveBtn.disabled = false;
+                saveBtn.querySelector('.btn-text').classList.remove('d-none');
+                saveBtn.querySelector('.spinner-border').classList.add('d-none');
+
+                // Close modal and show success message
+                closeModal('companyEditModal');
+                alert('Company profile updated successfully!');
+
+            }, 1000);
+        }
+
+        // Update logo preview when company name changes
+        document.addEventListener('DOMContentLoaded', function() {
+            const nameInput = document.getElementById('editCompanyName');
+            if (nameInput) {
+                nameInput.addEventListener('input', function() {
+                    const name = this.value;
+                    const nameWords = name.split(' ');
+                    const initials = nameWords.length > 1
+                        ? (nameWords[0][0] + nameWords[nameWords.length - 1][0]).toUpperCase()
+                        : name.substring(0, 2).toUpperCase();
+                    document.getElementById('editCompanyLogoPreview').textContent = initials || 'AC';
+                });
+            }
+        });
+
+        // ============ USER EDIT MODAL ============
+
+        // Open User Edit Modal and populate with user data
+        function openEditUserModal(userId) {
+            const userData = usersData[userId];
+            if (!userData) {
+                alert('User not found');
+                return;
+            }
+
+            // Populate form fields
+            document.getElementById('editUserId').value = userData.id;
+            document.getElementById('editUserName').value = userData.name;
+            document.getElementById('editUserEmail').value = userData.email;
+            document.getElementById('editUserPhone').value = userData.phone || '';
+            document.getElementById('editUserLocation').value = userData.location || '';
+            document.getElementById('editUserCompany').value = userData.companyId || '';
+            document.getElementById('editUserRole').value = userData.role;
+            document.getElementById('editUserStatus').value = userData.status;
+            document.getElementById('editUserServiceType').value = userData.serviceType || '';
+            document.getElementById('editForcePasswordChange').checked = userData.forcePasswordChange || false;
+            document.getElementById('editEmailNotifications').checked = userData.emailNotifications !== false;
+            document.getElementById('editSmsNotifications').checked = userData.smsNotifications || false;
+            document.getElementById('editWeeklyDigest').checked = userData.weeklyDigest !== false;
+
+            // Update avatar preview
+            const avatarPreview = document.getElementById('editUserAvatarPreview');
+            const avatarImage = document.getElementById('editUserAvatarImage');
+            const avatarInitials = document.getElementById('editUserAvatarInitials');
+            const removeAvatarBtn = document.querySelector('.btn-remove-logo[onclick="removeUserAvatar()"]');
+
+            if (userData.avatarImage) {
+                avatarImage.src = userData.avatarImage;
+                avatarImage.style.display = 'block';
+                avatarInitials.style.display = 'none';
+                if (removeAvatarBtn) removeAvatarBtn.classList.remove('d-none');
+            } else {
+                avatarImage.style.display = 'none';
+                avatarImage.src = '';
+                avatarInitials.style.display = 'block';
+                avatarInitials.textContent = userData.initials;
+                if (removeAvatarBtn) removeAvatarBtn.classList.add('d-none');
+            }
+
+            // Clear password field
+            document.getElementById('editUserPassword').value = '';
+
+            // Show modal
+            document.getElementById('userEditModal').classList.add('show');
+        }
+
+        // Handle user avatar upload
+        function handleUserAvatarUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Validate file size (2MB max)
+            if (file.size > 2 * 1024 * 1024) {
+                alert('File size must be less than 2MB');
+                event.target.value = '';
+                return;
+            }
+
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                alert('Please select an image file');
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const avatarImage = document.getElementById('editUserAvatarImage');
+                const avatarInitials = document.getElementById('editUserAvatarInitials');
+                const removeAvatarBtn = document.querySelector('.btn-remove-logo[onclick="removeUserAvatar()"]');
+
+                avatarImage.src = e.target.result;
+                avatarImage.style.display = 'block';
+                avatarInitials.style.display = 'none';
+                if (removeAvatarBtn) removeAvatarBtn.classList.remove('d-none');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Remove user avatar
+        function removeUserAvatar() {
+            const avatarImage = document.getElementById('editUserAvatarImage');
+            const avatarInitials = document.getElementById('editUserAvatarInitials');
+            const removeAvatarBtn = document.querySelector('.btn-remove-logo[onclick="removeUserAvatar()"]');
+            const avatarUpload = document.getElementById('editUserAvatarUpload');
+
+            avatarImage.style.display = 'none';
+            avatarImage.src = '';
+            avatarInitials.style.display = 'block';
+            if (removeAvatarBtn) removeAvatarBtn.classList.add('d-none');
+            avatarUpload.value = '';
+        }
+
+        // Toggle password visibility in user edit modal
+        function toggleEditUserPassword() {
+            const passwordInput = document.getElementById('editUserPassword');
+            const toggleBtn = document.getElementById('togglePasswordBtn');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 2 20 20"/><path d="M16.585 16.585A10.95 10.95 0 0 0 12 20c-7 0-11-8-11-8a16.25 16.25 0 0 1 5.414-5.414L2 2l20 20"/></svg>`;
+            } else {
+                passwordInput.type = 'password';
+                toggleBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10-7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+            }
+        }
+
+        // Save User Edit
+        function saveUserEdit() {
+            const form = document.getElementById('userEditForm');
+            const saveBtn = document.getElementById('saveUserBtn');
+            const userId = document.getElementById('editUserId').value;
+
+            // Basic validation
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            // Show loading state
+            saveBtn.disabled = true;
+            saveBtn.querySelector('.btn-text').classList.add('d-none');
+            saveBtn.querySelector('.spinner-border').classList.remove('d-none');
+
+            // Get company name from select
+            const companySelect = document.getElementById('editUserCompany');
+            const companyName = companySelect.options[companySelect.selectedIndex]?.text || null;
+
+            // Collect form data
+            const formData = {
+                id: parseInt(userId),
+                name: document.getElementById('editUserName').value,
+                email: document.getElementById('editUserEmail').value,
+                phone: document.getElementById('editUserPhone').value,
+                location: document.getElementById('editUserLocation').value,
+                companyId: document.getElementById('editUserCompany').value ? parseInt(document.getElementById('editUserCompany').value) : null,
+                companyName: companyName,
+                role: document.getElementById('editUserRole').value,
+                status: document.getElementById('editUserStatus').value,
+                serviceType: document.getElementById('editUserServiceType').value,
+                forcePasswordChange: document.getElementById('editForcePasswordChange').checked,
+                emailNotifications: document.getElementById('editEmailNotifications').checked,
+                smsNotifications: document.getElementById('editSmsNotifications').checked,
+                weeklyDigest: document.getElementById('editWeeklyDigest').checked,
+                password: document.getElementById('editUserPassword').value
+            };
+
+            // Generate initials from name
+            const nameWords = formData.name.split(' ');
+            const initials = nameWords.length > 1
+                ? (nameWords[0][0] + nameWords[nameWords.length - 1][0]).toUpperCase()
+                : formData.name.substring(0, 2).toUpperCase();
+
+            // Simulate API call
+            setTimeout(function() {
+                // Get avatar image if uploaded
+                const avatarImage = document.getElementById('editUserAvatarImage');
+                const savedAvatarImage = avatarImage.style.display !== 'none' ? avatarImage.src : null;
+
+                // Update user data in memory
+                usersData[userId] = {
+                    ...usersData[userId],
+                    name: formData.name,
+                    initials: initials,
+                    avatarImage: savedAvatarImage,
+                    email: formData.email,
+                    phone: formData.phone,
+                    location: formData.location,
+                    companyId: formData.companyId,
+                    companyName: formData.companyName,
+                    role: formData.role,
+                    status: formData.status,
+                    serviceType: formData.serviceType,
+                    forcePasswordChange: formData.forcePasswordChange,
+                    emailNotifications: formData.emailNotifications,
+                    smsNotifications: formData.smsNotifications,
+                    weeklyDigest: formData.weeklyDigest
+                };
+
+                // Update table row if exists
+                const tableBody = document.getElementById('usersTableBody');
+                const rows = tableBody.querySelectorAll('tr');
+                rows.forEach(row => {
+                    const idCell = row.cells[0];
+                    if (idCell && idCell.textContent === '#' + userId) {
+                        // Update the user avatar in table to show image if uploaded
+                        row.cells[1].innerHTML = `
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="user-avatar" style="width: 28px; height: 28px; font-size: 0.7rem; position: relative; overflow: hidden;">
+                                    ${savedAvatarImage ? `<img src="${savedAvatarImage}" alt="${formData.name}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">` : initials}
+                                </div>
+                                <strong>${formData.name}</strong>
+                            </div>
+                        `;
+                        row.cells[2].textContent = formData.email;
+                        row.cells[3].textContent = formData.companyName || '—';
+                        row.cells[4].innerHTML = `<span class="badge badge-role-${formData.role}">${formData.role.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}</span>`;
+                        row.cells[5].innerHTML = `<span class="badge badge-${formData.status}">${formData.status.charAt(0).toUpperCase() + formData.status.slice(1)}</span>`;
+                    }
+                });
+
+                // Reset button state
+                saveBtn.disabled = false;
+                saveBtn.querySelector('.btn-text').classList.remove('d-none');
+                saveBtn.querySelector('.spinner-border').classList.add('d-none');
+
+                // Close modal and show success message
+                closeModal('userEditModal');
+                alert('User profile updated successfully!');
+
+            }, 1000);
+        }
+
+        // Update avatar preview when user name changes
+        document.addEventListener('DOMContentLoaded', function() {
+            const userNameInput = document.getElementById('editUserName');
+            if (userNameInput) {
+                userNameInput.addEventListener('input', function() {
+                    const name = this.value;
+                    const nameWords = name.split(' ');
+                    const initials = nameWords.length > 1
+                        ? (nameWords[0][0] + nameWords[nameWords.length - 1][0]).toUpperCase()
+                        : name.substring(0, 2).toUpperCase();
+                    document.getElementById('editUserAvatarPreview').textContent = initials || 'JD';
+                });
+            }
+        });
+
+        // ============ CATEGORY EDIT MODAL ============
+
+        // Open Category Edit Modal and populate with category data
+        function openEditCategoryModal(categoryId) {
+            const categoryData = categoriesData[categoryId];
+            if (!categoryData) {
+                alert('Category not found');
+                return;
+            }
+
+            // Populate form fields
+            document.getElementById('editCategoryId').value = categoryData.id;
+            document.getElementById('editCategoryName').value = categoryData.name;
+            document.getElementById('editCategoryDescription').value = categoryData.description || '';
+            document.getElementById('editCategoryPriority').value = categoryData.priority;
+            document.getElementById('editCategoryStatus').value = categoryData.status;
+            document.getElementById('editCategorySort').value = categoryData.sortOrder;
+
+            // Set badge color radio
+            const colorRadios = document.querySelectorAll('input[name="badgeColor"]');
+            colorRadios.forEach(radio => {
+                radio.checked = radio.value === categoryData.badgeColor;
+            });
+
+            // Update icon preview based on priority
+            updateCategoryIconPreview(categoryData.priority);
+
+            // Show modal
+            document.getElementById('categoryEditModal').classList.add('show');
+        }
+
+        // Update category icon preview based on priority
+        function updateCategoryIconPreview(priority) {
+            const iconPreview = document.getElementById('editCategoryIconPreview');
+            iconPreview.className = 'category-icon-preview ' + priority;
+
+            const icons = {
+                critical: `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 1-3.48 0l-8 14a2 2 0 0 1 3.48 0l8-14a2 2 0 0 1 3.48 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+                high: `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 1-3.48 0l-8 14a2 2 0 0 1 3.48 0l8-14a2 2 0 0 1 3.48 0Z"/><path d="M12 9v4"/></svg>`,
+                medium: `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18h.01"/><path d="M16 14h.01"/><path d="M8 14h.01"/></svg>`,
+                low: `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M16 13h.01"/><path d="M16 17h.01"/><path d="M8 13h.01"/><path d="M8 17h.01"/></svg>`
+            };
+
+            iconPreview.innerHTML = icons[priority] || icons.medium;
+        }
+
+        // Save Category Edit
+        function saveCategoryEdit() {
+            const form = document.getElementById('categoryEditForm');
+            const saveBtn = document.getElementById('saveCategoryBtn');
+            const categoryId = document.getElementById('editCategoryId').value;
+
+            // Basic validation
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            // Show loading state
+            saveBtn.disabled = true;
+            saveBtn.querySelector('.btn-text').classList.add('d-none');
+            saveBtn.querySelector('.spinner-border').classList.remove('d-none');
+
+            // Get selected badge color
+            const selectedColor = document.querySelector('input[name="badgeColor"]:checked')?.value || 'primary';
+
+            // Collect form data
+            const formData = {
+                id: parseInt(categoryId),
+                name: document.getElementById('editCategoryName').value,
+                description: document.getElementById('editCategoryDescription').value,
+                priority: document.getElementById('editCategoryPriority').value,
+                status: document.getElementById('editCategoryStatus').value,
+                sortOrder: parseInt(document.getElementById('editCategorySort').value),
+                badgeColor: selectedColor
+            };
+
+            // Simulate API call
+            setTimeout(function() {
+                // Update category data in memory
+                categoriesData[categoryId] = {
+                    ...categoriesData[categoryId],
+                    name: formData.name,
+                    description: formData.description,
+                    priority: formData.priority,
+                    status: formData.status,
+                    sortOrder: formData.sortOrder,
+                    badgeColor: formData.badgeColor
+                };
+
+                // Update table row if exists
+                const tableBody = document.querySelector('#page-categories .table tbody');
+                const rows = tableBody.querySelectorAll('tr');
+                rows.forEach(row => {
+                    const sortCell = row.cells[0];
+                    if (sortCell && parseInt(sortCell.textContent) === parseInt(categoryId)) {
+                        sortCell.textContent = formData.sortOrder;
+                        row.cells[1].innerHTML = `<strong>${formData.name}</strong>`;
+                        row.cells[2].textContent = formData.description;
+                        row.cells[3].innerHTML = `<span class="badge badge-priority-${formData.priority}">${formData.priority.charAt(0).toUpperCase() + formData.priority.slice(1)}</span>`;
+                        row.cells[4].innerHTML = `<span class="badge badge-${formData.status}">${formData.status.charAt(0).toUpperCase() + formData.status.slice(1)}</span>`;
+                    }
+                });
+
+                // Reset button state
+                saveBtn.disabled = false;
+                saveBtn.querySelector('.btn-text').classList.remove('d-none');
+                saveBtn.querySelector('.spinner-border').classList.add('d-none');
+
+                // Close modal and show success message
+                closeModal('categoryEditModal');
+                alert('Category updated successfully!');
+
+            }, 1000);
+        }
+
+        // Update icon preview when priority changes
+        document.addEventListener('DOMContentLoaded', function() {
+            const prioritySelect = document.getElementById('editCategoryPriority');
+            if (prioritySelect) {
+                prioritySelect.addEventListener('change', function() {
+                    updateCategoryIconPreview(this.value);
+                });
+            }
+        });
 
         function toggleCompanyStatus() {
             if (currentCompanyData) {
@@ -3102,6 +4496,52 @@
                     cutout: '65%'
                 }
             });
+        }
+
+        // ============ CATEGORY FILTER FUNCTIONALITY ============
+        const categoryStatusFilter = document.getElementById('categoryStatusFilter');
+        const categoryPriorityFilter = document.getElementById('categoryPriorityFilter');
+        const categorySearch = document.getElementById('categorySearch');
+        const categoriesTableBody = document.getElementById('categoriesTableBody');
+
+        function filterCategories() {
+            const statusValue = categoryStatusFilter ? categoryStatusFilter.value : '';
+            const priorityValue = categoryPriorityFilter ? categoryPriorityFilter.value : '';
+            const searchValue = categorySearch ? categorySearch.value.toLowerCase() : '';
+
+            const rows = categoriesTableBody ? categoriesTableBody.querySelectorAll('tr') : [];
+
+            rows.forEach(row => {
+                const status = row.getAttribute('data-status');
+                const priority = row.getAttribute('data-priority');
+                const name = row.getAttribute('data-name');
+                const description = row.getAttribute('data-description');
+
+                const matchesStatus = !statusValue || status === statusValue;
+                const matchesPriority = !priorityValue || priority === priorityValue;
+                const matchesSearch = !searchValue ||
+                                     name.toLowerCase().includes(searchValue) ||
+                                     description.toLowerCase().includes(searchValue);
+
+                if (matchesStatus && matchesPriority && matchesSearch) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // Add event listeners for category filters
+        if (categoryStatusFilter) {
+            categoryStatusFilter.addEventListener('change', filterCategories);
+        }
+
+        if (categoryPriorityFilter) {
+            categoryPriorityFilter.addEventListener('change', filterCategories);
+        }
+
+        if (categorySearch) {
+            categorySearch.addEventListener('input', filterCategories);
         }
 
         // Close modals on outside click

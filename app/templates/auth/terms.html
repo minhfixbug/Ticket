@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Terms of Service - Service Ticket System{% endblock %}
+{% block description %}Terms of Service for using the Service Ticket System{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: #f8fafc;
+    }
+
+    .legal-wrap {
+        max-width: 920px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .legal-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 1.5rem;
+    }
+
+    .legal-title {
+        margin-bottom: 0.25rem;
+    }
+
+    .legal-meta {
+        color: #64748b;
+        font-size: 0.875rem;
+        margin-bottom: 1rem;
+    }
+
+    .legal-section {
+        margin-top: 1.25rem;
+    }
+
+    .legal-section h2 {
+        font-size: 1.05rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .legal-section p {
+        margin-bottom: 0.5rem;
+        color: #334155;
+    }
+
+    .legal-back {
+        display: inline-block;
+        margin-top: 1.25rem;
+        text-decoration: none;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<main class="legal-wrap">
+    <article class="legal-card">
+        <h1 class="legal-title">Terms of Service</h1>
+        <p class="legal-meta">Last updated: February 2026</p>
+
+        <section class="legal-section">
+            <h2>1. Acceptance</h2>
+            <p>By using the Service Ticket System, you agree to these terms and all applicable laws and policies.</p>
+        </section>
+
+        <section class="legal-section">
+            <h2>2. Authorized Use</h2>
+            <p>You must use your own account and keep credentials private. Unauthorized access, scraping, abuse, or disruption is prohibited.</p>
+        </section>
+
+        <section class="legal-section">
+            <h2>3. Account and Data Accuracy</h2>
+            <p>You are responsible for accurate profile, ticket, and contact information. False or misleading submissions may be restricted.</p>
+        </section>
+
+        <section class="legal-section">
+            <h2>4. Service Operations</h2>
+            <p>Ticket handling, assignment, SLA workflows, and role permissions follow current system configuration and operational SOP.</p>
+        </section>
+
+        <section class="legal-section">
+            <h2>5. Suspension and Termination</h2>
+            <p>Accounts may be suspended or revoked for security, policy violations, or misuse. Audit logs are retained per policy.</p>
+        </section>
+
+        <section class="legal-section">
+            <h2>6. Changes to Terms</h2>
+            <p>These terms may be updated. Continued use of the system after updates means you accept the revised terms.</p>
+        </section>
+
+        <a class="legal-back" href="{{ url_for('pages.register') }}">Back to Registration</a>
+    </article>
+</main>
+{% endblock %}

@@ -36,7 +36,9 @@
     [data-theme="dark"] .stat-card,
     [data-theme="dark"] .ticket-card,
     [data-theme="dark"] .filter-bar,
-    [data-theme="dark"] .dropdown-menu {
+    [data-theme="dark"] .dropdown-menu,
+    [data-theme="dark"] .user-menu-dropdown,
+    [data-theme="dark"] .notification-menu {
         box-shadow: 0 2px 8px var(--shadow-color);
         border: none !important;
     }
@@ -59,49 +61,521 @@
         height: 40px;
     }
 
-    .user-dropdown {
+    /* User Menu */
+    .user-menu-container {
+        position: relative;
+    }
+
+    .user-menu-trigger {
+        border: 1px solid transparent;
+        background: transparent;
+        border-radius: 12px;
         display: flex;
         align-items: center;
-        gap: 0.5rem;
-        padding: 0.5rem 0.75rem;
-        border-radius: 8px;
+        gap: 0.65rem;
+        padding: 0.3rem 0.5rem 0.3rem 0.3rem;
         cursor: pointer;
+        transition: background-color 0.2s ease, border-color 0.2s ease;
+        color: var(--text-primary);
     }
 
-    .user-dropdown:hover {
-        background-color: var(--border-color);
+    .user-menu-trigger:hover {
+        background: rgba(var(--bs-primary-rgb), 0.08);
+        border-color: rgba(var(--bs-primary-rgb), 0.25);
     }
 
-    .user-avatar {
-        width: 36px;
-        height: 36px;
-        background: linear-gradient(135deg, var(--bs-success) 0%, #146c43 100%);
+    .user-menu-trigger:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(var(--bs-primary-rgb), 0.2);
+    }
+
+    .user-menu-avatar {
+        width: 44px;
+        height: 44px;
         border-radius: 50%;
-        display: flex;
+        background: linear-gradient(135deg, var(--bs-success) 0%, #146c43 100%);
+        color: #fff;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
-        color: white;
-        font-weight: 600;
-        font-size: 0.875rem;
+        font-weight: 700;
+        font-size: 0.92rem;
         overflow: hidden;
+        flex-shrink: 0;
     }
 
-    /* BUG-012 FIX: Avatar image styles */
-    .user-avatar img {
+    .user-menu-avatar img {
         width: 100%;
         height: 100%;
         object-fit: cover;
     }
 
-    .user-name {
+    .user-menu-info {
+        text-align: left;
+        line-height: 1.15;
+    }
+
+    .user-menu-name {
         font-weight: 600;
         font-size: 0.875rem;
         color: var(--text-primary);
     }
 
-    .user-role {
+    .user-menu-role {
         font-size: 0.75rem;
         color: var(--text-secondary);
+    }
+
+    .user-menu-chevron {
+        width: 16px;
+        height: 16px;
+        color: var(--text-secondary);
+        transition: transform 0.2s ease;
+    }
+
+    .user-menu-trigger.open .user-menu-chevron {
+        transform: rotate(180deg);
+    }
+
+    .user-menu-dropdown {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        min-width: 240px;
+        border-radius: 16px;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        background: rgba(255, 255, 255, 0.82);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        box-shadow: 0 18px 45px rgba(15, 23, 42, 0.18);
+        padding: 0.5rem;
+        display: none;
+        z-index: 1060;
+    }
+
+    .user-menu-dropdown.show {
+        display: block;
+        animation: userMenuDropdownIn 0.16s ease-out;
+    }
+
+    .user-menu-item {
+        border: none;
+        width: 100%;
+        background: transparent;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        color: var(--text-primary);
+        font-size: 0.875rem;
+        font-weight: 500;
+        padding: 0.6rem 0.7rem;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .user-menu-item:hover {
+        background: rgba(var(--bs-primary-rgb), 0.1);
+        color: var(--bs-primary);
+    }
+
+    .user-menu-item svg {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+    }
+
+    .user-menu-divider {
+        height: 1px;
+        background: var(--border-color);
+        margin: 0.35rem 0;
+    }
+
+    .user-menu-toggle {
+        justify-content: space-between;
+    }
+
+    .user-menu-toggle-track {
+        width: 40px;
+        height: 22px;
+        border-radius: 999px;
+        background: #cbd5e1;
+        padding: 2px;
+        display: inline-flex;
+        align-items: center;
+        transition: background-color 0.2s ease;
+        flex-shrink: 0;
+    }
+
+    .user-menu-toggle-thumb {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        transition: transform 0.2s ease;
+    }
+
+    .user-menu-toggle-track.active {
+        background: var(--bs-primary);
+    }
+
+    .user-menu-toggle-track.active .user-menu-toggle-thumb {
+        transform: translateX(18px);
+    }
+
+    .user-menu-signout {
+        color: #dc2626;
+    }
+
+    .user-menu-signout:hover {
+        color: #b91c1c;
+        background: rgba(220, 38, 38, 0.12);
+    }
+
+    [data-theme="dark"] .user-menu-dropdown {
+        background: rgba(26, 29, 35, 0.92);
+        border-color: rgba(255, 255, 255, 0.08);
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="dark"] .user-menu-divider {
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    [data-theme="dark"] .user-menu-item:hover {
+        background: rgba(var(--bs-primary-rgb), 0.2);
+    }
+
+    /* Notification Bell */
+    .notification-dropdown {
+        position: relative;
+        display: inline-block;
+    }
+
+    .notification-bell {
+        position: relative;
+        width: 44px;
+        height: 44px;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        background: var(--bg-card);
+        color: var(--text-secondary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .notification-bell:hover {
+        color: var(--bs-primary);
+        border-color: rgba(var(--bs-primary-rgb), 0.35);
+        background: rgba(var(--bs-primary-rgb), 0.08);
+        transform: scale(1.02);
+    }
+
+    .notification-bell:hover svg {
+        animation: bellRing 0.45s ease-in-out;
+        transform-origin: top center;
+    }
+
+    .notification-bell:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(var(--bs-primary-rgb), 0.2);
+    }
+
+    .notification-badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 999px;
+        border: 2px solid var(--bg-card);
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: #fff;
+        font-size: 0.65rem;
+        font-weight: 700;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 8px 18px rgba(220, 38, 38, 0.35);
+    }
+
+    .notification-badge.bell-badge-pop {
+        animation: notificationBadgePop 0.22s ease-out;
+    }
+
+    .notification-menu {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        width: 380px;
+        max-width: 90vw;
+        border-radius: 16px;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        box-shadow: 0 18px 45px rgba(15, 23, 42, 0.18);
+        overflow: hidden;
+        display: none;
+        z-index: 1050;
+    }
+
+    .notification-menu.show {
+        display: block;
+        animation: notificationDropdownIn 0.2s ease-out;
+    }
+
+    .notification-menu-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.9rem 1rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .notification-menu-title {
+        font-size: 0.9375rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .notification-mark-read {
+        border: none;
+        background: none;
+        border-radius: 8px;
+        padding: 0.25rem 0.55rem;
+        color: var(--bs-primary);
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .notification-mark-read:hover {
+        background: rgba(var(--bs-primary-rgb), 0.1);
+        color: var(--bs-primary-hover);
+    }
+
+    .notification-menu-list {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .notification-menu-list::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .notification-menu-list::-webkit-scrollbar-thumb {
+        background: rgba(100, 116, 139, 0.4);
+        border-radius: 999px;
+    }
+
+    .notification-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 0.9rem 1rem;
+        border-bottom: 1px solid var(--border-color);
+        cursor: pointer;
+        position: relative;
+        transition: background-color 0.2s ease;
+    }
+
+    .notification-item:last-child {
+        border-bottom: none;
+    }
+
+    .notification-item:hover {
+        background-color: rgba(var(--bs-primary-rgb), 0.06);
+    }
+
+    .notification-item.unread {
+        background: rgba(var(--bs-primary-rgb), 0.08);
+    }
+
+    .notification-item.unread::before {
+        content: "";
+        position: absolute;
+        left: 8px;
+        top: 50%;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--bs-primary);
+        transform: translateY(-50%);
+    }
+
+    .notification-item-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        background: rgba(100, 116, 139, 0.12);
+        color: #334155;
+    }
+
+    .notification-item-icon.ticket {
+        background: rgba(3, 105, 161, 0.14);
+        color: #0369a1;
+    }
+
+    .notification-item-icon.alert {
+        background: rgba(220, 38, 38, 0.14);
+        color: #dc2626;
+    }
+
+    .notification-item-icon.comment {
+        background: rgba(14, 165, 233, 0.14);
+        color: #0284c7;
+    }
+
+    .notification-item-icon.system {
+        background: rgba(16, 185, 129, 0.14);
+        color: #059669;
+    }
+
+    .notification-item-icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .notification-item-content {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .notification-item-title {
+        font-weight: 600;
+        font-size: 0.875rem;
+        color: var(--text-primary);
+        margin-bottom: 0.2rem;
+        line-height: 1.35;
+    }
+
+    .notification-item-desc {
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.3rem;
+        line-height: 1.35;
+    }
+
+    .notification-item-time {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+
+    .notification-empty {
+        padding: 1.5rem 1rem;
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.875rem;
+    }
+
+    .notification-empty-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        margin: 0 auto 0.5rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(100, 116, 139, 0.12);
+        color: var(--text-muted);
+    }
+
+    .notification-empty-icon svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    [data-theme="dark"] .notification-menu {
+        background: rgba(26, 29, 35, 0.92);
+        border-color: rgba(255, 255, 255, 0.08);
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="dark"] .notification-menu-header,
+    [data-theme="dark"] .notification-item {
+        border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    [data-theme="dark"] .notification-item:hover {
+        background: rgba(148, 163, 184, 0.12);
+    }
+
+    [data-theme="dark"] .notification-item.unread {
+        background: rgba(3, 105, 161, 0.2);
+    }
+
+    [data-theme="dark"] .notification-item-icon {
+        background: rgba(148, 163, 184, 0.14);
+    }
+
+    [data-theme="dark"] .notification-mark-read:hover {
+        background: rgba(var(--bs-primary-rgb), 0.2);
+    }
+
+    @keyframes notificationDropdownIn {
+        from {
+            opacity: 0;
+            transform: translateY(-8px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes notificationBadgePop {
+        0% {
+            transform: scale(1);
+        }
+        50% {
+            transform: scale(1.15);
+        }
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    @keyframes userMenuDropdownIn {
+        from {
+            opacity: 0;
+            transform: translateY(-6px) scale(0.98);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    @keyframes bellRing {
+        0% {
+            transform: rotate(0deg);
+        }
+        25% {
+            transform: rotate(12deg);
+        }
+        50% {
+            transform: rotate(-10deg);
+        }
+        75% {
+            transform: rotate(8deg);
+        }
+        100% {
+            transform: rotate(0deg);
+        }
     }
 
     /* Main Content */
@@ -383,12 +857,12 @@
 
     .badge-status-new {
         background-color: #d1e7dd;
-        color: var(--bs-success);
+        color: #198754;
     }
 
     .badge-status-assigned {
-        background-color: #cff4fc;
-        color: var(--bs-info);
+        background-color: #cfe2ff;
+        color: #0d6efd;
     }
 
     .badge-status-in_progress {
@@ -397,8 +871,8 @@
     }
 
     .badge-status-on_hold {
-        background-color: #f8d7da;
-        color: var(--bs-danger);
+        background-color: #ffe5d0;
+        color: #fd7e14;
     }
 
     .badge-status-pending_signoff {
@@ -408,7 +882,12 @@
 
     .badge-status-closed {
         background-color: #e9ecef;
-        color: var(--text-secondary);
+        color: #6c757d;
+    }
+
+    .badge-status-canceled {
+        background-color: #f8d7da;
+        color: #dc3545;
     }
 
     .badge-priority-critical {
@@ -494,7 +973,7 @@
             grid-template-columns: repeat(2, 1fr);
         }
 
-        .user-info {
+        .user-menu-info {
             display: none;
         }
 
@@ -508,6 +987,411 @@
             grid-template-columns: 1fr;
         }
     }
+
+    /* ==================== MODAL STYLES (From Prototype) ==================== */
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        z-index: 1040;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .modal-backdrop.show {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    /* Modal Container */
+    .modal-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 1050;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .modal-overlay.show {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    /* Modal Content */
+    .modal-content-wrapper {
+        position: relative;
+        width: 100%;
+        max-width: 540px;
+        background: var(--bg-card);
+        border-radius: 16px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        overflow: hidden;
+        transform: scale(0.95) translateY(10px);
+        transition: transform 0.2s ease;
+    }
+
+    .modal-overlay.show .modal-content-wrapper {
+        transform: scale(1) translateY(0);
+    }
+
+    /* Modal Header */
+    .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid var(--border-color);
+        background-color: var(--bg-card);
+    }
+
+    .modal-title-group {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .modal-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0;
+    }
+
+    .ticket-id-badge {
+        background-color: #cff4fc;
+        color: var(--bs-info);
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.375rem 0.75rem;
+        border-radius: 20px;
+    }
+
+    [data-theme="dark"] .ticket-id-badge {
+        background-color: #087976;
+        color: #ffffff;
+    }
+
+    .btn-close-modal {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        background: none;
+        border: none;
+        border-radius: 8px;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+    .btn-close-modal:hover {
+        background-color: var(--border-color);
+        color: var(--text-primary);
+    }
+
+    .btn-close-modal:focus-visible {
+        outline: 2px solid var(--bs-primary);
+        outline-offset: 2px;
+    }
+
+    .btn-close-modal svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    /* Modal Body */
+    .modal-body {
+        padding: 1.5rem;
+        max-height: 60vh;
+        overflow-y: auto;
+    }
+
+    /* Preview Section */
+    .preview-section {
+        margin-bottom: 1.5rem;
+    }
+
+    .preview-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .section-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.5rem;
+    }
+
+    .subject-text {
+        font-size: 1.0625rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        line-height: 1.4;
+    }
+
+    /* Info Grid */
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .info-card {
+        background-color: var(--bg-body);
+        border-radius: 12px;
+        padding: 1rem;
+    }
+
+    .info-card-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .info-icon-wrapper {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .info-icon-wrapper svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .info-icon-wrapper.category {
+        background-color: #e7f5ff;
+        color: var(--bs-primary);
+    }
+
+    [data-theme="dark"] .info-icon-wrapper.category {
+        background-color: #032d41;
+    }
+
+    .info-icon-wrapper.priority {
+        background-color: #fff3cd;
+        color: #b4890a;
+    }
+
+    [data-theme="dark"] .info-icon-wrapper.priority {
+        background-color: #453a08;
+    }
+
+    .info-icon-wrapper.priority.high {
+        background-color: #ffe5d0;
+        color: #d97706;
+    }
+
+    [data-theme="dark"] .info-icon-wrapper.priority.high {
+        background-color: #4a2f06;
+    }
+
+    .info-icon-wrapper.priority.critical {
+        background-color: #f8d7da;
+        color: var(--bs-danger);
+    }
+
+    [data-theme="dark"] .info-icon-wrapper.priority.critical {
+        background-color: #4a1115;
+    }
+
+    .info-icon-wrapper.priority.medium {
+        background-color: #fff3cd;
+        color: #b4890a;
+    }
+
+    [data-theme="dark"] .info-icon-wrapper.priority.medium {
+        background-color: #453a08;
+    }
+
+    .info-icon-wrapper.priority.low {
+        background-color: #d1e7dd;
+        color: var(--bs-success);
+    }
+
+    [data-theme="dark"] .info-icon-wrapper.priority.low {
+        background-color: #0a3622;
+    }
+
+    .info-value {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    /* Customer Card */
+    .customer-card {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        background-color: var(--bg-body);
+        border-radius: 12px;
+        padding: 1rem;
+    }
+
+    .customer-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--bs-primary) 0%, #0a58ca 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 1.125rem;
+    }
+
+    .customer-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+    }
+
+    .customer-info {
+        flex: 1;
+    }
+
+    .customer-name {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.125rem;
+    }
+
+    .customer-company {
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+    }
+
+    /* Description */
+    .description-text {
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+        line-height: 1.6;
+        background-color: var(--bg-body);
+        border-radius: 12px;
+        padding: 1rem;
+        white-space: pre-wrap;
+    }
+
+    /* Meta Info Bar */
+    .meta-info-bar {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        background-color: var(--bg-body);
+        border-radius: 10px;
+        padding: 0.875rem 1rem;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+    }
+
+    .meta-item svg {
+        width: 16px;
+        height: 16px;
+        opacity: 0.7;
+    }
+
+    .attachment-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        background-color: #e7f5ff;
+        color: var(--bs-primary);
+        padding: 0.375rem 0.625rem;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    [data-theme="dark"] .attachment-badge {
+        background-color: #032d41;
+    }
+
+    /* Modal Footer */
+    .modal-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.25rem 1.5rem;
+        border-top: 1px solid var(--border-color);
+        background-color: var(--bg-body);
+    }
+
+    .btn-cancel {
+        padding: 0.625rem 1.25rem;
+        background: none;
+        border: none;
+        border-radius: 8px;
+        color: var(--text-secondary);
+        font-size: 0.9375rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+    .btn-cancel:hover {
+        background-color: var(--border-color);
+        color: var(--text-primary);
+    }
+
+    .btn-cancel:focus-visible {
+        outline: 2px solid var(--bs-primary);
+        outline-offset: 2px;
+    }
+
+    .btn-claim-ticket {
+        padding: 0.625rem 1.5rem;
+        background-color: var(--bs-primary);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        box-shadow: 0 2px 8px rgba(13, 110, 253, 0.3);
+    }
+
+    .btn-claim-ticket:hover {
+        background-color: var(--bs-primary-hover);
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.4);
+        transform: translateY(-1px);
+    }
+
+    .btn-claim-ticket:focus-visible {
+        outline: 2px solid var(--bs-primary);
+        outline-offset: 2px;
+    }
+
+    .btn-claim-ticket:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
 </style>
 {% endblock %}
 
@@ -516,65 +1400,96 @@
 <nav class="navbar sticky-top">
     <div class="container-fluid px-4">
         <div class="d-flex justify-content-between align-items-center w-100">
-            <a class="navbar-brand" href="{{ url_for('pages.technician_dashboard') }}">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('pages.technician_dashboard') }}">
                 <img src="{{ url_for('static', filename='images/teampl.png') }}" alt="TEAMPL Logo"
+                    onerror="this.style.display='none'">
+                <img src="{{ url_for('static', filename='images/Tempust.png') }}" alt="Tempust Logo"
                     onerror="this.style.display='none'">
             </a>
 
             <div class="d-flex align-items-center gap-3">
-                <!-- Notifications Bell -->
-                <div class="dropdown">
-                    <button class="btn position-relative p-2" data-bs-toggle="dropdown"
-                        style="background: transparent; border: none;">
+                <!-- Notification Bell -->
+                <div class="notification-dropdown">
+                    <button class="notification-bell" id="notificationBell" aria-label="Notifications"
+                        aria-expanded="false" type="button">
                         <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2">
-                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
                         </svg>
-                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
-                            id="notificationBadge" style="display: none;">0</span>
+                        <span class="notification-badge" id="notificationCount" style="display: none;">0</span>
                     </button>
-                    <div class="dropdown-menu dropdown-menu-end shadow p-0"
-                        style="width: 320px; max-height: 400px; overflow-y: auto;">
-                        <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
-                            <strong>Notifications</strong>
-                            <a href="#" class="text-primary small" id="markAllReadBtn">Mark all read</a>
+                    <div class="notification-menu" id="notificationMenu">
+                        <div class="notification-menu-header">
+                            <span class="notification-menu-title">Notifications</span>
+                            <button class="notification-mark-read" id="markAllRead" type="button">Mark all read</button>
                         </div>
-                        <div id="notificationsList">
-                            <div class="p-3 text-center text-muted">Loading...</div>
+                        <div class="notification-menu-list" id="notificationList">
+                            <div class="notification-empty">
+                                <div class="notification-empty-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="1.5">
+                                        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                                        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                                    </svg>
+                                </div>
+                                <div>No notifications</div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- User Dropdown -->
-                <div class="dropdown">
-                    <div class="user-dropdown" data-bs-toggle="dropdown" role="button">
-                        <div class="user-avatar">{% if current_user.avatar_url %}<img
+                <!-- User Menu -->
+                <div class="user-menu-container">
+                    <button class="user-menu-trigger" id="userMenuTrigger" aria-haspopup="menu" aria-expanded="false"
+                        type="button">
+                        <div class="user-menu-avatar">{% if current_user.avatar_url %}<img
                                 src="{{ current_user.avatar_url }}" alt="Avatar">{% else %}{{ current_user.full_name[:2]
                             | upper }}{% endif %}</div>
-                        <div class="user-info d-none d-md-block">
-                            <div class="user-name">{{ current_user.full_name }}</div>
-                            <div class="user-role">Technician</div>
+                        <div class="user-menu-info d-none d-md-block">
+                            <div class="user-menu-name">{{ current_user.full_name }}</div>
+                            <div class="user-menu-role">Technician</div>
                         </div>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2">
+                        <svg class="user-menu-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2">
                             <path d="m6 9 6 6 6-6" />
                         </svg>
+                    </button>
+                    <div class="user-menu-dropdown" id="userMenuDropdown" role="menu" aria-label="User menu">
+                        <a class="user-menu-item" href="{{ url_for('pages.profile') }}" role="menuitem">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2">
+                                <path d="M20 21a8 8 0 0 0-16 0" />
+                                <circle cx="12" cy="7" r="4" />
+                            </svg>
+                            <span>My Profile</span>
+                        </a>
+                        <div class="user-menu-divider"></div>
+                        <button class="user-menu-item user-menu-toggle" id="userMenuThemeToggle" role="switch"
+                            aria-checked="false" type="button">
+                            <span class="d-inline-flex align-items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2">
+                                    <path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" />
+                                </svg>
+                                <span id="userMenuThemeLabel">Dark Mode</span>
+                            </span>
+                            <span class="user-menu-toggle-track" id="userMenuThemeSwitch">
+                                <span class="user-menu-toggle-thumb"></span>
+                            </span>
+                        </button>
+                        <div class="user-menu-divider"></div>
+                        <a class="user-menu-item user-menu-signout" href="{{ url_for('auth.logout_redirect') }}"
+                            role="menuitem">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                <polyline points="16 17 21 12 16 7" />
+                                <line x1="21" y1="12" x2="9" y2="12" />
+                            </svg>
+                            <span>Sign Out</span>
+                        </a>
                     </div>
-                    <ul class="dropdown-menu dropdown-menu-end shadow">
-                        <li><a class="dropdown-item" href="{{ url_for('pages.profile') }}">My Profile</a></li>
-                        <li><a class="dropdown-item" href="{{ url_for('pages.settings') }}">Settings</a></li>
-                        <li>
-                            <hr class="dropdown-divider">
-                        </li>
-                        <li><button class="dropdown-item" id="themeToggle">Dark Mode</button></li>
-                        <li>
-                            <hr class="dropdown-divider">
-                        </li>
-                        <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout_redirect') }}">Sign
-                                Out</a>
-                        </li>
-                    </ul>
                 </div>
             </div>
         </div>
@@ -690,6 +1605,34 @@
             <button type="button" class="btn btn-outline-secondary" id="btnClosedMyTickets">Closed</button>
         </div>
 
+        <div class="filter-bar mb-3">
+            <div class="filter-group">
+                <span class="filter-label">Status:</span>
+                <select class="filter-select" id="myTicketsStatusFilter">
+                    <option value="">All</option>
+                    <option value="assigned">Assigned</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="on_hold">On Hold</option>
+                    <option value="pending_signoff">Pending Sign-off</option>
+                    <option value="canceled">Canceled</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">Priority:</span>
+                <select class="filter-select" id="myTicketsPriorityFilter">
+                    <option value="">All</option>
+                    <option value="critical">Critical</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                </select>
+            </div>
+            <div class="filter-group" style="flex: 1;">
+                <span class="filter-label">Search:</span>
+                <input type="text" class="form-control" id="myTicketsSearchInput" placeholder="Ticket ID or subject">
+            </div>
+        </div>
+
         <div class="tickets-grid" id="myTicketsGrid">
             <div class="text-center py-5">
                 <div class="spinner-border text-primary"></div>
@@ -697,6 +1640,127 @@
         </div>
     </div>
 </main>
+<!-- Modal Backdrop -->
+<div class="modal-backdrop" id="modalBackdrop"></div>
+
+<!-- Modal Overlay -->
+<div class="modal-overlay" id="ticketPreviewModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-content-wrapper">
+        <!-- Modal Header -->
+        <div class="modal-header">
+            <div class="modal-title-group">
+                <h2 class="modal-title" id="modalTitle">Ticket Preview</h2>
+                <span class="ticket-id-badge" id="modalTicketIdBadge">TKT-...</span>
+            </div>
+            <button class="btn-close-modal" onclick="closeTicketPreview()" aria-label="Close modal">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="modal-body">
+            <!-- Subject -->
+            <div class="preview-section">
+                <label class="section-label">Subject</label>
+                <p class="subject-text" id="modalSubject">Subject...</p>
+            </div>
+
+            <!-- Category & Priority -->
+            <div class="preview-section">
+                <div class="info-grid">
+                    <!-- Category -->
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <div class="info-icon-wrapper category">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                                    stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.413a1.95 1.95 0 0 0 0-3.466l-9.581-9.581Z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <label class="section-label">Category</label>
+                                <div class="info-value" id="modalCategory">Category</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Priority -->
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <div class="info-icon-wrapper priority" id="modalPriorityIcon">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                                    stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <label class="section-label">Priority</label>
+                                <div class="info-value" id="modalPriority">Priority</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Info -->
+            <div class="preview-section">
+                <label class="section-label">Customer</label>
+                <div class="customer-card">
+                    <div class="customer-avatar" id="modalCustomerAvatar">JD</div>
+                    <div class="customer-info">
+                        <div class="customer-name" id="modalCustomerName">Customer Name</div>
+                        <div class="customer-company" id="modalCustomerCompany">Company Name</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Site/Location -->
+            <div class="preview-section">
+                <label class="section-label">Site/Location</label>
+                <p class="description-text" id="modalLocation">-</p>
+            </div>
+
+            <!-- Description -->
+            <div class="preview-section">
+                <label class="section-label">Description</label>
+                <p class="description-text" id="modalDescription">Description...</p>
+            </div>
+
+            <!-- Meta Info -->
+            <div class="preview-section">
+                <div class="meta-info-bar">
+                    <div class="meta-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span id="modalCreatedAt">Created: ...</span>
+                    </div>
+                    <div class="attachment-badge" id="modalAttachments" style="display: none;">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                            stroke="currentColor" width="14" height="14">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M18.375 12.739l-7.693 7.693a4.5 4.5 0 01-6.364-6.364l10.94-10.94A3 3 0 1119.5 7.372L8.552 18.32m.009-.01l-.01.01m5.699-9.941l-7.81 7.81a1.5 1.5 0 002.112 2.13" />
+                        </svg>
+                        <span id="modalAttachmentsCount">0 attachments</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="closeTicketPreview()">Cancel</button>
+            <button class="btn-claim-ticket" id="modalClaimBtn" onclick="confirmClaimTicket()">Claim Ticket</button>
+        </div>
+    </div>
+</div>
 {% endblock %}
 
 {% block extra_js %}
@@ -705,6 +1769,7 @@
     let unassignedTickets = [];
     let myTickets = [];
     let myTicketsViewMode = 'active'; // 'active' or 'closed'
+    let currentPreviewTicketId = null;
 
     function escapeHtml(text) {
         if (!text) return '';
@@ -722,11 +1787,116 @@
         return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     }
 
+    // New: Open Preview Modal
+    function openTicketPreview(ticketId) {
+        const ticket = unassignedTickets.find(t => t.id === ticketId);
+        if (!ticket) return;
+
+        currentPreviewTicketId = ticketId;
+
+        // Populate Modal Data
+        document.getElementById('modalTicketIdBadge').textContent = ticket.ticket_id || '#' + ticket.id;
+        document.getElementById('modalSubject').textContent = ticket.subject;
+        document.getElementById('modalCategory').textContent = ticket.category ? ticket.category.name : 'General';
+
+        // Priority Styling
+        const priorityEl = document.getElementById('modalPriority');
+        const priorityIcon = document.getElementById('modalPriorityIcon');
+        priorityEl.textContent = ticket.priority.toUpperCase();
+        // Remove old priority classes
+        priorityIcon.className = 'info-icon-wrapper priority';
+        priorityIcon.classList.add(ticket.priority); // Add new priority class
+
+        // Priority Color Text
+        priorityEl.className = 'info-value';
+        if (ticket.priority === 'critical') priorityEl.style.color = '#dc3545';
+        else if (ticket.priority === 'high') priorityEl.style.color = '#d97706';
+        else if (ticket.priority === 'medium') priorityEl.style.color = '#b4890a';
+        else if (ticket.priority === 'low') priorityEl.style.color = '#198754';
+        else priorityEl.style.color = '';
+
+        // Customer Info
+        document.getElementById('modalCustomerName').textContent = ticket.customer ? ticket.customer.full_name : 'Unknown';
+        document.getElementById('modalCustomerCompany').textContent = ticket.company ? ticket.company.name : 'Unknown Company';
+
+        const avatarEl = document.getElementById('modalCustomerAvatar');
+        avatarEl.innerHTML = '';
+        if (ticket.customer && ticket.customer.avatar_url) {
+            const img = document.createElement('img');
+            img.src = ticket.customer.avatar_url;
+            img.alt = ticket.customer.full_name;
+            avatarEl.appendChild(img);
+        } else {
+            avatarEl.textContent = ticket.customer ? ticket.customer.full_name.substring(0, 2).toUpperCase() : '??';
+        }
+
+        document.getElementById('modalLocation').textContent = ticket.site_area || ticket.location_address || 'N/A';
+        document.getElementById('modalDescription').textContent = ticket.description;
+        document.getElementById('modalCreatedAt').textContent = 'Created: ' + new Date(ticket.created_at).toLocaleString();
+
+        // Attachments (using mock count or actual if available)
+        const attachmentsBadge = document.getElementById('modalAttachments');
+        if (ticket.attachments_count > 0) {
+            attachmentsBadge.style.display = 'inline-flex';
+            document.getElementById('modalAttachmentsCount').textContent = ticket.attachments_count + ' attachments';
+        } else {
+            attachmentsBadge.style.display = 'none';
+        }
+
+        // Show Modal
+        const modal = document.getElementById('ticketPreviewModal');
+        const backdrop = document.getElementById('modalBackdrop');
+        modal.classList.add('show');
+        backdrop.classList.add('show');
+        document.body.style.overflow = 'hidden';
+    }
+
+    // New: Close Preview Modal
+    function closeTicketPreview() {
+        const modal = document.getElementById('ticketPreviewModal');
+        const backdrop = document.getElementById('modalBackdrop');
+        modal.classList.remove('show');
+        backdrop.classList.remove('show');
+        document.body.style.overflow = '';
+        currentPreviewTicketId = null;
+    }
+
+    // New: Confirm Claim Logic
+    async function confirmClaimTicket() {
+        if (!currentPreviewTicketId) return;
+
+        const btn = document.getElementById('modalClaimBtn');
+        const originalText = btn.textContent;
+
+        btn.disabled = true;
+        btn.textContent = 'Claiming...';
+
+        try {
+            await claimTicket(currentPreviewTicketId);
+
+            // Success Animation
+            btn.textContent = 'Claimed!';
+            btn.style.backgroundColor = '#198754';
+
+            setTimeout(() => {
+                closeTicketPreview();
+                btn.disabled = false;
+                btn.textContent = originalText;
+                btn.style.backgroundColor = '';
+            }, 1000);
+        } catch (error) {
+            btn.disabled = false;
+            btn.textContent = originalText;
+            // Error alert is handled in claimTicket
+        }
+    }
+
     function createUnassignedCard(ticket) {
+        // Updated to use openTicketPreview instead of direct claim
         return `
-            <div class="ticket-card unassigned">
+            <div class="ticket-card unassigned" onclick="openTicketPreview(${ticket.id})">
                 <div class="ticket-header">
-                    <span class="ticket-id">#${ticket.id}</span>
+                    <span class="ticket-id">${ticket.ticket_id || '#' + ticket.id}</span>
                     <div class="ticket-badges">
                         <span class="badge badge-priority-${escapeHtml(ticket.priority)}">${escapeHtml(ticket.priority)}</span>
                         <span class="badge badge-status-${escapeHtml(ticket.status)}">${escapeHtml(ticket.status)}</span>
@@ -744,8 +1914,16 @@
                     </div>
                 </div>
                 <div class="ticket-footer">
-                    <span class="ticket-date">${formatDate(ticket.created_at)}</span>
-                    <button class="btn-claim" onclick="claimTicket(${ticket.id})">Claim Ticket</button>
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <span class="ticket-date">${formatDate(ticket.created_at)}</span>
+                        ${ticket.attachments_count > 0 ? `
+                        <span class="ticket-meta-item" style="font-size: 0.8125rem;">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 14px; height: 14px; opacity: 0.7;"><path stroke-linecap="round" stroke-linejoin="round" d="M18.375 12.739l-7.693 7.693a4.5 4.5 0 01-6.364-6.364l10.94-10.94A3 3 0 1119.5 7.372L8.552 18.32m.009-.01l-.01.01m5.699-9.941l-7.81 7.81a1.5 1.5 0 002.112 2.13" /></svg>
+                            ${ticket.attachments_count}
+                        </span>
+                        ` : ''}
+                    </div>
+                    <button class="btn-claim" onclick="event.stopPropagation(); openTicketPreview(${ticket.id})">Preview & Claim</button>
                 </div>
             </div>
         `;
@@ -755,7 +1933,7 @@
         return `
             <div class="ticket-card assigned" onclick="window.location.href='/technician/tickets/${ticket.id}'">
                 <div class="ticket-header">
-                    <span class="ticket-id">#${ticket.id}</span>
+                    <span class="ticket-id">${ticket.ticket_id || '#' + ticket.id}</span>
                     <div class="ticket-badges">
                         <span class="badge badge-priority-${escapeHtml(ticket.priority)}">${escapeHtml(ticket.priority)}</span>
                         <span class="badge badge-status-${escapeHtml(ticket.status)}">${escapeHtml(ticket.status).replace('_', ' ')}</span>
@@ -763,6 +1941,10 @@
                 </div>
                 <div class="ticket-subject">${escapeHtml(ticket.subject)}</div>
                 <div class="ticket-meta">
+                    <div class="ticket-meta-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.413a1.95 1.95 0 0 0 0-3.466l-9.581-9.581Z" /></svg>
+                        ${escapeHtml(ticket.category?.name) || 'General'}
+                    </div>
                     <div class="ticket-meta-item">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" /></svg>
                         ${escapeHtml(ticket.location_address) || 'N/A'}
@@ -790,7 +1972,16 @@
 
     async function loadMyTickets() {
         try {
-            const response = await fetch('/api/tickets?limit=100', { credentials: 'include' });
+            const params = new URLSearchParams({ limit: '100' });
+            const statusFilter = document.getElementById('myTicketsStatusFilter')?.value || '';
+            const priorityFilter = document.getElementById('myTicketsPriorityFilter')?.value || '';
+            const searchFilter = document.getElementById('myTicketsSearchInput')?.value?.trim() || '';
+
+            if (statusFilter) params.set('status', statusFilter);
+            if (priorityFilter) params.set('priority', priorityFilter);
+            if (searchFilter) params.set('search', searchFilter);
+
+            const response = await fetch(`/api/tickets?${params.toString()}`, { credentials: 'include' });
             const data = await response.json();
             myTickets = data.data || [];
             renderMyTickets();
@@ -861,14 +2052,79 @@
     }
 
     document.getElementById('filterPriorityUnassigned').addEventListener('change', renderUnassignedTickets);
-
-    document.getElementById('themeToggle').addEventListener('click', function () {
-        const html = document.documentElement;
-        const isDark = html.getAttribute('data-theme') === 'dark';
-        html.setAttribute('data-theme', isDark ? 'light' : 'dark');
-        localStorage.setItem('theme', isDark ? 'light' : 'dark');
-        this.textContent = isDark ? 'Dark Mode' : 'Light Mode';
+    document.getElementById('myTicketsStatusFilter').addEventListener('change', loadMyTickets);
+    document.getElementById('myTicketsPriorityFilter').addEventListener('change', loadMyTickets);
+    document.getElementById('myTicketsSearchInput').addEventListener('input', () => {
+        clearTimeout(window.myTicketSearchTimer);
+        window.myTicketSearchTimer = setTimeout(loadMyTickets, 300);
     });
+
+    const userMenuTrigger = document.getElementById('userMenuTrigger');
+    const userMenuDropdown = document.getElementById('userMenuDropdown');
+    const userMenuThemeToggle = document.getElementById('userMenuThemeToggle');
+    const userMenuThemeSwitch = document.getElementById('userMenuThemeSwitch');
+    const userMenuThemeLabel = document.getElementById('userMenuThemeLabel');
+
+    function closeUserMenu() {
+        if (!userMenuDropdown || !userMenuTrigger) return;
+        userMenuDropdown.classList.remove('show');
+        userMenuTrigger.classList.remove('open');
+        userMenuTrigger.setAttribute('aria-expanded', 'false');
+    }
+
+    function setUserMenuThemeState(theme) {
+        const isDark = String(theme || '').toLowerCase() === 'dark';
+        if (userMenuThemeToggle) {
+            userMenuThemeToggle.setAttribute('aria-checked', isDark ? 'true' : 'false');
+        }
+        if (userMenuThemeSwitch) {
+            userMenuThemeSwitch.classList.toggle('active', isDark);
+        }
+        if (userMenuThemeLabel) {
+            userMenuThemeLabel.textContent = isDark ? 'Dark Mode (On)' : 'Dark Mode';
+        }
+    }
+
+    function initUserMenu() {
+        if (!userMenuTrigger || !userMenuDropdown) return;
+
+        userMenuTrigger.addEventListener('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            const willOpen = !userMenuDropdown.classList.contains('show');
+            userMenuDropdown.classList.toggle('show', willOpen);
+            userMenuTrigger.classList.toggle('open', willOpen);
+            userMenuTrigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        });
+
+        document.addEventListener('click', function (event) {
+            if (!userMenuTrigger.contains(event.target) && !userMenuDropdown.contains(event.target)) {
+                closeUserMenu();
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closeUserMenu();
+            }
+        });
+
+        userMenuThemeToggle?.addEventListener('click', async function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (window.AppUI?.toggleTheme) {
+                const nextTheme = await window.AppUI.toggleTheme();
+                setUserMenuThemeState(nextTheme);
+                return;
+            }
+            const html = document.documentElement;
+            const isDark = html.getAttribute('data-theme') === 'dark';
+            const nextTheme = isDark ? 'light' : 'dark';
+            html.setAttribute('data-theme', nextTheme);
+            localStorage.setItem('theme', nextTheme);
+            setUserMenuThemeState(nextTheme);
+        });
+    }
 
     // WebSocket for real-time updates
     let socket = null;
@@ -902,7 +2158,8 @@
 
         socket.on('new_ticket', (data) => {
             console.log('New ticket:', data);
-            showToast('New Ticket Available', `#${data.ticket_id} - ${data.subject}`, 'info');
+            const displayId = data.display_id || data.ticket_id || (data.id ? `#${data.id}` : 'New Ticket');
+            showToast('New Ticket Available', displayId, 'info');
             loadUnassignedTickets();
         });
 
@@ -970,10 +2227,36 @@
         loadMyTickets();
         loadNotifications();
         initWebSocket();
+        initUserMenu();
 
-        const savedTheme = localStorage.getItem('theme') || 'light';
-        document.documentElement.setAttribute('data-theme', savedTheme);
-        document.getElementById('themeToggle').textContent = savedTheme === 'dark' ? 'Light Mode' : 'Dark Mode';
+        if (window.AppUI?.enhanceNotificationDropdown) {
+            window.AppUI.enhanceNotificationDropdown({
+                bellId: 'notificationBell',
+                menuId: 'notificationMenu',
+                onOpen: loadNotifications
+            });
+        } else {
+            document.getElementById('notificationBell')?.addEventListener('click', function (e) {
+                e.stopPropagation();
+                document.getElementById('notificationMenu')?.classList.toggle('show');
+            });
+
+            document.addEventListener('click', function (e) {
+                const bell = document.getElementById('notificationBell');
+                const menu = document.getElementById('notificationMenu');
+                if (bell && menu && !bell.contains(e.target) && !menu.contains(e.target)) {
+                    menu.classList.remove('show');
+                }
+            });
+        }
+
+        if (window.AppUI?.initTheme) {
+            window.AppUI.initTheme({ onApplied: setUserMenuThemeState });
+        } else {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            setUserMenuThemeState(savedTheme);
+        }
     });
 
     // BUG-010 FIX: Handle browser back navigation (bfcache)
@@ -987,9 +2270,10 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         // Mark all read button
-        document.getElementById('markAllReadBtn').addEventListener('click', async function (e) {
+        document.getElementById('markAllRead').addEventListener('click', async function (e) {
             e.preventDefault();
             await fetch('/api/notifications/read-all', { method: 'PUT', credentials: 'include' });
+            clearNotificationCache();
             loadNotifications();
         });
 
@@ -1013,39 +2297,161 @@
         });
     });
 
+    const READ_NOTIFICATIONS_KEY = 'readNotifications:{{ current_user.id }}';
+
+    function readNotificationCache() {
+        try {
+            const raw = JSON.parse(sessionStorage.getItem(READ_NOTIFICATIONS_KEY) || '[]');
+            return new Set(raw.map(id => Number(id)).filter(id => Number.isInteger(id) && id > 0));
+        } catch (error) {
+            return new Set();
+        }
+    }
+
+    function writeNotificationCache(readIds) {
+        sessionStorage.setItem(READ_NOTIFICATIONS_KEY, JSON.stringify(Array.from(readIds).slice(-200)));
+    }
+
+    function cacheReadNotification(notificationId) {
+        const readIds = readNotificationCache();
+        readIds.add(notificationId);
+        writeNotificationCache(readIds);
+    }
+
+    function clearNotificationCache() {
+        sessionStorage.removeItem(READ_NOTIFICATIONS_KEY);
+    }
+
+    function mergeNotificationReadState(notifications) {
+        const readIds = readNotificationCache();
+        let cacheChanged = false;
+
+        const merged = notifications.map(notification => {
+            const notificationId = Number(notification.id);
+            const isServerRead = Boolean(notification.is_read);
+            const isCachedRead = Number.isInteger(notificationId) && readIds.has(notificationId);
+
+            // Server already persisted this read flag; remove it from transient cache.
+            if (isServerRead && isCachedRead) {
+                readIds.delete(notificationId);
+                cacheChanged = true;
+            }
+
+            return {
+                ...notification,
+                is_read: isServerRead || isCachedRead
+            };
+        });
+
+        if (cacheChanged) {
+            writeNotificationCache(readIds);
+        }
+        return merged;
+    }
+
+    function getNotificationEmptyMarkup() {
+        return `
+            <div class="notification-empty">
+                <div class="notification-empty-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                    </svg>
+                </div>
+                <div>No notifications</div>
+            </div>
+        `;
+    }
+
+    function getNotificationVisual(notification) {
+        const typeHint = `${notification?.type || ''} ${notification?.notification_type || ''} ${notification?.title || ''} ${notification?.message || ''}`.toLowerCase();
+
+        if (typeHint.includes('comment') || typeHint.includes('note')) {
+            return {
+                className: 'comment',
+                icon: `
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3h6m6.75 1.5A2.25 2.25 0 0 1 18 15H9.53a2.25 2.25 0 0 0-1.59.66l-2.78 2.78V6.75A2.25 2.25 0 0 1 7.41 4.5H18A2.25 2.25 0 0 1 20.25 6.75v6Z" />
+                    </svg>
+                `
+            };
+        }
+
+        if (typeHint.includes('critical') || typeHint.includes('urgent') || typeHint.includes('overdue') || typeHint.includes('alert') || typeHint.includes('escalat')) {
+            return {
+                className: 'alert',
+                icon: `
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+                    </svg>
+                `
+            };
+        }
+
+        if (typeHint.includes('ticket') || typeHint.includes('assign') || typeHint.includes('status')) {
+            return {
+                className: 'ticket',
+                icon: `
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5h9A2.25 2.25 0 0 1 19.5 6.75v10.5A2.25 2.25 0 0 1 17.25 19.5h-9A2.25 2.25 0 0 1 6 17.25V6.75A2.25 2.25 0 0 1 8.25 4.5Zm3 4.5h3m-3 3h4.5m-4.5 3h2.25" />
+                    </svg>
+                `
+            };
+        }
+
+        return {
+            className: 'system',
+            icon: `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                </svg>
+            `
+        };
+    }
+
     // Load notifications for technician
     async function loadNotifications() {
         try {
             const response = await fetch('/api/notifications?limit=10', { credentials: 'include' });
             if (!response.ok) return;
             const data = await response.json();
-            const notifications = data.data || [];
+            const notifications = mergeNotificationReadState(Array.isArray(data.data) ? data.data : []);
 
-            const container = document.getElementById('notificationsList');
-            const badge = document.getElementById('notificationBadge');
-            const unreadCount = data.unread_count || notifications.filter(n => !n.is_read).length;
+            const container = document.getElementById('notificationList');
+            const badge = document.getElementById('notificationCount');
+            const unreadCount = notifications.filter(n => !n.is_read).length;
 
             if (unreadCount > 0) {
                 badge.textContent = unreadCount > 9 ? '9+' : unreadCount;
-                badge.style.display = 'inline-block';
+                badge.style.display = 'flex';
             } else {
                 badge.style.display = 'none';
             }
+            window.AppUI?.animateNotificationBadge?.(badge, unreadCount);
 
             if (notifications.length === 0) {
-                container.innerHTML = '<div class="p-3 text-center text-muted">No notifications</div>';
+                container.innerHTML = getNotificationEmptyMarkup();
                 return;
             }
 
-            container.innerHTML = notifications.map(n => `
-                <div class="p-3 border-bottom ${n.is_read ? '' : 'bg-light'}" style="cursor: pointer;" onclick="handleNotificationClick(${n.id}, ${n.ticket_id})">
-                    <div class="d-flex justify-content-between">
-                        <strong class="small">${escapeHtml(n.title)}</strong>
-                        <small class="text-muted">${formatTimeAgo(n.created_at)}</small>
+            container.innerHTML = notifications.map(n => {
+                const visual = getNotificationVisual(n);
+                return `
+                    <div class="notification-item ${n.is_read ? '' : 'unread'}"
+                         data-notification-id="${n.id}"
+                         data-ticket-id="${n.ticket_id || ''}"
+                         onclick="handleNotificationClick(this)">
+                        <div class="notification-item-icon ${visual.className}" aria-hidden="true">
+                            ${visual.icon}
+                        </div>
+                        <div class="notification-item-content">
+                            <div class="notification-item-title">${escapeHtml(n.title || 'Notification')}</div>
+                            <div class="notification-item-desc">${escapeHtml(n.message || 'No details available')}</div>
+                            <div class="notification-item-time">${formatTimeAgo(n.created_at)}</div>
+                        </div>
                     </div>
-                    <div class="small text-secondary">${escapeHtml(n.message)}</div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         } catch (error) {
             console.error('Error loading notifications:', error);
         }
@@ -1053,30 +2459,27 @@
 
     // Mark notification as read before navigating
     // BUG-016 FIX: Optimistically update DOM before async call
-    async function handleNotificationClick(notificationId, ticketId) {
+    async function handleNotificationClick(notificationElement) {
+        const notificationId = Number(notificationElement?.dataset?.notificationId || 0);
+        const ticketId = Number(notificationElement?.dataset?.ticketId || 0);
+        if (!notificationId) return;
+
         // Update DOM immediately for visual feedback
-        const items = document.querySelectorAll('.p-3.border-bottom.bg-light');
-        items.forEach(item => {
-            if (item.onclick && item.onclick.toString().includes(notificationId)) {
-                item.classList.remove('bg-light');
-            }
-        });
+        notificationElement.classList.remove('unread');
 
         // Decrement badge count immediately
-        const badgeEl = document.getElementById('notificationBadge');
+        const badgeEl = document.getElementById('notificationCount');
         const currentCount = parseInt(badgeEl.textContent) || 0;
-        if (currentCount > 1) {
-            badgeEl.textContent = currentCount - 1;
+        const nextCount = Math.max(0, currentCount - 1);
+        if (nextCount > 0) {
+            badgeEl.textContent = nextCount > 9 ? '9+' : nextCount;
         } else {
             badgeEl.style.display = 'none';
         }
+        window.AppUI?.animateNotificationBadge?.(badgeEl, nextCount);
 
         // BUG-007 FIX: Store read notification ID in sessionStorage before navigation
-        const readNotifications = JSON.parse(sessionStorage.getItem('readNotifications') || '[]');
-        if (!readNotifications.includes(notificationId)) {
-            readNotifications.push(notificationId);
-            sessionStorage.setItem('readNotifications', JSON.stringify(readNotifications));
-        }
+        cacheReadNotification(notificationId);
 
         // BUG-007 FIX: Wait for API call to complete before navigating
         try {
@@ -1088,7 +2491,11 @@
             console.error('Error marking notification as read:', error);
         }
 
-        window.location.href = `/technician/tickets/${ticketId}`;
+        if (ticketId) {
+            window.location.href = `/technician/tickets/${ticketId}`;
+        } else {
+            loadNotifications();
+        }
     }
 
     function formatTimeAgo(dateStr) {
@@ -1101,46 +2508,6 @@
         return Math.floor(diff / 86400) + 'd ago';
     }
 
-    // WebSocket for real-time updates
-    const dashboardSocket = io();
-
-    dashboardSocket.on('connect', function () {
-        console.log('Dashboard WebSocket connected');
-    });
-
-    // New ticket created - refresh unassigned list
-    dashboardSocket.on('new_ticket', function (ticket) {
-        console.log('New ticket received:', ticket);
-        loadUnassignedTickets();
-        showToast('New ticket available: #' + (ticket.id || ticket.ticket_id));
-    });
-
-    // Ticket claimed or updated - refresh both lists
-    dashboardSocket.on('ticket_claimed', function (data) {
-        loadUnassignedTickets();
-        loadMyTickets();
-    });
-
-    dashboardSocket.on('ticket_updated', function (data) {
-        loadUnassignedTickets();
-        loadMyTickets();
-    });
-
-    // Generic refresh signal
-    dashboardSocket.on('refresh_dashboard', function () {
-        loadUnassignedTickets();
-        loadMyTickets();
-    });
-
-    // Simple toast notification
-    function showToast(message) {
-        const toast = document.createElement('div');
-        toast.className = 'toast-notification';
-        toast.textContent = message;
-        toast.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#198754;color:white;padding:12px 20px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);z-index:9999;animation:slideIn 0.3s ease';
-        document.body.appendChild(toast);
-        setTimeout(() => toast.remove(), 4000);
-    }
 </script>
 <style>
     @keyframes slideIn {

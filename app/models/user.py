@@ -38,6 +38,8 @@ class User(UserMixin, db.Model):
         phone: Contact phone (optional)
         role: User role enum
         is_active: Soft delete / suspend flag
+        email_verified: Soft email verification flag
+        verification_token: Pending verification token (nullable)
         created_at: Creation timestamp
         updated_at: Last update timestamp
     """
@@ -59,7 +61,13 @@ class User(UserMixin, db.Model):
         default=UserRole.CUSTOMER,
     )
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    email_verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    verification_token: Mapped[str | None] = mapped_column(
+        String(64), nullable=True, unique=True, index=True
+    )
     avatar_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    address: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    bio: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         nullable=False, default=datetime.utcnow
     )
@@ -113,8 +121,11 @@ class User(UserMixin, db.Model):
             "phone": self.phone,
             "phones": self._get_phones_list(),
             "role": self.role.value,
+            "address": self.address,
+            "bio": self.bio,
             "company_id": self.company_id,
             "is_active": self.is_active,
+            "email_verified": self.email_verified,
             "avatar_url": self.avatar_url,
             "created_at": self.created_at.isoformat() + "Z" if self.created_at else None,
         }
